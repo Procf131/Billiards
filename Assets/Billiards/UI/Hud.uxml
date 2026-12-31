@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Palette.uss" />
+    <ui:Style src="Hud.uss" />
+    <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
+
+        <ui:VisualElement name="topBar" class="top-bar hidden" picking-mode="Ignore">
+            <ui:VisualElement name="playerOne" class="panel player" picking-mode="Ignore">
+                <ui:VisualElement class="player__info" picking-mode="Ignore">
+                    <ui:VisualElement class="player__heading" picking-mode="Ignore">
+                        <ui:Label name="nameLabel" class="player__name" picking-mode="Ignore" />
+                        <ui:Label name="detailLabel" class="player__detail" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="pipRow" class="pip-row" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="racksLabel" class="player__racks" picking-mode="Ignore" />
+                <ui:VisualElement class="player__marker" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement class="top-bar__center" picking-mode="Ignore">
+                <ui:Label name="statusLabel" class="status" picking-mode="Ignore" />
+                <ui:VisualElement name="nineBallRow" class="pip-row hidden" picking-mode="Ignore" />
+                <ui:VisualElement name="callRow" class="call-row hidden" picking-mode="Ignore">
+                    <ui:VisualElement name="callKeys" class="call-row__keys" picking-mode="Ignore">
+                        <ui:Label text="Q" class="key" picking-mode="Ignore" />
+                        <ui:Label text="E" class="key" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:Label name="callLabel" class="call-row__text" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="toastLabel" class="panel toast" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="playerTwo" class="panel player player--right" picking-mode="Ignore">
+                <ui:VisualElement class="player__info player__info--right" picking-mode="Ignore">
+                    <ui:VisualElement class="player__heading player__heading--right" picking-mode="Ignore">
+                        <ui:Label name="nameLabel" class="player__name" picking-mode="Ignore" />
+                        <ui:Label name="detailLabel" class="player__detail" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="pipRow" class="pip-row pip-row--right" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="racksLabel" class="player__racks" picking-mode="Ignore" />
+                <ui:VisualElement class="player__marker" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="hud__table-area" picking-mode="Ignore" />
+
+        <ui:VisualElement name="bottomBar" class="bottom-bar hidden" picking-mode="Ignore">
+            <ui:VisualElement class="bottom-bar__side" picking-mode="Ignore">
+                <ui:VisualElement class="panel power" picking-mode="Ignore">
+                    <ui:Label name="powerLabel" class="power__label" picking-mode="Ignore" />
+                    <ui:VisualElement class="power__track" picking-mode="Ignore">
+                        <ui:VisualElement name="powerFill" class="power__fill" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="mouseHint" class="panel chip" picking-mode="Ignore">
+                    <ui:Label name="mouseKey" text="LMB" class="key" picking-mode="Ignore" />
+                    <ui:Label name="mouseAction" text="Pull back to shoot" class="chip__label" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="bottom-bar__center" picking-mode="Ignore">
+                <ui:Button name="viewButton" class="toggle" focusable="false">
+                    <ui:Label text="V" class="key" picking-mode="Ignore" />
+                    <ui:Label name="viewLabel" text="Sights view" class="toggle__label" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="aimLinesButton" class="toggle" focusable="false">
+                    <ui:Label text="G" class="key" picking-mode="Ignore" />
+                    <ui:Label text="Aim lines" class="toggle__label" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="safetyButton" class="toggle hidden" focusable="false">
+                    <ui:Label text="F" class="key" picking-mode="Ignore" />
+                    <ui:Label text="Safety" class="toggle__label" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="pushOutButton" class="toggle hidden" focusable="false">
+                    <ui:Label text="P" class="key" picking-mode="Ignore" />
+                    <ui:Label text="Push-out" class="toggle__label" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="pauseButton" class="toggle" focusable="false">
+                    <ui:Label text="Esc" class="key" picking-mode="Ignore" />
+                    <ui:Label text="Pause" class="toggle__label" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+            <ui:VisualElement class="bottom-bar__side bottom-bar__side--right" picking-mode="Ignore">
+                <ui:VisualElement name="fineAimHint" class="panel chip" picking-mode="Ignore">
+                    <ui:Label text="Shift" class="key" picking-mode="Ignore" />
+                    <ui:Label text="Fine aim" class="chip__label" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement name="spinHint" class="panel chip" picking-mode="Ignore">
+                    <ui:Label text="W A S D" class="key" picking-mode="Ignore" />
+                    <ui:Label text="Spin" class="chip__label" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement name="spinDisc" class="spin-dial">
+                    <ui:VisualElement class="spin-dial__line-horizontal" picking-mode="Ignore" />
+                    <ui:VisualElement class="spin-dial__line-vertical" picking-mode="Ignore" />
+                    <ui:VisualElement name="spinDot" class="spin-dial__dot" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="mainMenu" class="dialog dialog--side">
+            <ui:VisualElement name="menuCard" class="panel side-card">
+                <ui:VisualElement name="title" picking-mode="Ignore" />
+                <ui:VisualElement class="title-rule" picking-mode="Ignore" />
+                <ui:Label text="8-ball and 9-ball" class="subtitle" />
+                <ui:VisualElement class="side-card__body">
+                    <ui:VisualElement class="option-group">
+                        <ui:Label text="Game" class="option-group__label" />
+                        <ui:VisualElement name="modeOptions" class="options">
+                            <ui:Button text="8-ball" class="option" />
+                            <ui:Button text="9-ball" class="option" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:Label name="modeDescription" class="mode-description" />
+                    <ui:VisualElement class="option-group">
+                        <ui:Label text="Opponent" class="option-group__label" />
+                        <ui:VisualElement name="opponentOptions" class="options">
+                            <ui:Button text="2 players" class="option" />
+                            <ui:Button text="Computer" class="option" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="option-pair">
+                    <ui:VisualElement class="option-group option-pair__item">
+                        <ui:Label text="Race to" class="option-group__label" />
+                        <ui:VisualElement name="raceOptions" class="options">
+                            <ui:Button text="1" class="option" />
+                            <ui:Button text="3" class="option" />
+                            <ui:Button text="5" class="option" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="callShotsRow" class="option-group option-pair__item">
+                        <ui:Label text="Call shots" class="option-group__label" />
+                        <ui:VisualElement name="callShotsOptions" class="options">
+                            <ui:Button text="On" class="option" />
+                            <ui:Button text="Off" class="option" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Button name="startButton" text="Start" class="action action--primary action--large" />
+                <ui:VisualElement class="action-row">
+                    <ui:Button name="controlsButton" text="Controls" class="action" />
+                    <ui:Button name="menuQuitButton" text="Quit" class="action" />
+                </ui:VisualElement>
+                <ui:VisualElement class="hint-row hint-row--menu">
+                    <ui:Label text="Arrows" class="key" />
+                    <ui:Label text="Move" class="hint" />
+                    <ui:Label text="Enter" class="key" />
+                    <ui:Label text="Select" class="hint" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="controlsCard" class="panel side-card hidden">
+                <ui:Label text="Controls" class="card__title" />
+                <ui:VisualElement class="control">
+                    <ui:VisualElement class="control__keys"><ui:Label text="Mouse" class="key" /></ui:VisualElement>
+                    <ui:Label text="Aim" class="control__action" />
+                </ui:VisualElement>
+                <ui:VisualElement class="control">
+                    <ui:VisualElement class="control__keys"><ui:Label text="LMB" class="key" /></ui:VisualElement>
+                    <ui:Label text="Pull back, let go to shoot" class="control__action" />
+                </ui:VisualElement>
+                <ui:VisualElement class="control">
+                    <ui:VisualElement class="control__keys"><ui:Label text="RMB" class="key" /></ui:VisualElement>
+                    <ui:Label text="Cancel, or call ball or pocket" class="control__action" />
+                </ui:VisualElement>
+                <ui:VisualElement class="control">
+                    <ui:VisualElement class="control__keys"><ui:Label text="Shift" class="key" /></ui:VisualElement>
+                    <ui:Label text="Fine aim" class="control__action" />
+                </ui:VisualElement>
+                <ui:VisualElement class="control">
+                    <ui:VisualElement class="control__keys"><ui:Label text="W" class="key" /><ui:Label text="A" class="key" /><ui:Label text="S" class="key" /><ui:Label text="D" class="key" /></ui:VisualElement>
+                    <ui:Label text="Spin" class="control__action" />
+                </ui:VisualElement>
+                <ui:VisualElement class="control">
+                    <ui:VisualElement class="control__keys"><ui:Label text="X" class="key" /></ui:VisualElement>
+                    <ui:Label text="No spin" class="control__action" />
+                </ui:VisualElement>
+                <ui:VisualElement class="control">
+                    <ui:VisualElement class="control__keys"><ui:Label text="Q" class="key" /><ui:Label text="E" class="key" /></ui:VisualElement>
+                    <ui:Label text="Change the called pocket" class="control__action" />
+                </ui:VisualElement>
+                <ui:VisualElement class="control">
+                    <ui:VisualElement class="control__keys"><ui:Label text="V" class="key" /></ui:VisualElement>
+                    <ui:Label text="Top view or sights view" class="control__action" />
+                </ui:VisualElement>
+                <ui:VisualElement class="control">
+                    <ui:VisualElement class="control__keys"><ui:Label text="Tab" class="key" /></ui:VisualElement>
+                    <ui:Label text="Hold to look from above" class="control__action" />
+                </ui:VisualElement>
+                <ui:VisualElement class="control">
+                    <ui:VisualElement class="control__keys"><ui:Label text="G" class="key" /></ui:VisualElement>
+                    <ui:Label text="Aim lines" class="control__action" />
+                </ui:VisualElement>
+                <ui:VisualElement class="control">
+                    <ui:VisualElement class="control__keys"><ui:Label text="F" class="key" /></ui:VisualElement>
+                    <ui:Label text="Safety (8-ball)" class="control__action" />
+                </ui:VisualElement>
+                <ui:VisualElement class="control">
+                    <ui:VisualElement class="control__keys"><ui:Label text="P" class="key" /></ui:VisualElement>
+                    <ui:Label text="Push-out (9-ball)" class="control__action" />
+                </ui:VisualElement>
+                <ui:VisualElement class="control">
+                    <ui:VisualElement class="control__keys"><ui:Label text="M" class="key" /></ui:VisualElement>
+                    <ui:Label text="Sound on or off" class="control__action" />
+                </ui:VisualElement>
+                <ui:VisualElement class="control">
+                    <ui:VisualElement class="control__keys"><ui:Label text="Esc" class="key" /></ui:VisualElement>
+                    <ui:Label text="Pause" class="control__action" />
+                </ui:VisualElement>
+                <ui:Label text="With ball in hand, click the cue ball to move it again." class="controls-note" />
+                <ui:VisualElement class="side-card__spacer" />
+                <ui:Button name="backButton" class="action action--primary">
+                    <ui:Label text="Back" class="action__label" picking-mode="Ignore" />
+                    <ui:Label text="Esc" class="key key--on-accent" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="choicePanel" class="dialog">
+            <ui:VisualElement class="panel card">
+                <ui:Label name="choiceTitleLabel" class="card__title" />
+                <ui:Label name="choiceExplanationLabel" class="card__text" />
+                <ui:Label name="deciderLabel" class="card__text card__text--accent" />
+                <ui:Button name="playOnButton" text="Play on" class="action" />
+                <ui:Button name="passBackButton" text="Pass it back" class="action" />
+                <ui:Button name="rerackAndBreakButton" text="Re-rack, I break" class="action" />
+                <ui:Button name="rerackOpponentBreaksButton" text="Re-rack, opponent breaks" class="action" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="resultPanel" class="dialog">
+            <ui:VisualElement class="panel card">
+                <ui:Label name="winnerLabel" class="card__title" />
+                <ui:Label name="resultReasonLabel" class="card__text" />
+                <ui:VisualElement class="score">
+                    <ui:Label name="firstNameLabel" class="score__name score__name--first" />
+                    <ui:Label name="scoreLabel" class="score__racks" />
+                    <ui:Label name="secondNameLabel" class="score__name" />
+                </ui:VisualElement>
+                <ui:Button name="continueButton" text="Next rack" class="action action--primary" />
+                <ui:Button name="resultMenuButton" text="Main menu" class="action" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="pauseMenu" class="dialog">
+            <ui:VisualElement class="panel card">
+                <ui:Label text="Paused" class="card__title" />
+                <ui:Button name="resumeButton" class="action action--primary">
+                    <ui:Label text="Resume" class="action__label" picking-mode="Ignore" />
+                    <ui:Label text="Esc" class="key key--on-accent" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:VisualElement class="option-group option-group--in-card">
+                    <ui:Label text="Sound" class="option-group__label" />
+                    <ui:VisualElement name="soundOptions" class="options">
+                        <ui:Button text="Off" class="option" />
+                        <ui:Button text="Low" class="option" />
+                        <ui:Button text="Full" class="option" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Button name="restartButton" text="Restart match" class="action" />
+                <ui:Button name="pauseMenuButton" text="Main menu" class="action" />
+                <ui:Button name="pauseQuitButton" text="Quit" class="action" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+    </ui:VisualElement>
+</ui:UXML>

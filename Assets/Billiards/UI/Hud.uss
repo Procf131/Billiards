@@ -1,0 +1,734 @@
+/* Rules of this sheet:
+   - One accent: brass. Red (danger) only for fouls. Everything else is dark panels and ivory text.
+   - Spacing in steps of 8, corner radius 8.
+   - Text sizes 40 / 32 / 24, key caps 22. At 960x540 everything is drawn at half size, so nothing may be
+     smaller than 22.
+   Colours come from Palette.uss. The rgba() values are palette colours with transparency, which USS
+   variables cannot express: room = 21,24,29   ivory = 242,232,213   brass = 201,162,75   ink = 20,20,20
+   The project blends in linear colour space, where a little of a light colour goes a long way: ivory at
+   0.03 on a dark panel looks like 12%. For the same reason panels need 0.96 to really cover the picture. */
+
+.hud {
+    flex-grow: 1;
+}
+
+.hud__table-area {
+    flex-grow: 1;
+}
+
+.panel {
+    border-radius: 8px;
+    background-color: rgba(21, 24, 29, 0.96);
+}
+
+/* ---------- key caps and hints ---------- */
+
+.key {
+    min-width: 32px;
+    height: 32px;
+    margin: 0;
+    padding: 0 8px;
+    border-width: 2px;
+    border-radius: 8px;
+    border-color: rgba(201, 162, 75, 0.35);
+    background-color: rgba(21, 24, 29, 0.96);
+    color: var(--brass);
+    font-size: 22px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.key--on-accent {
+    margin-left: 16px;
+    border-color: rgba(20, 20, 20, 0.5);
+    background-color: rgba(20, 20, 20, 0.12);
+    color: var(--ink);
+}
+
+.hint {
+    margin: 0 16px 0 8px;
+    padding: 0;
+    color: var(--ivory);
+    font-size: 24px;
+    -unity-text-align: middle-left;
+}
+
+/* No padding on the right: the last hint already brings its margin. */
+.hint-row {
+    height: 40px;
+    flex-direction: row;
+    align-items: center;
+    padding-left: 16px;
+}
+
+.hint-row--menu {
+    margin-top: 16px;
+    padding-left: 0;
+}
+
+/* ---------- top bar ---------- */
+
+.top-bar {
+    height: 11%;
+    flex-shrink: 0;
+    flex-direction: row;
+    padding: 8px 16px;
+}
+
+.top-bar__center {
+    flex-grow: 1;
+    flex-basis: 0;
+    align-items: center;
+}
+
+.player {
+    width: 440px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+}
+
+.player--right {
+    flex-direction: row-reverse;
+}
+
+.player__info,
+.player__racks {
+    opacity: 0.5;
+    transition-property: opacity;
+    transition-duration: 0.16s;
+}
+
+.player--active > .player__info,
+.player--active > .player__racks {
+    opacity: 1;
+}
+
+.player__info--right {
+    align-items: flex-end;
+}
+
+.player__heading {
+    flex-direction: row;
+    align-items: center;
+}
+
+.player__heading--right {
+    flex-direction: row-reverse;
+}
+
+.player__name {
+    margin: 0;
+    padding: 0;
+    color: var(--ivory);
+    font-size: 32px;
+    -unity-font-style: bold;
+}
+
+.player--active > .player__info > .player__heading > .player__name {
+    color: var(--lamp-light);
+}
+
+.player__detail {
+    margin: 0 16px;
+    padding: 0;
+    color: var(--ivory);
+    font-size: 24px;
+}
+
+.player__detail--warning {
+    color: var(--danger);
+    -unity-font-style: bold;
+}
+
+.player__racks {
+    margin: 0;
+    padding: 0;
+    color: var(--brass);
+    font-size: 32px;
+    -unity-font-style: bold;
+}
+
+.player__marker {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 0;
+    height: 4px;
+    background-color: var(--brass);
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.16s;
+}
+
+.player--active > .player__marker {
+    opacity: 1;
+}
+
+.pip-row {
+    height: 32px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.pip-row--right {
+    flex-direction: row-reverse;
+}
+
+/* BallPip draws the ball 3px smaller than the element, so this background shows as a ring. */
+.pip {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+}
+
+.pip--eight {
+    margin: 0 8px;
+}
+
+.pip--target {
+    background-color: var(--brass);
+}
+
+.status {
+    height: 36px;
+    margin: 0;
+    padding: 0;
+    color: var(--lamp-light);
+    font-size: 32px;
+    text-shadow: 0 1px 4px rgba(20, 20, 20, 0.9);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.status--warning {
+    padding: 0 16px;
+    border-radius: 8px;
+    background-color: var(--danger);
+}
+
+.call-row {
+    height: 32px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.call-row__keys {
+    flex-direction: row;
+}
+
+.call-row__keys > .key {
+    margin-right: 8px;
+}
+
+.call-row__text {
+    margin: 0;
+    padding: 0;
+    color: var(--ivory);
+    font-size: 24px;
+    text-shadow: 0 1px 4px rgba(20, 20, 20, 0.9);
+}
+
+.toast {
+    height: 36px;
+    margin: 0;
+    padding: 0 16px;
+    color: var(--ivory);
+    font-size: 24px;
+    -unity-text-align: middle-center;
+    opacity: 0;
+    translate: 0 -8px;
+    transition-property: opacity, translate;
+    transition-duration: 0.16s;
+}
+
+.toast--visible {
+    opacity: 1;
+    translate: 0 0;
+}
+
+.toast--foul {
+    color: var(--danger);
+    -unity-font-style: bold;
+}
+
+/* ---------- bottom bar ---------- */
+
+.bottom-bar {
+    height: 9%;
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: flex-end;
+    padding: 0 16px 16px 16px;
+}
+
+.bottom-bar__center {
+    flex-direction: row;
+}
+
+.power {
+    height: 40px;
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    margin-right: 8px;
+    padding: 0 16px;
+}
+
+/* Wide enough for "Power" and "100%", so the bar stays where it is. */
+.power__label {
+    width: 80px;
+    margin: 0;
+    padding: 0;
+    color: var(--ivory);
+    font-size: 24px;
+}
+
+.power__track {
+    width: 160px;
+    height: 16px;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: rgba(242, 232, 213, 0.05);
+}
+
+.power__fill {
+    height: 100%;
+}
+
+.toggle {
+    height: 40px;
+    flex-direction: row;
+    align-items: center;
+    margin: 0 4px;
+    padding: 0 16px 0 4px;
+    border-width: 2px;
+    border-radius: 8px;
+    border-color: rgba(242, 232, 213, 0);
+    background-color: rgba(21, 24, 29, 0.96);
+    transition-property: background-color, border-color;
+    transition-duration: 0.12s;
+}
+
+.toggle:hover {
+    border-color: rgba(242, 232, 213, 0.25);
+}
+
+.toggle:active {
+    border-color: var(--brass);
+}
+
+.toggle:disabled {
+    opacity: 0.4;
+}
+
+.toggle__label {
+    margin: 0 0 0 8px;
+    padding: 0;
+    color: var(--ivory);
+    font-size: 24px;
+}
+
+/* Both sides grow equally, which keeps the toggles in the middle. */
+.bottom-bar__side {
+    flex-grow: 1;
+    flex-basis: 0;
+    flex-direction: row;
+    align-items: flex-end;
+}
+
+.bottom-bar__side--right {
+    justify-content: flex-end;
+}
+
+/* A hint that fades out once the player knows the control. */
+.chip {
+    height: 40px;
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    margin-right: 8px;
+    padding: 0 16px 0 4px;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.2s;
+}
+
+.chip--visible {
+    opacity: 1;
+}
+
+.chip__label {
+    margin: 0 0 0 8px;
+    padding: 0;
+    color: var(--ivory);
+    font-size: 24px;
+}
+
+.spin-dial {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background-color: var(--ivory);
+    transition-property: background-color, opacity;
+    transition-duration: 0.12s;
+}
+
+.spin-dial:hover {
+    background-color: var(--lamp-light);
+}
+
+.spin-dial--locked {
+    opacity: 0.45;
+}
+
+.spin-dial__line-horizontal {
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    top: 50%;
+    height: 2px;
+    margin-top: -1px;
+    background-color: var(--wood);
+    opacity: 0.3;
+}
+
+.spin-dial__line-vertical {
+    position: absolute;
+    top: 12%;
+    bottom: 12%;
+    left: 50%;
+    width: 2px;
+    margin-left: -1px;
+    background-color: var(--wood);
+    opacity: 0.3;
+}
+
+/* SpinDial.cs sets left and top; the margins put the middle of the dot there. */
+.spin-dial__dot {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    margin-left: -10px;
+    margin-top: -10px;
+    border-radius: 50%;
+    background-color: var(--cloth);
+}
+
+/* ---------- dialogs ---------- */
+
+/* Closed with visibility and not with display, so the layout is ready before the fade starts. */
+.dialog {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    visibility: hidden;
+    opacity: 0;
+    background-color: rgba(21, 24, 29, 0.45);
+    transition-property: opacity;
+    transition-duration: 0.16s;
+}
+
+.dialog--open {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* The main menu leaves the table lit and in view. */
+.dialog--side {
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 32px;
+    background-color: rgba(21, 24, 29, 0);
+}
+
+.card,
+.side-card {
+    translate: 0 16px;
+    transition-property: translate;
+    transition-duration: 0.16s;
+}
+
+.dialog--open > .card,
+.dialog--open > .side-card {
+    translate: 0 0;
+}
+
+.card {
+    width: 576px;
+    padding: 32px;
+}
+
+.side-card {
+    width: 560px;
+    flex-grow: 1;
+    padding: 32px;
+}
+
+.wordmark {
+    height: 112px;
+}
+
+.title-rule {
+    width: 64px;
+    height: 4px;
+    margin: 16px 0;
+    background-color: var(--brass);
+}
+
+.subtitle {
+    margin: 0;
+    padding: 0;
+    color: var(--ivory);
+    font-size: 24px;
+}
+
+.side-card__body {
+    flex-grow: 1;
+    margin-top: 16px;
+}
+
+.side-card__spacer {
+    flex-grow: 1;
+}
+
+.card__title {
+    margin: 0 0 16px 0;
+    padding: 0;
+    color: var(--lamp-light);
+    font-size: 40px;
+    white-space: normal;
+    -unity-font-style: bold;
+}
+
+.card__text {
+    margin: 0 0 16px 0;
+    padding: 0;
+    color: var(--ivory);
+    font-size: 24px;
+    white-space: normal;
+}
+
+.card__text--accent {
+    color: var(--brass);
+}
+
+.score {
+    flex-direction: row;
+    align-items: center;
+    margin: 8px 0 16px 0;
+}
+
+.score__name {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0;
+    padding: 0;
+    color: var(--ivory);
+    font-size: 24px;
+}
+
+.score__name--first {
+    -unity-text-align: middle-right;
+}
+
+.score__racks {
+    margin: 0 24px;
+    padding: 0;
+    color: var(--brass);
+    font-size: 40px;
+    -unity-font-style: bold;
+}
+
+/* ---------- menu options ---------- */
+
+.option-group {
+    margin-top: 24px;
+}
+
+.option-group--in-card {
+    margin: 8px 0 16px 0;
+}
+
+.option-group:disabled {
+    opacity: 0.35;
+}
+
+.option-group__label {
+    margin: 0 0 8px 0;
+    padding: 0;
+    color: var(--ivory);
+    font-size: 24px;
+    opacity: 0.7;
+}
+
+.options {
+    flex-direction: row;
+    margin: 0 -4px;
+}
+
+.option-pair {
+    flex-direction: row;
+    margin: 0 -8px;
+}
+
+.option-pair__item {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-left: 8px;
+    margin-right: 8px;
+}
+
+.mode-description {
+    margin: 8px 0 0 0;
+    padding: 0;
+    color: var(--ivory);
+    font-size: 24px;
+    white-space: normal;
+}
+
+.option,
+.action {
+    height: 56px;
+    margin: 0;
+    padding: 0;
+    border-width: 2px;
+    border-radius: 8px;
+    border-color: rgba(242, 232, 213, 0);
+    background-color: rgba(242, 232, 213, 0.03);
+    color: var(--ivory);
+    font-size: 24px;
+    transition-property: background-color, border-color;
+    transition-duration: 0.12s;
+}
+
+.option {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0 4px;
+}
+
+.action {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    margin-top: 8px;
+}
+
+.option:hover,
+.action:hover {
+    background-color: rgba(242, 232, 213, 0.08);
+}
+
+.option:active,
+.action:active {
+    background-color: rgba(242, 232, 213, 0.14);
+}
+
+.action__label {
+    margin: 0;
+    padding: 0;
+    font-size: 24px;
+    -unity-font-style: bold;
+}
+
+.action-row {
+    flex-direction: row;
+    margin: 0 -4px;
+}
+
+.action-row > .action {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-left: 4px;
+    margin-right: 4px;
+}
+
+.action--large {
+    height: 72px;
+    font-size: 32px;
+}
+
+/* Selected option or switched-on toggle. */
+.toggle--on,
+.toggle--on:hover {
+    border-color: var(--brass);
+}
+
+.option.toggle--on {
+    background-color: rgba(201, 162, 75, 0.1);
+    color: var(--lamp-light);
+    -unity-font-style: bold;
+}
+
+.option.toggle--on:hover {
+    background-color: rgba(201, 162, 75, 0.2);
+}
+
+.action--primary {
+    background-color: var(--brass);
+    color: var(--ink);
+    -unity-font-style: bold;
+}
+
+.action--primary > .action__label {
+    color: var(--ink);
+}
+
+.action--primary:hover,
+.action--primary:active {
+    background-color: var(--lamp-light);
+}
+
+/* Keyboard focus. Comes after every button look above so it wins. */
+.option:focus,
+.option.toggle--on:focus,
+.action:focus {
+    border-color: var(--ivory);
+}
+
+/* ---------- controls card ---------- */
+
+.control {
+    height: 48px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.control__keys {
+    width: 176px;
+    flex-direction: row;
+    flex-shrink: 0;
+}
+
+.control__keys > .key {
+    margin-right: 4px;
+}
+
+.control__action {
+    margin: 0;
+    padding: 0;
+    color: var(--ivory);
+    font-size: 24px;
+}
+
+.controls-note {
+    margin: 16px 0;
+    padding: 0;
+    color: var(--ivory);
+    font-size: 24px;
+    white-space: normal;
+}
+
+/* ---------- helpers, last so they win over the classes above ---------- */
+
+.hidden {
+    display: none;
+}

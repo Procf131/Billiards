@@ -1,0 +1,14 @@
+{
+    "name": "Billiards.Editor",
+    "rootNamespace": "Billiards.EditorTools",
+    "references": [
+        "Billiards.Core",
+        "Billiards.Game",
+        "Billiards.Presentation",
+        "Billiards.AI",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

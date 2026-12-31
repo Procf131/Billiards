@@ -1,0 +1,7 @@
+{
+    "name": "Billiards.Rules",
+    "rootNamespace": "Billiards.Rules",
+    "references": ["Billiards.Core"],
+    "includePlatforms": [],
+    "autoReferenced": true
+}

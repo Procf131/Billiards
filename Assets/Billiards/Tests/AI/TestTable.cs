@@ -1,0 +1,206 @@
+using System.Collections;
+using System.Collections.Generic;
+using Billiards.AI;
+using Billiards.Core;
+using Billiards.Rules;
+using Billiards.Simulation;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Billiards.Tests.AI
+{
+    /// <summary>A table and a referee without Unity: place balls, ask the planner, play the shot for real.</summary>
+    public sealed class TestTable
+    {
+        private readonly TableSimulation simulation = new TableSimulation(PhysicsParams.Default);
+
+        public TestTable(IPoolRules rules)
+        {
+            Rules = rules;
+        }
+
+        /// <summary>A player who never misses, so a test fails because of the plan and not because of the stroke.</summary>
+        public static ComputerDifficulty Perfect => new ComputerDifficulty { SimulatedCandidates = 10 };
+
+        public IPoolRules Rules { get; }
+
+        /// <summary>A fresh rack; player 0 breaks.</summary>
+        public static IPoolRules NewRules(GameMode mode)
+        {
+            if (mode == GameMode.NineBall) return new NineBallRules(0);
+            return new EightBallRules(0, true);
+        }
+
+        /// <summary>8-ball after a break without a drop: the table is open and player 1 shoots.</summary>
+        public static TestTable OpenEightBall()
+        {
+            var table = new TestTable(NewRules(GameMode.EightBall));
+            table.Rules.Resolve(CleanShot(1));
+            return table;
+        }
+
+        /// <summary>8-ball after a scratch on the break: player 1 has the cue ball behind the head string.</summary>
+        public static TestTable EightBallAfterBreakScratch()
+        {
+            var table = new TestTable(NewRules(GameMode.EightBall));
+            table.Rules.Resolve(CleanShot(1, BallSet.Cue));
+            return table;
+        }
+
+        /// <summary>8-ball: player 1 has just made the 1, plays solids and shoots again. The other given balls are gone too.</summary>
+        public static TestTable OnSolids(params int[] alsoGone)
+        {
+            TestTable table = OpenEightBall();
+            var dropped = new List<int> { 1 };
+            dropped.AddRange(alsoGone);
+
+            ShotReport report = CleanShot(1, dropped.ToArray());
+            report.Call = new ShotCall { BallId = 1, PocketIndex = 0 };
+            table.Rules.Resolve(report);
+            return table;
+        }
+
+        /// <summary>9-ball right after a break without a drop: player 1 shoots and may push out.</summary>
+        public static TestTable NineBallAfterBreak()
+        {
+            var table = new TestTable(NewRules(GameMode.NineBall));
+            table.Rules.Resolve(CleanShot(1));
+            return table;
+        }
+
+        /// <summary>9-ball in the middle of a rack with the given balls gone. No push-out any more.</summary>
+        public static TestTable NineBallWithout(params int[] gone)
+        {
+            TestTable table = NineBallAfterBreak();
+            table.Rules.Resolve(CleanShot(1, gone));
+            table.Rules.Resolve(CleanShot(table.Rules.Snapshot.LowestBall()));
+            return table;
+        }
+
+        /// <summary>A legal shot that hits this ball first. Good enough as a break, too.</summary>
+        public static ShotReport CleanShot(int firstContact, params int[] dropped)
+        {
+            var report = new ShotReport
+            {
+                FirstContact = firstContact,
+                CushionAfterContact = true,
+                ObjectBallsToCushion = 4,
+                ObjectBallsPastHeadString = 3
+            };
+            foreach (int id in dropped)
+            {
+                report.Pocketed.Add(id);
+                report.PocketedIn.Add(0);
+            }
+            return report;
+        }
+
+        public TestTable With(int id, float x, float y)
+        {
+            simulation.PlaceBall(id, new Vector2(x, y));
+            return this;
+        }
+
+        public void Rack(int seed)
+        {
+            Clear();
+            Vector2[] positions = RackBuilder.Build(Rules.Snapshot.Mode, seed);
+            for (int id = 0; id < positions.Length; id++) simulation.PlaceBall(id, positions[id]);
+        }
+
+        /// <summary>Puts the cue ball and every ball the referee still counts on random spots.</summary>
+        public void Scatter(System.Random random)
+        {
+            Clear();
+            MatchSnapshot match = Rules.Snapshot;
+            for (int id = 0; id < BallSet.Count; id++)
+            {
+                if (!match.IsPocketed(id)) simulation.PlaceBall(id, RandomFreeSpot(random));
+            }
+        }
+
+        public BallState[] Balls()
+        {
+            var balls = new BallState[BallSet.Count];
+            for (int id = 0; id < balls.Length; id++) balls[id] = simulation.GetBall(id);
+            return balls;
+        }
+
+        public bool IsFree(Vector2 cuePosition)
+        {
+            return simulation.IsFree(cuePosition, BallSet.Cue);
+        }
+
+        /// <summary>Same numbers as the default PhysicsConfig asset in the game.</summary>
+        public static float SpeedForPower(float power01)
+        {
+            return Mathf.Lerp(0.25f, 10f, Mathf.Pow(power01, 1.8f));
+        }
+
+        public ShotPlanner NewPlanner(ComputerDifficulty difficulty)
+        {
+            // Like in the game: the break is played from the cue spot.
+            MatchSnapshot match = Rules.Snapshot;
+            bool ballInHand = match.BallInHand != BallInHand.None && match.Phase != MatchPhase.Break;
+            return new ShotPlanner(Balls(), Rules.Clone(), PhysicsParams.Default, SpeedForPower, difficulty, ballInHand);
+        }
+
+        public ShotCandidate Plan(ComputerDifficulty difficulty)
+        {
+            ShotPlanner planner = NewPlanner(difficulty);
+            IEnumerator thinking = planner.Think();
+            while (thinking.MoveNext()) { }
+            return planner.Best;
+        }
+
+        /// <summary>Plays the shot until every ball has stopped and lets the real referee judge it.</summary>
+        public TurnResult Play(ShotCandidate shot)
+        {
+            simulation.PlaceBall(BallSet.Cue, shot.CuePosition);
+            simulation.Strike(new CueStrike
+            {
+                Direction = shot.Direction,
+                Speed = SpeedForPower(shot.Power01),
+                TipOffset = shot.TipOffset
+            });
+
+            var recorder = new ShotRecorder();
+            recorder.Begin(shot.Call);
+            var events = new List<SimEvent>();
+            for (int i = 0; simulation.AnyMoving; i++)
+            {
+                Assert.Less(i, 1000, "The balls never stop.");
+                events.Clear();
+                simulation.Advance(0.05f, events);
+                foreach (SimEvent simEvent in events) recorder.Record(simEvent);
+            }
+
+            TurnResult result = Rules.Resolve(recorder.Finish());
+            if (result.RespotBall >= 0) Respot(result.RespotBall);
+            return result;
+        }
+
+        private void Clear()
+        {
+            for (int id = 0; id < BallSet.Count; id++) simulation.RemoveBall(id);
+        }
+
+        private Vector2 RandomFreeSpot(System.Random random)
+        {
+            Vector2 spot;
+            do
+            {
+                spot.x = ((float)random.NextDouble() * 2f - 1f) * TableSpec.HalfLength;
+                spot.y = ((float)random.NextDouble() * 2f - 1f) * TableSpec.HalfWidth;
+            } while (!simulation.IsFree(spot));
+            return spot;
+        }
+
+        private void Respot(int id)
+        {
+            Vector2 spot = TableSpec.FootSpot;
+            while (!simulation.IsFree(spot, id)) spot.x += 0.005f;
+            simulation.PlaceBall(id, spot);
+        }
+    }
+}

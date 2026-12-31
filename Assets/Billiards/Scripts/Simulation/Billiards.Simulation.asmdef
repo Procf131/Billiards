@@ -1,0 +1,7 @@
+{
+    "name": "Billiards.Simulation",
+    "rootNamespace": "Billiards.Simulation",
+    "references": ["Billiards.Core"],
+    "includePlatforms": [],
+    "autoReferenced": true
+}

@@ -1,0 +1,15 @@
+/* The same colours as Core/Palette.cs, in the same order. Change both together. */
+:root {
+    --cloth: #23727F;
+    --cloth-line: #4C97A1;
+    --cushion: #1B5C68;
+    --wood: #5A3522;
+    --wood-dark: #351E14;
+    --brass: #C9A24B;
+    --pocket-black: #0E0C0B;
+    --room: #15181D;
+    --ivory: #F2E8D5;
+    --ink: #141414;
+    --lamp-light: #FFEBCB;
+    --danger: #D9503F;
+}

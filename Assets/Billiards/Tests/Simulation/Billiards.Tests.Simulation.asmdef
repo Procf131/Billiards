@@ -1,0 +1,10 @@
+{
+    "name": "Billiards.Tests.Simulation",
+    "rootNamespace": "Billiards.Tests.Simulation",
+    "references": ["Billiards.Core", "Billiards.Simulation", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true,
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

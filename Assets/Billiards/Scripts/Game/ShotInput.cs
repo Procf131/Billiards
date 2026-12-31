@@ -1,0 +1,173 @@
+using Billiards.Core;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Billiards.Game
+{
+    /// <summary>
+    /// Turns the mouse into aim and power. Holding LMB locks the aim, pulling back builds power,
+    /// releasing shoots, RMB or Escape cancels.
+    /// </summary>
+    public sealed class ShotInput : MonoBehaviour
+    {
+        // Locking moves the cursor to the middle of the window, which can arrive as one huge mouse movement.
+        private const int FramesIgnoredAfterLock = 2;
+
+        [SerializeField] private CameraRig cameraRig;
+
+        [Header("Power")]
+        [Tooltip("Pull distance for full power, as a share of the screen height.")]
+        [SerializeField, Range(0.05f, 1f)] private float fullPowerPull = 0.28f;
+        [Tooltip("Releasing below this power cancels the shot.")]
+        [SerializeField, Range(0f, 0.5f)] private float cancelBelow = 0.03f;
+
+        [Header("Aim")]
+        [Tooltip("Aim speed while Shift is held.")]
+        [SerializeField, Range(0.01f, 1f)] private float fineAimScale = 0.1f;
+        [Tooltip("Top-down: mouse travel in screen heights after which the cue has mostly caught up with the mouse.")]
+        [SerializeField, Range(0.01f, 1f)] private float catchUpTravel = 0.1f;
+        [Tooltip("Sights: degrees per mouse count.")]
+        [SerializeField, Range(0.005f, 0.5f)] private float sightsSensitivity = 0.06f;
+
+        [Header("Spin")]
+        [Tooltip("Spin change while a key is held, in tip offsets per second.")]
+        [SerializeField, Min(0f)] private float spinSpeed = 1.2f;
+
+        private readonly AimSteering steering = new AimSteering();
+        private Vector2 lastPointer;
+        private Vector2 pressPoint;
+        private float pull;
+        private bool charging;
+        private int cancelFrame = -1;
+        private int lockFrame = -1;
+
+        public Vector2 Direction => steering.Direction;
+
+        /// <summary>0 when not charging a shot.</summary>
+        public float Power01 => charging ? Mathf.Clamp01(pull / fullPowerPull) : 0f;
+
+        /// <summary>
+        /// Stays true for the rest of the frame in which Escape cancelled the shot, so that the HUD does
+        /// not also open the pause menu for the same key press.
+        /// </summary>
+        public bool IsCharging => charging || cancelFrame == Time.frameCount;
+
+        public void BeginAiming(Vector2 startDirection)
+        {
+            StopCharging();
+            steering.Begin(startDirection);
+        }
+
+        /// <summary>Returns true on the frame a shot is released, with its power.</summary>
+        public bool Tick(Vector2 cueBall, CameraView view, bool pointerBlocked, out float shotPower)
+        {
+            shotPower = 0f;
+            Mouse mouse = Mouse.current;
+            if (mouse == null) return false;
+            if (charging) return TickCharge(mouse, view, out shotPower);
+
+            if (pointerBlocked)
+            {
+                steering.LoseMouse();
+                return false;
+            }
+
+            if (view == CameraView.Sights) SteerInSights(mouse.delta.ReadValue());
+            else if (cameraRig.IsTopDownReady) SteerFromAbove(cueBall, mouse.position.ReadValue());
+
+            if (mouse.leftButton.wasPressedThisFrame) StartCharging(mouse.position.ReadValue());
+            return false;
+        }
+
+        public Vector2 NudgeSpin(Vector2 spin, float deltaTime)
+        {
+            if (KeyBindings.ClearSpin) return Vector2.zero;
+            return spin + KeyBindings.SpinNudge * (spinSpeed * deltaTime);
+        }
+
+        public void StopCharging()
+        {
+            charging = false;
+            pull = 0f;
+            steering.LoseMouse();
+        }
+
+        public void SetCursorLocked(bool locked)
+        {
+            CursorLockMode mode = locked && Application.isFocused ? CursorLockMode.Locked : CursorLockMode.None;
+            if (Cursor.lockState == mode) return;
+
+            Cursor.lockState = mode;
+            lockFrame = Time.frameCount;
+        }
+
+        // Losing focus releases the mouse button, which would otherwise fire the shot.
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus) StopCharging();
+        }
+
+        private void OnDisable()
+        {
+            SetCursorLocked(false);
+        }
+
+        private void SteerFromAbove(Vector2 cueBall, Vector2 pointer)
+        {
+            float travel = Vector2.Distance(pointer, lastPointer) / Screen.height;
+            lastPointer = pointer;
+
+            Vector2 toMouse = cameraRig.ScreenToTable(pointer) - cueBall;
+            if (toMouse.magnitude < TableSpec.BallRadius) return; // the direction would be erratic
+
+            if (KeyBindings.FineAim) steering.FollowMouse(toMouse, fineAimScale, 0f);
+            else steering.FollowMouse(toMouse, 1f, 1f - Mathf.Exp(-travel / catchUpTravel));
+        }
+
+        private void SteerInSights(Vector2 mouseDelta)
+        {
+            if (Time.frameCount <= lockFrame + FramesIgnoredAfterLock) mouseDelta = Vector2.zero;
+
+            float scale = KeyBindings.FineAim ? fineAimScale : 1f;
+            steering.Turn(-mouseDelta.x * sightsSensitivity * scale);
+            cameraRig.TiltSights(-mouseDelta.y * sightsSensitivity);
+        }
+
+        private void StartCharging(Vector2 pointer)
+        {
+            charging = true;
+            pull = 0f;
+            pressPoint = pointer;
+        }
+
+        private bool TickCharge(Mouse mouse, CameraView view, out float shotPower)
+        {
+            shotPower = 0f;
+            if (KeyBindings.CancelShot || mouse.rightButton.wasPressedThisFrame)
+            {
+                cancelFrame = Time.frameCount;
+                StopCharging();
+                return false;
+            }
+
+            pull = view == CameraView.Sights ? PullWithLockedCursor(mouse) : PullAlongShotLine(mouse);
+            if (mouse.leftButton.isPressed) return false;
+
+            shotPower = Power01;
+            StopCharging();
+            return shotPower > cancelBelow;
+        }
+
+        // Clamped every frame, so pushing forward again reduces the power at once.
+        private float PullWithLockedCursor(Mouse mouse)
+        {
+            return Mathf.Clamp(pull - mouse.delta.ReadValue().y / Screen.height, 0f, fullPowerPull);
+        }
+
+        // Looking straight down, a direction on the table is also a direction on the screen.
+        private float PullAlongShotLine(Mouse mouse)
+        {
+            return Vector2.Dot(pressPoint - mouse.position.ReadValue(), Direction) / Screen.height;
+        }
+    }
+}

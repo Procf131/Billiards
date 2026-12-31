@@ -1,0 +1,12 @@
+{
+    "name": "Billiards.Presentation",
+    "rootNamespace": "Billiards.Presentation",
+    "references": [
+        "Billiards.Core",
+        "Billiards.Rules",
+        "Billiards.Game",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "autoReferenced": true
+}

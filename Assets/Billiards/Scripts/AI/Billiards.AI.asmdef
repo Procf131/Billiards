@@ -1,0 +1,12 @@
+{
+    "name": "Billiards.AI",
+    "rootNamespace": "Billiards.AI",
+    "references": [
+        "Billiards.Core",
+        "Billiards.Simulation",
+        "Billiards.Rules",
+        "Billiards.Game"
+    ],
+    "includePlatforms": [],
+    "autoReferenced": true
+}

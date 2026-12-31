@@ -1,0 +1,114 @@
+using System.IO;
+using Billiards.AI;
+using Billiards.Game;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+
+namespace Billiards.EditorTools
+{
+    /// <summary>
+    /// Builds the whole game scene from code and wires it up. Useful after changing the art or adding a
+    /// component. It replaces the scene file, so changes made by hand in the scene are lost.
+    /// </summary>
+    public static class SceneBuilder
+    {
+        public const string ScenePath = "Assets/Billiards/Scenes/Billiards.unity";
+
+        [MenuItem("Billiards/Rebuild Scene")]
+        private static void AskAndBuild()
+        {
+            bool confirmed = EditorUtility.DisplayDialog("Rebuild scene",
+                "This replaces the Billiards scene. Changes made by hand in it are lost.", "Rebuild", "Cancel");
+            if (confirmed && EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) BuildAll();
+        }
+
+        /// <summary>No questions asked, for scripts. The generated art and sounds have to exist already.</summary>
+        public static void BuildAll()
+        {
+            GameAssets.CreateFolders();
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            GameAssets.SpawnArt("Table");
+            GameObject room = GameAssets.SpawnArt("Room");
+            LightingBuilder.Build();
+            ReflectionBuilder.Build();
+
+            CameraRig cameraRig = BuildCamera(room.transform.Find("HiddenFromTopDown").gameObject);
+            GameController game = BuildGame(cameraRig);
+            HudBuilder.Build(game);
+
+            Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            AssetDatabase.SaveAssets();
+        }
+
+        private static CameraRig BuildCamera(GameObject overhead)
+        {
+            var holder = new GameObject("Main Camera") { tag = "MainCamera" };
+            var camera = holder.AddComponent<Camera>();
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = Color.black;
+            camera.farClipPlane = 20f;
+            camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
+            holder.AddComponent<AudioListener>();
+
+            var rig = holder.AddComponent<CameraRig>();
+            Wiring.Set(rig, "view", camera);
+            Wiring.SetArray(rig, "hiddenFromTopDown", new[] { overhead });
+            rig.FrameTopDown();
+            return rig;
+        }
+
+        private static GameController BuildGame(CameraRig cameraRig)
+        {
+            Material lines = GameAssets.LineMaterial();
+            var root = new GameObject("Game");
+
+            var input = root.AddComponent<ShotInput>();
+            Wiring.Set(input, "cameraRig", cameraRig);
+
+            var placement = Child<CueBallPlacement>(root, "Cue Ball Placement");
+            Wiring.Set(placement, "cameraRig", cameraRig);
+            Wiring.Set(placement, "ringMaterial", lines);
+
+            var balls = Child<BallViews>(root, "Balls");
+            Wiring.Set(balls, "ballPrefab", GameAssets.BallPrefab());
+            Wiring.SetArray(balls, "materials", GameAssets.BallMaterials());
+
+            var aimGuide = Child<AimGuide>(root, "Aim Guide");
+            Wiring.Set(aimGuide, "cameraRig", cameraRig);
+            Wiring.Set(aimGuide, "lineMaterial", lines);
+
+            var callMarker = Child<CallMarker>(root, "Call Marker");
+            Wiring.Set(callMarker, "cameraRig", cameraRig);
+            Wiring.Set(callMarker, "ringMaterial", lines);
+
+            GameObject cue = GameAssets.SpawnArt("Cue");
+            cue.transform.SetParent(root.transform);
+
+            var game = root.AddComponent<GameController>();
+            Wiring.Set(game, "physics", GameAssets.Physics());
+            Wiring.Set(game, "cameraRig", cameraRig);
+            Wiring.Set(game, "shotInput", input);
+            Wiring.Set(game, "cueBallPlacement", placement);
+            Wiring.Set(game, "ballViews", balls);
+            Wiring.Set(game, "cueView", cue.AddComponent<CueView>());
+            Wiring.Set(game, "aimGuide", aimGuide);
+            Wiring.Set(game, "callMarker", callMarker);
+
+            Wiring.Set(Child<ComputerPlayer>(root, "Computer Player"), "controller", game);
+            return game;
+        }
+
+        private static T Child<T>(GameObject parent, string name) where T : Component
+        {
+            var child = new GameObject(name);
+            child.transform.SetParent(parent.transform);
+            return child.AddComponent<T>();
+        }
+    }
+}

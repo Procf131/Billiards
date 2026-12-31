@@ -1,0 +1,23 @@
+{
+    "name": "Billiards.Tests.AI",
+    "rootNamespace": "Billiards.Tests.AI",
+    "references": [
+        "Billiards.Core",
+        "Billiards.Simulation",
+        "Billiards.Rules",
+        "Billiards.AI",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": true,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
+}

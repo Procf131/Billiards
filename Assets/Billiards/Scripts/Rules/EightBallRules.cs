@@ -1,0 +1,204 @@
+using System.Collections.Generic;
+using Billiards.Core;
+
+namespace Billiards.Rules
+{
+    /// <summary>
+    /// 8-ball after the WPA rules, slightly simplified.
+    ///
+    /// Break: from behind the head string. Legal if an object ball drops or 4 object balls reach a cushion.
+    ///   Dropped balls stay down and keep the turn, but never decide groups. After an illegal break the
+    ///   opponent may play on or have the balls racked again. A scratch gives the opponent the cue ball
+    ///   behind the head string. A dropped eight is respotted and the next player may ask for a new rack.
+    /// Open table: any ball but the eight may be hit first. The first ball made decides the groups.
+    ///   If a whole group is already gone, a player may claim it for one shot by hitting the eight first.
+    /// Groups assigned: hit your own group first, or the eight once an earlier shot cleared your group.
+    /// Making a ball: with called shots only the called ball in the called pocket counts, and a safety never
+    ///   does. Without called shots every legally dropped own ball counts. Making a ball keeps the turn.
+    /// Fouls: the opponent gets the cue ball anywhere. Balls dropped on a foul stay down but don't count.
+    ///   From behind the head string, the first ball hit must not be behind it as well.
+    /// Eight ball: making it after an earlier shot cleared the group wins; dropping it any other way loses.
+    /// </summary>
+    public sealed class EightBallRules : IPoolRules
+    {
+        // Bits 1-7 and 9-15 of PocketedMask.
+        private const int AllSolids = 0x00FE;
+        private const int AllStripes = 0xFE00;
+
+        private readonly bool callShots;
+        private MatchSnapshot state;
+
+        public EightBallRules(int breakingPlayer, bool callShots)
+        {
+            this.callShots = callShots;
+            state = NewRack(breakingPlayer);
+        }
+
+        private EightBallRules(EightBallRules original)
+        {
+            callShots = original.callShots;
+            state = original.state.Copy();
+        }
+
+        public MatchSnapshot Snapshot => state;
+
+        public IPoolRules Clone()
+        {
+            return new EightBallRules(this);
+        }
+
+        public bool IsLegalFirstContact(int ballId)
+        {
+            if (state.Phase == MatchPhase.RackOver) return false;
+            if (state.Phase == MatchPhase.Break) return ballId > BallSet.Cue;
+            if (ballId == BallSet.Eight) return state.IsOnEight(state.CurrentPlayer) || CanClaimClearedGroup;
+            return IsShootersBall(ballId);
+        }
+
+        public bool Choose(TurnChoice choice)
+        {
+            state.AcceptChoice(choice);
+            switch (choice)
+            {
+                case TurnChoice.RerackAndBreak:
+                    state = NewRack(state.CurrentPlayer);
+                    return true;
+                case TurnChoice.RerackOpponentBreaks:
+                    state = NewRack(RackState.Opponent(state.CurrentPlayer));
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        public TurnResult Resolve(ShotReport report)
+        {
+            state.ThrowIfNotReadyForShot();
+            return state.Phase == MatchPhase.Break ? ResolveBreak(report) : ResolveShot(report);
+        }
+
+        private TurnResult ResolveBreak(ShotReport report)
+        {
+            TurnResult result = state.NewResult();
+            result.Foul = FoulJudge.JudgeBreak(report, IsLegalFirstContact(report.FirstContact));
+            result.TurnContinues = result.Foul == Foul.None && FoulJudge.DroppedObjectBall(report);
+
+            state.Phase = MatchPhase.OpenTable;
+            state.MarkPocketed(report.Pocketed);
+            state.StartNextTurn(
+                result.TurnContinues,
+                FoulJudge.Scratched(report) ? BallInHand.BehindHeadString : BallInHand.None);
+
+            if (result.Foul == Foul.IllegalBreak)
+            {
+                state.Choices = new[]
+                {
+                    TurnChoice.PlayOn, TurnChoice.RerackAndBreak, TurnChoice.RerackOpponentBreaks
+                };
+            }
+            else if (report.Pocketed.Contains(BallSet.Eight))
+            {
+                state.Respot(ref result, BallSet.Eight);
+                state.Choices = new[] { TurnChoice.PlayOn, TurnChoice.RerackAndBreak };
+            }
+            return result;
+        }
+
+        private TurnResult ResolveShot(ShotReport report)
+        {
+            TurnResult result = state.NewResult();
+
+            // Balls are marked as pocketed last: what was legal depends on the table before the shot.
+            result.Foul = FoulJudge.JudgeShot(report, state.BallInHand, IsLegalFirstContact(report.FirstContact));
+            if (report.Pocketed.Contains(BallSet.Eight))
+            {
+                RackEnd end = JudgeEightBall(report, result.Foul);
+                bool won = end == RackEnd.EightBallPotted;
+                state.EndRack(ref result, won ? result.Shooter : RackState.Opponent(result.Shooter), end);
+            }
+            else
+            {
+                bool legal = result.Foul == Foul.None;
+                if (legal) JudgeDroppedBalls(report, ref result);
+                state.StartNextTurn(result.TurnContinues, legal ? BallInHand.None : BallInHand.Anywhere);
+            }
+
+            state.MarkPocketed(report.Pocketed);
+            return result;
+        }
+
+        private RackEnd JudgeEightBall(ShotReport report, Foul foul)
+        {
+            bool claimedGroup = CanClaimClearedGroup && report.FirstContact == BallSet.Eight;
+            if (!state.IsOnEight(state.CurrentPlayer) && !claimedGroup) return RackEnd.EightBallTooEarly;
+            if (foul != Foul.None) return RackEnd.FoulOnEightBall;
+            if (callShots && !DroppedAsCalled(report, BallSet.Eight)) return RackEnd.EightBallWrongPocket;
+            return RackEnd.EightBallPotted;
+        }
+
+        /// <summary>Decides whether the shooter made a ball, which keeps the turn and settles the groups.</summary>
+        private void JudgeDroppedBalls(ShotReport report, ref TurnResult result)
+        {
+            List<int> ownBalls = report.Pocketed.FindAll(IsShootersBall);
+            if (ownBalls.Count == 0) return;
+
+            if (callShots && !ownBalls.Exists(id => DroppedAsCalled(report, id)))
+            {
+                result.MissedCall = !report.Call.Safety;
+                return;
+            }
+
+            result.TurnContinues = true;
+            if (state.Phase == MatchPhase.OpenTable)
+            {
+                AssignGroups(BallSet.GroupOf(callShots ? report.Call.BallId : ownBalls[0]));
+                result.GroupsJustAssigned = true;
+            }
+        }
+
+        private void AssignGroups(BallGroup shooterGroup)
+        {
+            BallGroup otherGroup = BallSet.Opposite(shooterGroup);
+            state.Player0Group = state.CurrentPlayer == 0 ? shooterGroup : otherGroup;
+            state.Player1Group = state.CurrentPlayer == 1 ? shooterGroup : otherGroup;
+            state.Phase = MatchPhase.GroupsAssigned;
+        }
+
+        private bool CanClaimClearedGroup => state.Phase == MatchPhase.OpenTable
+            && (AreAllPocketed(AllSolids) || AreAllPocketed(AllStripes));
+
+        private bool AreAllPocketed(int ballBits)
+        {
+            return (state.PocketedMask & ballBits) == ballBits;
+        }
+
+        /// <summary>A ball of the shooter's group; on an open table every solid and stripe counts.</summary>
+        private bool IsShootersBall(int ballId)
+        {
+            BallGroup group = BallSet.GroupOf(ballId);
+            return state.Phase == MatchPhase.OpenTable
+                ? group != BallGroup.None
+                : group == state.GroupOf(state.CurrentPlayer);
+        }
+
+        private static bool DroppedAsCalled(ShotReport report, int droppedBall)
+        {
+            ShotCall call = report.Call;
+            return !call.Safety
+                && call.BallId == droppedBall
+                && call.PocketIndex == report.PocketOf(droppedBall);
+        }
+
+        private static MatchSnapshot NewRack(int breakingPlayer)
+        {
+            return new MatchSnapshot
+            {
+                Mode = GameMode.EightBall,
+                Phase = MatchPhase.Break,
+                CurrentPlayer = breakingPlayer,
+                BallInHand = BallInHand.BehindHeadString,
+                Winner = RackState.Nobody
+            };
+        }
+    }
+}

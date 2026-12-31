@@ -1,0 +1,6 @@
+{
+    "name": "Billiards.Core",
+    "rootNamespace": "Billiards.Core",
+    "references": [],
+    "autoReferenced": true
+}

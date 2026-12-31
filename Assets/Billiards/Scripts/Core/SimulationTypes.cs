@@ -1,0 +1,126 @@
+using System;
+using UnityEngine;
+
+namespace Billiards.Core
+{
+    /// <summary>Everything that tunes how the balls feel. SI units.</summary>
+    [Serializable]
+    public struct PhysicsParams
+    {
+        public float Gravity;
+        [Tooltip("Cloth friction while the ball skids. Turns spin into follow or draw.")]
+        public float SlidingFriction;
+        [Tooltip("Cloth friction while the ball rolls. Decides how far balls run.")]
+        public float RollingFriction;
+        [Tooltip("How fast side spin dies, in rad/s per second.")]
+        public float SideSpinDecay;
+        [Tooltip("Speed kept along the line of centres in a ball-ball hit.")]
+        public float BallRestitution;
+        [Tooltip("Speed kept into the cushion when a ball rebounds.")]
+        public float CushionRestitution;
+        [Tooltip("Cushion grip. Lets side spin change the rebound angle.")]
+        public float CushionFriction;
+        [Tooltip("Below this speed a ball is considered stopped.")]
+        public float StopSpeed;
+
+        /// <summary>
+        /// Pool ball defaults of the open-source simulator pooltool (objects/ball/params.py), which cites
+        /// Dr. Dave Alciatore's collected measurements.
+        /// </summary>
+        public static PhysicsParams Default => new PhysicsParams
+        {
+            Gravity = 9.81f,
+            SlidingFriction = 0.2f,
+            RollingFriction = 0.01f,
+            SideSpinDecay = 10.9f,
+            BallRestitution = 0.95f,
+            CushionRestitution = 0.85f,
+            CushionFriction = 0.2f,
+            StopSpeed = 0.006f
+        };
+    }
+
+    /// <summary>
+    /// State of one ball. AngularVelocity uses world axes (x, up, z) in rad/s with Unity's convention:
+    /// velocity of a surface point = linear velocity + Vector3.Cross(AngularVelocity, offset from centre).
+    /// </summary>
+    public struct BallState
+    {
+        public int Id;
+        public Vector2 Position;
+        public Vector2 Velocity;
+        public Vector3 AngularVelocity;
+        public bool InPlay;
+    }
+
+    /// <summary>One cue stroke.</summary>
+    public struct CueStrike
+    {
+        /// <summary>Unit direction in table space.</summary>
+        public Vector2 Direction;
+
+        /// <summary>Cue ball speed right after contact, m/s.</summary>
+        public float Speed;
+
+        /// <summary>
+        /// Where the tip hits, inside the unit circle: x = right english (+) / left (-),
+        /// y = follow (+) / draw (-). Length 1 is the edge of a safe hit (half the ball radius off centre).
+        /// </summary>
+        public Vector2 TipOffset;
+    }
+
+    public enum SimEventType
+    {
+        BallHitBall,
+        BallHitCushion,
+        BallPocketed,
+
+        /// <summary>A ball centre crossed TableSpec.HeadStringX, in either direction. Some break rules need it.</summary>
+        BallCrossedHeadString
+    }
+
+    /// <summary>Something that happened during simulation, in time order.</summary>
+    public struct SimEvent
+    {
+        public SimEventType Type;
+        public int BallId;
+
+        /// <summary>Second ball for BallHitBall, pocket index for BallPocketed, otherwise -1.</summary>
+        public int OtherId;
+
+        /// <summary>Contact point (pocket centre for BallPocketed) in table space.</summary>
+        public Vector2 Position;
+
+        /// <summary>Impact speed along the contact normal (ball speed for BallPocketed), m/s.</summary>
+        public float Speed;
+    }
+
+    public enum AimHit
+    {
+        Nothing,
+        Ball,
+        Cushion,
+        Pocket
+    }
+
+    /// <summary>What the cue ball touches first along an aim line.</summary>
+    public struct AimPrediction
+    {
+        public AimHit Hit;
+
+        /// <summary>Ball that gets hit, or -1.</summary>
+        public int BallId;
+
+        /// <summary>Cue ball centre at the moment of contact (the "ghost ball").</summary>
+        public Vector2 ContactPosition;
+
+        /// <summary>Unit direction the object ball leaves in. Zero unless a ball is hit.</summary>
+        public Vector2 ObjectDirection;
+
+        /// <summary>Unit direction the cue ball leaves in, ignoring spin. Zero for a dead-straight hit or a pocket.</summary>
+        public Vector2 CueDirection;
+
+        /// <summary>0..1 share of the cue ball speed passed to the object ball (1 = full hit).</summary>
+        public float HitFullness;
+    }
+}

@@ -21,7 +21,7 @@ namespace Billiards.EditorTools
         private const float ArcStep = 7.5f;
 
         /// <summary>The rim stands a little higher than the rails and castings around it.</summary>
-        private const float RimHeight = TableArt.RailHeight + 0.004f;
+        private const float RimHeight = TableArt.RailHeight + 0.0025f;
 
         /// <summary>Where the rounded leather turns into the liner.</summary>
         private const float LinerTop = RimHeight - 0.007f;
@@ -77,7 +77,13 @@ namespace Billiards.EditorTools
         private static readonly Ring[] BrassRing =
         {
             new Ring(LeatherWidth, RimHeight - 0.0005f, -0.3f, 1f),
-            new Ring(LeatherWidth + 0.0025f, RimHeight - 0.0005f, 0.4f, 1f),
+            new Ring(LeatherWidth + 0.0025f, RimHeight - 0.0005f, 0.4f, 1f)
+        };
+
+        /// <summary>Dark outer side of the rim, so that the brass stays a thin line from every direction.</summary>
+        private static readonly Ring[] Skirt =
+        {
+            new Ring(LeatherWidth + 0.0025f, RimHeight - 0.0005f, 1f, 0.6f),
             new Ring(RimWidth, RimHeight - 0.007f, 1f, 0.3f)
         };
 
@@ -116,6 +122,7 @@ namespace Billiards.EditorTools
             builder.UseSubmesh(TableArt.TrimSubmesh);
             AddRings(builder, pocket, Leather, rim, Trim(Swatch.Leather));
             AddRings(builder, pocket, BrassRing, rim, Trim(Swatch.Brass));
+            AddRings(builder, pocket, Skirt, rim, Trim(Swatch.Leather));
             AddRimEnd(builder, pocket, rim, 0);
             AddRimEnd(builder, pocket, rim, rim.Columns - 1);
         }
@@ -131,7 +138,7 @@ namespace Billiards.EditorTools
 
             var outline = new List<MeshVertex> { Vertex(inside, RimEndBottom) };
             foreach (Ring ring in Leather) outline.Add(Vertex(PointAt(ring.Offset), ring.Height));
-            for (int i = 1; i < BrassRing.Length; i++) outline.Add(Vertex(PointAt(BrassRing[i].Offset), BrassRing[i].Height));
+            foreach (Ring ring in Skirt) outline.Add(Vertex(PointAt(ring.Offset), ring.Height));
             outline.Add(Vertex(outside, RimEndBottom));
             builder.AddPolygon(outline.ToArray());
 
@@ -163,7 +170,7 @@ namespace Billiards.EditorTools
         /// <summary>The rim runs from the cushion facing on one side of the pocket to the one on the other side.</summary>
         private static float HalfRimAngle(Pocket pocket, float offset)
         {
-            foreach (CushionShape cushion in TableGeometry.Cushions)
+            foreach (CushionShape cushion in Table.Geometry.Cushions)
             {
                 if (TryGetContactAngle(cushion.NoseStart, cushion.BackStart, pocket, offset, out float angle)
                     || TryGetContactAngle(cushion.NoseEnd, cushion.BackEnd, pocket, offset, out angle))
@@ -249,7 +256,7 @@ namespace Billiards.EditorTools
         /// <summary>Half of the arc that lies on the bed, before the circle runs into the wooden rails.</summary>
         private static float HalfBedAngle(Pocket pocket)
         {
-            float toRail = TableSpec.HalfWidth + TableSpec.CushionDepth - Mathf.Abs(pocket.Center.y);
+            float toRail = Table.Spec.HalfWidth + Table.Spec.CushionDepth - Mathf.Abs(pocket.Center.y);
             float pastCentre = Mathf.Asin(toRail / (pocket.Radius + LipRadius)) * Mathf.Rad2Deg;
             return (pocket.IsCorner ? 45f : 90f) + pastCentre;
         }

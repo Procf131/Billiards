@@ -1,0 +1,464 @@
+/* Main menu, dialogs, settings and records. The rules are at the top of Hud.uss. */
+
+/* The nested files are loaded into a wrapper that has to cover the screen without catching the mouse. */
+.screen {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+/* Closed with visibility and not with display, so the layout is ready before the fade starts. */
+.dialog {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    visibility: hidden;
+    opacity: 0;
+    background-color: var(--scrim);
+    transition-property: opacity;
+    transition-duration: 0.16s;
+}
+
+.dialog--open {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* The main menu leaves the table lit and in view. */
+.dialog--side {
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 32px;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+/* ---------- cards ---------- */
+
+.card,
+.side-card,
+.wide-card {
+    translate: 0 16px;
+    transition-property: translate;
+    transition-duration: 0.16s;
+}
+
+.dialog--open > .card,
+.dialog--open > .side-card,
+.dialog--open > .wide-card {
+    translate: 0 0;
+}
+
+.card {
+    width: 560px;
+    padding: 32px 40px;
+}
+
+.side-card {
+    width: 560px;
+    flex-grow: 1;
+    padding: 32px;
+}
+
+.side-card__body {
+    flex-grow: 1;
+}
+
+.wide-card {
+    width: 1120px;
+    padding: 32px 40px;
+}
+
+/* All pages of a card are equally tall, so the card does not jump when the page changes. */
+.wide-card__page {
+    height: 616px;
+}
+
+.card__title {
+    margin: 0 0 16px 0;
+    padding: 0;
+    color: var(--text-strong);
+    font-size: 40px;
+    white-space: normal;
+    -unity-font-style: bold;
+}
+
+.card__title--inline {
+    margin: 0;
+}
+
+.card__text {
+    margin: 0 0 16px 0;
+    padding: 0;
+    color: var(--text);
+    font-size: 24px;
+    white-space: normal;
+}
+
+.card__text--accent {
+    color: var(--accent);
+}
+
+.card__header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+}
+
+.card__footer {
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.tabs {
+    width: 560px;
+    flex-direction: row;
+}
+
+.score {
+    flex-direction: row;
+    align-items: center;
+    margin: 8px 0 8px 0;
+}
+
+.score__name {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0;
+    padding: 0;
+    color: var(--text);
+    font-size: 24px;
+}
+
+.score__name--first {
+    -unity-text-align: middle-right;
+}
+
+.score__racks {
+    margin: 0 24px;
+    padding: 0;
+    color: var(--accent);
+    font-size: 40px;
+    -unity-font-style: bold;
+}
+
+/* ---------- title ---------- */
+
+.wordmark {
+    height: 112px;
+    color: var(--text-strong);
+}
+
+.title-rule {
+    width: 64px;
+    height: 4px;
+    margin: 16px 0 12px 0;
+    background-color: var(--accent);
+}
+
+.subtitle {
+    margin: 0;
+    padding: 0;
+    color: var(--text);
+    font-size: 24px;
+}
+
+/* ---------- options ---------- */
+
+.option-group {
+    margin-top: 16px;
+}
+
+.option-group:disabled {
+    opacity: 0.35;
+}
+
+.option-group__label {
+    margin: 0 0 8px 0;
+    padding: 0;
+    color: var(--text);
+    font-size: 24px;
+    opacity: 0.75;
+}
+
+.options {
+    flex-direction: row;
+    margin: 0 -4px;
+}
+
+.options--wrapped {
+    flex-wrap: wrap;
+    margin-bottom: -8px;
+}
+
+.option-pair {
+    flex-direction: row;
+    margin: 0 -8px;
+}
+
+.option-pair__item {
+    flex-grow: 3;
+    flex-basis: 0;
+    margin-left: 8px;
+    margin-right: 8px;
+}
+
+.option-pair__item--narrow {
+    flex-grow: 2;
+}
+
+/* Room for two lines, so the rows below stay put while the text changes. */
+.explanation {
+    height: 64px;
+    margin: 16px 0 0 0;
+    padding: 0;
+    color: var(--text);
+    font-size: 24px;
+    white-space: normal;
+}
+
+.option,
+.action {
+    height: 56px;
+    margin: 0;
+    padding: 0;
+    border-width: 2px;
+    border-radius: 8px;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: var(--button);
+    color: var(--text);
+    font-size: 24px;
+    transition-property: background-color, border-color;
+    transition-duration: 0.12s;
+}
+
+.option {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0 4px;
+}
+
+.option--third {
+    width: 31%;
+    flex-grow: 0;
+    flex-basis: auto;
+    margin-bottom: 8px;
+}
+
+.action {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    margin-top: 8px;
+}
+
+.option:hover,
+.action:hover {
+    background-color: var(--button-hover);
+}
+
+.option:active,
+.action:active {
+    background-color: var(--button-active);
+}
+
+.option--on {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+    color: var(--text-strong);
+    -unity-font-style: bold;
+}
+
+.option--on:hover {
+    background-color: var(--accent-soft-hover);
+}
+
+.action__label {
+    margin: 0;
+    padding: 0;
+    color: var(--text);
+    font-size: 24px;
+}
+
+/* Label on the left, what is chosen on the right. */
+.action--summary {
+    justify-content: space-between;
+    padding: 0 16px;
+}
+
+.action__summary {
+    margin: 0;
+    padding: 0;
+    color: var(--accent);
+    font-size: 22px;
+}
+
+.action-row {
+    flex-direction: row;
+    margin: 0 -4px;
+}
+
+.action-row > .action {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-left: 4px;
+    margin-right: 4px;
+}
+
+.action--large {
+    height: 72px;
+    margin-top: 16px;
+    font-size: 32px;
+}
+
+.action--narrow {
+    width: 304px;
+}
+
+.action--primary {
+    background-color: var(--accent);
+    color: var(--on-accent);
+    -unity-font-style: bold;
+}
+
+.action--primary > .action__label {
+    color: var(--on-accent);
+    -unity-font-style: bold;
+}
+
+.action--primary:hover,
+.action--primary:active {
+    background-color: var(--accent-hover);
+}
+
+.action--danger {
+    background-color: var(--danger);
+    color: var(--on-danger);
+    -unity-font-style: bold;
+}
+
+/* Keyboard focus. Comes after every button look above so it wins. */
+.option:focus,
+.option--on:focus,
+.action:focus {
+    border-color: var(--focus);
+}
+
+.key--on-accent {
+    margin-left: 16px;
+    border-color: var(--on-accent);
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--on-accent);
+}
+
+.menu-hints {
+    height: 40px;
+    flex-direction: row;
+    align-items: center;
+    margin-top: 16px;
+}
+
+.menu-hints__text {
+    margin: 0 16px 0 8px;
+    padding: 0;
+    color: var(--text);
+    font-size: 24px;
+}
+
+/* ---------- settings ---------- */
+
+.key-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.key-row {
+    width: 512px;
+    height: 44px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 4px 0;
+    padding: 0 4px 0 16px;
+    border-width: 2px;
+    border-radius: 8px;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: var(--button);
+    transition-property: background-color, border-color;
+    transition-duration: 0.12s;
+}
+
+.key-row:hover {
+    background-color: var(--button-hover);
+}
+
+.key-row:focus {
+    border-color: var(--focus);
+}
+
+.key-row__action {
+    margin: 0;
+    padding: 0;
+    color: var(--text);
+    font-size: 24px;
+}
+
+.settings-column {
+    width: 640px;
+}
+
+.fixed-keys {
+    margin: 12px 0 0 0;
+    padding: 0;
+    color: var(--text);
+    font-size: 22px;
+    white-space: normal;
+    opacity: 0.8;
+}
+
+/* ---------- records ---------- */
+
+.record-row {
+    height: 56px;
+    flex-direction: row;
+    align-items: center;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--line);
+}
+
+.record-row--header {
+    border-bottom-width: 2px;
+    border-bottom-color: var(--accent);
+}
+
+.record-row__label {
+    width: 416px;
+    margin: 0;
+    padding: 0;
+    color: var(--text);
+    font-size: 24px;
+}
+
+.record-row__value {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0;
+    padding: 0;
+    color: var(--text-strong);
+    font-size: 24px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-right;
+}
+
+/* ---------- helpers, last so they win over the classes above ---------- */
+
+.hidden {
+    display: none;
+}

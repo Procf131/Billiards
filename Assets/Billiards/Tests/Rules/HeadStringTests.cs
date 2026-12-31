@@ -13,7 +13,7 @@ namespace Billiards.Tests.Rules
         [SetUp]
         public void PlayerOnePlaysFromBehindTheHeadString()
         {
-            rules = new EightBallRules(0, callShots: false);
+            rules = new EightBallRules(0, calls: CallRule.Off);
             rules.Resolve(BreakSending(4).AndDrop(Cue));
         }
 

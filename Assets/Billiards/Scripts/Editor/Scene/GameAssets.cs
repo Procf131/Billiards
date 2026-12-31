@@ -40,7 +40,7 @@ namespace Billiards.EditorTools
 
         public static Material[] BallMaterials()
         {
-            var materials = new Material[BallSet.Count];
+            var materials = new Material[BallSet.PoolCount];
             for (int id = 0; id < materials.Length; id++)
             {
                 materials[id] = Load<Material>($"{ArtFolder}/Materials/Ball_{id:00}.mat");

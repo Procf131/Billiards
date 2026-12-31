@@ -20,6 +20,12 @@ namespace Billiards.Core
         public float CushionRestitution;
         [Tooltip("Cushion grip. Lets side spin change the rebound angle.")]
         public float CushionFriction;
+        [Tooltip("Grip between two balls that rub slowly; fast rubbing grips less. Throws the object ball off the line of centres. 0 = goes exactly where it is aimed.")]
+        public float BallFriction;
+        [Tooltip("Degrees the cue ball leaves the aim line per unit of side spin, away from the side that was hit.")]
+        public float Squirt;
+        [Tooltip("Speed that goes into spin instead: at the edge of a safe hit the ball leaves at 1 / (1 + this) of the speed of a centre hit.")]
+        public float SpinCost;
         [Tooltip("Below this speed a ball is considered stopped.")]
         public float StopSpeed;
 
@@ -36,8 +42,27 @@ namespace Billiards.Core
             BallRestitution = 0.95f,
             CushionRestitution = 0.85f,
             CushionFriction = 0.2f,
+            BallFriction = 0f,
+            Squirt = 0f,
+            SpinCost = 0f,
             StopSpeed = 0.006f
         };
+
+        /// <summary>
+        /// Adds what makes spin hard to play in real life. Numbers from Alciatore's technical proofs: ball friction
+        /// TP A.14, 2 degrees of squirt for a normal shaft TP A.19, speed lost to spin fitted to TP B.10.
+        /// </summary>
+        public static PhysicsParams Realistic
+        {
+            get
+            {
+                PhysicsParams p = Default;
+                p.BallFriction = 0.118f;
+                p.Squirt = 2f;
+                p.SpinCost = 0.7f;
+                return p;
+            }
+        }
     }
 
     /// <summary>
@@ -59,7 +84,7 @@ namespace Billiards.Core
         /// <summary>Unit direction in table space.</summary>
         public Vector2 Direction;
 
-        /// <summary>Cue ball speed right after contact, m/s.</summary>
+        /// <summary>Cue ball speed after a centre hit with a level cue, m/s. A raised cue and, in realistic play, spin make it slower.</summary>
         public float Speed;
 
         /// <summary>
@@ -67,6 +92,12 @@ namespace Billiards.Core
         /// y = follow (+) / draw (-). Length 1 is the edge of a safe hit (half the ball radius off centre).
         /// </summary>
         public Vector2 TipOffset;
+
+        /// <summary>
+        /// Degrees the butt is raised above level. Together with side spin this bends the path of the cue ball
+        /// (swerve, up to a masse).
+        /// </summary>
+        public float Elevation;
     }
 
     public enum SimEventType
@@ -75,7 +106,7 @@ namespace Billiards.Core
         BallHitCushion,
         BallPocketed,
 
-        /// <summary>A ball centre crossed TableSpec.HeadStringX, in either direction. Some break rules need it.</summary>
+        /// <summary>A ball centre crossed HeadStringX of the table, in either direction. Some break rules need it.</summary>
         BallCrossedHeadString
     }
 

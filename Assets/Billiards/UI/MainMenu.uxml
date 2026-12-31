@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- The tooltip of an option is its explanation: MainMenu.cs shows it while the option has the focus or
+         the mouse. The buttons of a row are in the order of the matching enum, see MatchOptions.cs. -->
+    <ui:VisualElement name="mainMenu" class="dialog dialog--side">
+        <ui:VisualElement name="menuCard" class="panel side-card">
+            <ui:VisualElement name="title" picking-mode="Ignore" />
+            <ui:VisualElement class="title-rule" picking-mode="Ignore" />
+            <ui:Label text="8-ball, 9-ball and snooker" class="subtitle" />
+            <ui:VisualElement class="side-card__body">
+                <ui:VisualElement class="option-group">
+                    <ui:Label text="Game" class="option-group__label" />
+                    <ui:VisualElement name="modeOptions" class="options">
+                        <ui:Button text="8-ball" tooltip="Clear your solids or stripes, then sink the eight." class="option" />
+                        <ui:Button text="9-ball" tooltip="Always hit the lowest ball first. Whoever sinks the nine wins." class="option" />
+                        <ui:Button text="Snooker" tooltip="Red, colour, red, colour on the big table. Most points win the frame." class="option" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="option-group">
+                    <ui:Label text="Mode" class="option-group__label" />
+                    <ui:VisualElement name="styleOptions" class="options options--wrapped">
+                        <ui:Button text="Classic" tooltip="Both views, short aim lines, and a cue that goes where you aim." class="option option--third" />
+                        <ui:Button text="Top-down" tooltip="Everything from above, with short aim lines." class="option option--third" />
+                        <ui:Button text="Guided" tooltip="Long lines show the whole path of both balls. The easiest way in." class="option option--third" />
+                        <ui:Button text="Realistic" tooltip="Down the cue with no lines. Bridge hand and spin behave like in real life." class="option option--third" />
+                        <ui:Button text="Custom" tooltip="Your own mix. Set views, lines and cueing under House rules." class="option option--third" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="option-pair">
+                    <ui:VisualElement class="option-group option-pair__item">
+                        <ui:Label text="Opponent" class="option-group__label" />
+                        <ui:VisualElement name="opponentOptions" class="options">
+                            <ui:Button text="2 players" tooltip="Two people taking turns at this computer." class="option" />
+                            <ui:Button text="Computer" tooltip="You against the computer." class="option" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="option-group option-pair__item option-pair__item--narrow">
+                        <ui:Label text="Race to" class="option-group__label" />
+                        <ui:VisualElement name="raceOptions" class="options">
+                            <ui:Button text="1" tooltip="One rack or frame decides the match." class="option" />
+                            <ui:Button text="3" tooltip="First to win 3 racks or frames." class="option" />
+                            <ui:Button text="5" tooltip="First to win 5 racks or frames." class="option" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Label name="menuExplanation" class="explanation" />
+            </ui:VisualElement>
+            <ui:Button name="houseRulesButton" class="action action--summary">
+                <ui:Label text="House rules" class="action__label" picking-mode="Ignore" />
+                <ui:Label name="houseRulesSummary" class="action__summary" picking-mode="Ignore" />
+            </ui:Button>
+            <ui:Button name="startButton" text="Start" class="action action--primary action--large" />
+            <ui:VisualElement class="action-row">
+                <ui:Button name="menuSettingsButton" text="Settings" class="action" />
+                <ui:Button name="recordsButton" text="Records" class="action" />
+                <ui:Button name="menuQuitButton" text="Quit" class="action" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="houseRulesCard" class="panel side-card hidden">
+            <ui:Label text="House rules" class="card__title" />
+            <ui:Label text="They count for both players." class="card__text" />
+            <ui:VisualElement class="side-card__body">
+                <ui:VisualElement name="callGroup" class="option-group">
+                    <ui:Label text="Call the pocket (8-ball)" class="option-group__label" />
+                    <ui:VisualElement name="callOptions" class="options">
+                        <ui:Button text="Never" tooltip="Bar rules: any legal pot counts, wherever it drops." class="option" />
+                        <ui:Button text="Eight only" tooltip="Name the pocket for the eight ball only." class="option" />
+                        <ui:Button text="Every shot" tooltip="Name the pocket before every shot. Without a call you cannot shoot." class="option" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="option-group">
+                    <ui:Label text="Trick points" class="option-group__label" />
+                    <ui:VisualElement name="trickOptions" class="options">
+                        <ui:Button text="Off" tooltip="A normal match." class="option" />
+                        <ui:Button text="On" tooltip="Difficult shots earn points. Spend them on help with your next shot." class="option" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="customGroup">
+                    <ui:VisualElement class="option-group">
+                        <ui:Label text="Views" class="option-group__label" />
+                        <ui:VisualElement name="viewOptions" class="options">
+                            <ui:Button text="Both" tooltip="Switch between the two views whenever you like." class="option" />
+                            <ui:Button text="From above" tooltip="The whole table, straight from above." class="option" />
+                            <ui:Button text="Down the cue" tooltip="Behind the cue ball. You can still look from above, but not aim there." class="option" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="option-group">
+                        <ui:Label text="Aim lines" class="option-group__label" />
+                        <ui:VisualElement name="aimAidOptions" class="options">
+                            <ui:Button text="Off" tooltip="No lines at all, like on a real table." class="option" />
+                            <ui:Button text="Short" tooltip="Shows the first contact and a short way on." class="option" />
+                            <ui:Button text="Long" tooltip="Shows the whole path of both balls. Much easier." class="option" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="option-group">
+                        <ui:Label text="Cueing" class="option-group__label" />
+                        <ui:VisualElement name="cueingOptions" class="options">
+                            <ui:Button text="Relaxed" tooltip="Every shot is steady and goes exactly where you aim." class="option" />
+                            <ui:Button text="Realistic" tooltip="Your bridge hand limits spin and power, and a hit too far off centre slips." class="option" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Label name="houseRulesExplanation" class="explanation" />
+            </ui:VisualElement>
+            <ui:Button name="houseRulesBackButton" class="action action--primary">
+                <ui:Label text="Back" class="action__label" picking-mode="Ignore" />
+                <ui:Label text="Esc" class="key key--on-accent" picking-mode="Ignore" />
+            </ui:Button>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -72,8 +72,9 @@ namespace Billiards.AI
 
         private IEnumerator TakeShot(bool ballInHand)
         {
-            var planner = new ShotPlanner(table, controller.CloneRules(), controller.Physics,
-                controller.SpeedForPower, difficulty, ballInHand);
+            var situation = new Situation(table, controller.CloneRules(), controller.Physics,
+                controller.SpeedForPower, ballInHand, controller.Settings.RealisticCue);
+            var planner = new ShotPlanner(situation, difficulty);
             yield return Think(planner.Think());
             if (IsInterrupted()) yield break;
 
@@ -90,6 +91,7 @@ namespace Billiards.AI
 
             shot = difficulty.AddError(shot, random);
             controller.SetCall(shot.Call);
+            controller.Bridge = shot.Stance.Bridge;
             controller.Spin = shot.TipOffset;
             yield return Aim(shot);
             if (IsInterrupted()) yield break;
@@ -153,7 +155,7 @@ namespace Billiards.AI
 
         private void PlaceAnywhere()
         {
-            foreach (Vector2 spot in ShotGenerator.HeadSpots())
+            foreach (Vector2 spot in CueSpots.Grid(controller.Match.BallInHand))
             {
                 if (controller.TryPlaceCueBall(spot)) return;
             }

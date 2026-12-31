@@ -12,51 +12,64 @@ namespace Billiards.Tests.AI
     /// integration test of the project: a stuck rack, an illegal call or a table that disagrees with the
     /// referee fails here, with the seed to reproduce it.
     /// </summary>
-    public class SelfPlayTests
+    public sealed class SelfPlay
     {
-        private const int MaxShotsPerRack = 200;
+        private readonly GameMode mode;
+        private readonly bool realistic;
+        private readonly int maxShotsPerRack;
+        private readonly ComputerDifficulty difficulty;
+        private readonly Stopwatch thinking = new Stopwatch();
 
-        [TestCase(GameMode.EightBall, 3)]
-        [TestCase(GameMode.NineBall, 5)]
-        public void ComputerFinishesEveryRackAgainstItself(GameMode mode, int racks)
+        public SelfPlay(GameMode mode, ComputerDifficulty difficulty, bool realistic = false, int maxShotsPerRack = 200)
         {
-            var tally = new Tally();
-            var thinking = new Stopwatch();
-            for (int seed = 0; seed < racks; seed++) PlayRack(mode, seed, tally, thinking);
-
-            Console.WriteLine($"[{mode} self-play] {(float)tally.Shots / racks:0.0} shots per rack after the break, " +
-                $"{tally}, {(float)thinking.ElapsedMilliseconds / tally.Shots:0} ms thinking per shot");
+            this.mode = mode;
+            this.difficulty = difficulty;
+            this.realistic = realistic;
+            this.maxShotsPerRack = maxShotsPerRack;
         }
 
-        private static void PlayRack(GameMode mode, int seed, Tally tally, Stopwatch thinking)
+        public Tally Tally { get; } = new Tally();
+
+        public void PlayRacks(int firstSeed, int count)
         {
-            var table = new TestTable(TestTable.NewRules(mode));
+            for (int seed = firstSeed; seed < firstSeed + count; seed++) PlayRack(seed);
+
+            string physics = realistic ? "realistic" : "relaxed";
+            Console.WriteLine($"[{mode} self-play, {physics}] {(float)Tally.Shots / count:0.0} shots per rack after the break, " +
+                $"{Tally}, {(float)thinking.ElapsedMilliseconds / Tally.Shots:0} ms thinking per shot");
+        }
+
+        /// <summary>Returns the referee's last word on the rack.</summary>
+        public MatchSnapshot PlayRack(int seed)
+        {
             var random = new System.Random(seed);
+            var table = new TestTable(TestTable.NewRules(mode), realistic);
             table.Rack(random.Next());
 
-            for (int shot = 0; shot < MaxShotsPerRack; shot++)
+            for (int shot = 0; shot < maxShotsPerRack; shot++)
             {
                 string where = $"{mode}, seed {seed}, shot {shot}";
                 AnswerChoice(table, random);
 
                 MatchSnapshot before = table.Rules.Snapshot;
                 thinking.Start();
-                ShotCandidate plan = table.Plan(ComputerDifficulty.Default);
+                ShotCandidate plan = table.Plan(difficulty);
                 thinking.Stop();
                 AssertLegalPlan(table, plan, where);
 
-                TurnResult result = table.Play(ComputerDifficulty.Default.AddError(plan, random));
-                if (before.Phase != MatchPhase.Break) tally.Add(plan, result);
-                if (table.Rules.Snapshot.Phase == MatchPhase.RackOver) return;
+                TurnResult result = table.Play(difficulty.AddError(plan, random));
+                if (before.Phase != MatchPhase.Break) Tally.Add(plan, result);
+                if (table.Rules.Snapshot.Phase == MatchPhase.RackOver) return table.Rules.Snapshot;
                 AssertTableMatchesReferee(table, where);
             }
-            Assert.Fail($"{mode}, seed {seed} was not decided after {MaxShotsPerRack} shots.");
+            Assert.Fail($"{mode}, seed {seed} was not decided after {maxShotsPerRack} shots.");
+            return default;
         }
 
-        private static void AnswerChoice(TestTable table, System.Random random)
+        private void AnswerChoice(TestTable table, System.Random random)
         {
             if (!table.Rules.Snapshot.HasChoices) return;
-            TurnChoice choice = ShotPlanner.Choose(table.Rules, table.Balls(), ComputerDifficulty.Default.AimErrorDegrees);
+            TurnChoice choice = ShotPlanner.Choose(table.Rules, table.Balls(), difficulty.AimErrorDegrees);
             if (table.Rules.Choose(choice)) table.Rack(random.Next());
         }
 
@@ -65,11 +78,9 @@ namespace Billiards.Tests.AI
             MatchSnapshot match = table.Rules.Snapshot;
             if (match.BallInHand != BallInHand.None)
             {
+                Vector2 legalSpot = Table.Spec.ClampToArea(plan.CuePosition, match.BallInHand);
+                Assert.Less(Vector2.Distance(legalSpot, plan.CuePosition), 0.0001f, where + ": placed outside the legal area");
                 Assert.IsTrue(table.IsFree(plan.CuePosition), where + ": cue ball placed on an occupied spot");
-            }
-            if (match.BallInHand == BallInHand.BehindHeadString)
-            {
-                Assert.LessOrEqual(plan.CuePosition.x, TableSpec.HeadStringX, where + ": placed past the head string");
             }
             if (match.Phase == MatchPhase.Break || plan.Call.Safety) return;
             if (plan.Call.PushOut)
@@ -77,6 +88,7 @@ namespace Billiards.Tests.AI
                 Assert.IsTrue(match.PushOutAvailable, where + ": push-out not allowed");
                 return;
             }
+            Assert.IsTrue(plan.Call.PocketIndex >= 0, where + ": no pocket called");
             Assert.IsTrue(table.Rules.IsLegalFirstContact(plan.Call.BallId), where + ": called an illegal ball");
             Assert.IsTrue(table.Balls()[plan.Call.BallId].InPlay, where + ": called a ball that is gone");
         }
@@ -92,7 +104,7 @@ namespace Billiards.Tests.AI
                 for (int b = a + 1; b < balls.Length; b++)
                 {
                     if (!balls[b].InPlay) continue;
-                    float gap = Vector2.Distance(balls[a].Position, balls[b].Position) - TableSpec.BallDiameter;
+                    float gap = Vector2.Distance(balls[a].Position, balls[b].Position) - Table.Spec.BallDiameter;
                     Assert.Greater(gap, -0.0005f, $"{where}: balls {a} and {b} overlap");
                 }
             }

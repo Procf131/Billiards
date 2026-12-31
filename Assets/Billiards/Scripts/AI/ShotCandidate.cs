@@ -11,15 +11,24 @@ namespace Billiards.AI
         public Vector2 Direction;
         public float Power01;
         public Vector2 TipOffset;
+
+        /// <summary>Degrees the butt is raised, at least what the stance needs.</summary>
+        public float Elevation;
+        public Stance Stance;
         public ShotCall Call;
 
-        /// <summary>Estimated chance to pot the called ball with this player's aim error. 0 when not a pot attempt.</summary>
+        /// <summary>The geometry behind a direct pot. Empty for every other shot.</summary>
+        public PotLine Pot;
+
+        /// <summary>Estimated chance to make the pot with this player's stroke. 0 when it is not a pot.</summary>
         public float PotChance;
 
-        /// <summary>Slowest cue ball speed that still gets the called ball into the pocket, m/s.</summary>
-        public float SpeedToReach;
+        /// <summary>How much bigger than usual the aim error gets, because of a raised cue or a poor bridge.</summary>
+        public float ErrorScale;
 
         /// <summary>Verdict after simulation, on the scale of <see cref="ShotJudge"/>. Higher is better.</summary>
         public float Value;
+
+        public bool IsPot => PotChance > 0f;
     }
 }

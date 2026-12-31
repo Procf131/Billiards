@@ -17,7 +17,7 @@ namespace Billiards.Game
 
         private void Awake()
         {
-            ring = new GuideRing(transform, "Called Pocket", ringMaterial, cameraRig, TableSpec.CornerPocketRadius);
+            ring = new GuideRing(transform, "Called Pocket", ringMaterial, cameraRig);
         }
 
         /// <summary>-1 hides the ring.</summary>
@@ -26,8 +26,8 @@ namespace Billiards.Game
             gameObject.SetActive(pocketIndex >= 0);
             if (pocketIndex < 0) return;
 
-            Vector3 centre = TableSpace.ToWorld(TableGeometry.Pockets[pocketIndex].Center, height);
-            ring.Draw(centre, widthInPixels, Palette.Brass);
+            Pocket pocket = Table.Geometry.Pockets[pocketIndex];
+            ring.Draw(TableSpace.ToWorld(pocket.Center, height), pocket.Radius, widthInPixels, Palette.Brass);
         }
     }
 }

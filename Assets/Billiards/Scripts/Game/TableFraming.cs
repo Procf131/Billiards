@@ -23,7 +23,7 @@ namespace Billiards.Game
 
             // Unequal bars move the middle of the free area away from the middle of the screen.
             Vector3 shift = rotation * Vector3.up * ((topBar - bottomBar) * distance * tanVertical);
-            Vector3 centre = Vector3.up * TableSpec.CushionHeight;
+            Vector3 centre = Vector3.up * Table.Spec.CushionHeight;
             pose.Position = centre - rotation * Vector3.forward * distance + shift;
             return pose;
         }
@@ -31,9 +31,9 @@ namespace Billiards.Game
         // A corner is visible when its sideways offset is at most its depth times the tangent of half the view angle.
         private float FitDistance(Quaternion rotation, float tanSide, float tanUp)
         {
-            const float border = TableSpec.CushionDepth + TableSpec.RailWidth;
-            float halfLength = TableSpec.HalfLength + border + margin;
-            float halfWidth = TableSpec.HalfWidth + border + margin;
+            float border = Table.Spec.CushionDepth + Table.Spec.RailWidth;
+            float halfLength = Table.Spec.HalfLength + border + margin;
+            float halfWidth = Table.Spec.HalfWidth + border + margin;
 
             float distance = 0f;
             for (int i = 0; i < 4; i++)

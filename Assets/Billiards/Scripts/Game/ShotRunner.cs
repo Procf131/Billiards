@@ -3,45 +3,55 @@ using System.Collections.Generic;
 using Billiards.Core;
 using Billiards.Rules;
 using Billiards.Simulation;
+using UnityEngine;
 
 namespace Billiards.Game
 {
     /// <summary>Plays one released shot: cue forward, impact, then the simulation until everything rests.</summary>
     internal sealed class ShotRunner
     {
-        private readonly PhysicsConfig physics;
         private readonly CueView cueView;
         private readonly BallViews ballViews;
         private readonly CameraRig cameraRig;
         private readonly ShotRecorder recorder = new ShotRecorder();
-        private readonly List<SimEvent> simEvents = new List<SimEvent>();
+        private readonly List<SimEvent> newEvents = new List<SimEvent>();
+        private readonly List<SimEvent> events = new List<SimEvent>();
+        private readonly System.Random random = new System.Random();
 
         private TableSimulation simulation;
-        private CueStrike strike;
         private float power;
+        private bool tipSlips;
 
-        public ShotRunner(PhysicsConfig physics, CueView cueView, BallViews ballViews, CameraRig cameraRig)
+        public ShotRunner(CueView cueView, BallViews ballViews, CameraRig cameraRig)
         {
-            this.physics = physics;
             this.cueView = cueView;
             this.ballViews = ballViews;
             this.cameraRig = cameraRig;
         }
 
         public event Action<SimEvent> SimulationEvent;
-        public event Action<float> CueStruck;
+
+        /// <summary>Power 0..1, and whether the tip slipped off the ball.</summary>
+        public event Action<float, bool> CueStruck;
 
         /// <summary>True until the tip reaches the cue ball, so that cue, ball and sound agree on the moment of impact.</summary>
         public bool IsWaitingForTip { get; private set; }
 
-        public void Begin(TableSimulation table, CueStrike cueStrike, float power01, ShotCall call)
+        /// <summary>The stroke as the player intended it, and everything that has happened since.</summary>
+        public CueStrike Strike { get; private set; }
+        public IReadOnlyList<SimEvent> Events => events;
+
+        /// <param name="miscueRisk">0 = the tip always holds, 1 = it certainly slips.</param>
+        public void Begin(TableSimulation table, CueStrike strike, float power01, ShotCall call, float miscueRisk)
         {
             simulation = table;
-            strike = cueStrike;
+            Strike = strike;
             power = power01;
-            IsWaitingForTip = true;
+            tipSlips = random.NextDouble() < miscueRisk;
+            events.Clear();
             recorder.Begin(call);
-            cueView.Aim(table.GetBall(BallSet.Cue).Position, strike.Direction, strike.TipOffset, power);
+            IsWaitingForTip = true;
+            cueView.Aim(table.GetBall(BallSet.Cue).Position, strike, power01);
         }
 
         /// <summary>Returns true when the shot is over.</summary>
@@ -55,27 +65,30 @@ namespace Billiards.Game
             return !IsWaitingForTip && !simulation.AnyMoving && !ballViews.AnyDropping;
         }
 
+        /// <summary>Facts for the referee. Call before any ball is put back on the table.</summary>
         public ShotReport Finish()
         {
-            return recorder.Finish();
+            ShotReport report = recorder.Finish();
+            report.RestPositions = new Vector2[BallSet.Count];
+            for (int id = 0; id < BallSet.Count; id++) report.RestPositions[id] = simulation.GetBall(id).Position;
+            return report;
         }
 
         private void StrikeCueBall()
         {
             IsWaitingForTip = false;
-            simulation.Strike(strike);
-            cameraRig.Kick(strike.Direction, power);
-            CueStruck?.Invoke(power);
+            simulation.Strike(tipSlips ? Miscue.Slip(Strike, random) : Strike);
+            cameraRig.Kick(Strike.Direction, power);
+            CueStruck?.Invoke(power, tipSlips);
         }
 
         private void AdvanceSimulation(float deltaTime)
         {
-            simEvents.Clear();
-            simulation.Parameters = physics.Parameters;
-            simulation.Advance(deltaTime, simEvents);
-
-            foreach (SimEvent simEvent in simEvents)
+            newEvents.Clear();
+            simulation.Advance(deltaTime, newEvents);
+            foreach (SimEvent simEvent in newEvents)
             {
+                events.Add(simEvent);
                 recorder.Record(simEvent);
                 if (simEvent.Type == SimEventType.BallPocketed) ballViews.Drop(simEvent.BallId, simEvent.Position);
                 SimulationEvent?.Invoke(simEvent);

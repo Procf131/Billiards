@@ -24,6 +24,13 @@ namespace Billiards.Game
         Sights
     }
 
+    /// <summary>Why a shot was not played.</summary>
+    public enum ShotRefusal
+    {
+        /// <summary>The player has to call a pocket (or a safety) first.</summary>
+        PocketNotCalled
+    }
+
     /// <summary>What the camera is doing right now.</summary>
     public enum CameraMode
     {

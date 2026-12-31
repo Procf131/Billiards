@@ -14,7 +14,7 @@ namespace Billiards.Game
         public static IPoolRules CreateRules(MatchSettings settings, int breakingPlayer)
         {
             if (settings.Mode == GameMode.NineBall) return new NineBallRules(breakingPlayer);
-            return new EightBallRules(breakingPlayer, settings.CallShots);
+            return new EightBallRules(breakingPlayer, settings.Calls);
         }
 
         public static TableSimulation CreateRack(PhysicsParams physics, GameMode mode, int seed)
@@ -38,10 +38,10 @@ namespace Billiards.Game
 
         private static bool TryFindSpot(TableSimulation simulation, Vector2 direction, out Vector2 spot)
         {
-            spot = TableSpec.FootSpot;
-            for (float distance = 0f; Mathf.Abs(spot.x) < TableSpec.HalfLength; distance += SearchStep)
+            spot = Table.Spec.FootSpot;
+            for (float distance = 0f; Mathf.Abs(spot.x) < Table.Spec.HalfLength; distance += SearchStep)
             {
-                spot = TableSpec.FootSpot + direction * distance;
+                spot = Table.Spec.FootSpot + direction * distance;
                 if (simulation.IsFree(spot) && !IsTooCloseToCueBall(simulation, spot)) return true;
             }
             return false;
@@ -51,7 +51,7 @@ namespace Billiards.Game
         private static bool IsTooCloseToCueBall(TableSimulation simulation, Vector2 spot)
         {
             BallState cueBall = simulation.GetBall(BallSet.Cue);
-            return cueBall.InPlay && Vector2.Distance(cueBall.Position, spot) < TableSpec.BallDiameter + CueBallGap;
+            return cueBall.InPlay && Vector2.Distance(cueBall.Position, spot) < Table.Spec.BallDiameter + CueBallGap;
         }
     }
 }

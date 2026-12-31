@@ -1,0 +1,7 @@
+{
+    "name": "Billiards.Progress",
+    "rootNamespace": "Billiards.Progress",
+    "references": ["Billiards.Core"],
+    "includePlatforms": [],
+    "autoReferenced": true
+}

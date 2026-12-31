@@ -128,7 +128,8 @@ namespace Billiards.Presentation
             {
                 Mode = SelectedMode,
                 ComputerPlaysPlayer2 = opponentOptions.Selected == ComputerOption,
-                CallShots = SelectedMode == GameMode.EightBall && callShotsOptions.Selected == CallShotsOnOption,
+                Calls = SelectedMode == GameMode.EightBall && callShotsOptions.Selected == CallShotsOnOption ? CallRule.EveryShot : CallRule.Off,
+                AimAid = AimAid.Short,
                 RaceTo = RaceLengths[raceOptions.Selected]
             });
         }

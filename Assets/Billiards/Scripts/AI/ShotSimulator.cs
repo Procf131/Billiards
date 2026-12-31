@@ -14,26 +14,35 @@ namespace Billiards.AI
     public sealed class ShotSimulator
     {
         private const float SliceSeconds = 0.05f;
-        private const float MaxShotSeconds = 15f;
+        private const float MaxShotSeconds = 20f;
 
         // At this speed a ball rolls less than one more centimetre, so waiting for it is wasted time.
         private const float CreepSpeed = 0.04f;
 
-        private readonly BallState[] table;
-        private readonly IPoolRules rules;
-        private readonly Func<float, float> speedForPower;
+        // Short, because the object ball must be looked at right after contact, before it reaches anything else.
+        private const float ContactSliceSeconds = 0.002f;
+        private const int ContactSlicesPerYield = 25;
+        private const float MaxSecondsToContact = 4f;
+        private const int MaxCorrections = 3;
+        private const float GoodEnoughDegrees = 0.05f;
+
+        private readonly Situation situation;
         private readonly TableSimulation simulation;
         private readonly ShotRecorder recorder = new ShotRecorder();
         private readonly List<SimEvent> events = new List<SimEvent>(64);
         private bool cueBallTouched;
 
-        public ShotSimulator(BallState[] table, IPoolRules rules, PhysicsParams physics, Func<float, float> speedForPower)
+        public ShotSimulator(Situation situation)
         {
-            this.table = table;
-            this.rules = rules;
-            this.speedForPower = speedForPower;
-            simulation = new TableSimulation(physics);
+            this.situation = situation;
+            simulation = new TableSimulation(situation.Physics);
         }
+
+        /// <summary>The last shot, with the aim corrected if it was a pot.</summary>
+        public ShotCandidate Shot { get; private set; }
+
+        /// <summary>Result of <see cref="TryCall"/>.</summary>
+        public bool MadeCall { get; private set; }
 
         /// <summary>What happened in the last finished shot.</summary>
         public ShotReport Report { get; private set; }
@@ -44,32 +53,121 @@ namespace Billiards.AI
         /// <summary>Plays the shot in short slices, so the caller can stop for this frame after any MoveNext.</summary>
         public IEnumerator Play(ShotCandidate shot)
         {
-            ResetTable(shot.CuePosition);
-            recorder.Begin(shot.Call);
-            simulation.Strike(new CueStrike
+            Shot = shot;
+            if (shot.IsPot)
             {
-                Direction = shot.Direction,
-                Speed = speedForPower(shot.Power01),
-                TipOffset = shot.TipOffset
-            });
+                IEnumerator practice = CorrectAim();
+                while (practice.MoveNext()) yield return null;
+            }
 
+            Strike();
+            recorder.Begin(shot.Call);
             cueBallTouched = false;
-            bool finished = false;
-            for (float time = 0f; time < MaxShotSeconds && !finished; time += SliceSeconds)
+            bool foul = false;
+            for (float time = 0f; time < MaxShotSeconds && !foul; time += SliceSeconds)
             {
                 events.Clear();
                 simulation.Advance(SliceSeconds, events);
-                finished = RecordUntilFoul(shot.Call) || IsSettled();
+                foul = RecordUntilFoul(shot.Call);
+                if (!foul && IsSettled()) break;
                 yield return null;
             }
 
-            Report = recorder.Finish();
             for (int id = 0; id < Balls.Length; id++) Balls[id] = simulation.GetBall(id);
+            Report = recorder.Finish();
+            if (!foul) Report.RestPositions = Array.ConvertAll(Balls, ball => ball.Position);
+        }
+
+        /// <summary>
+        /// Shorter version for trying out many aims: only finds out whether the called ball drops where it was
+        /// called, and stops as soon as that is known. The answer is in <see cref="MadeCall"/>.
+        /// </summary>
+        public IEnumerator TryCall(ShotCandidate shot, float maxSeconds)
+        {
+            Shot = shot;
+            MadeCall = false;
+            Strike();
+            recorder.Begin(shot.Call);
+            cueBallTouched = false;
+            for (float time = 0f; time < maxSeconds; time += SliceSeconds)
+            {
+                events.Clear();
+                simulation.Advance(SliceSeconds, events);
+                if (RecordUntilFoul(shot.Call)) yield break;
+                foreach (SimEvent simEvent in events)
+                {
+                    if (simEvent.Type != SimEventType.BallPocketed || simEvent.BallId != shot.Call.BallId) continue;
+                    MadeCall = simEvent.OtherId == shot.Call.PocketIndex;
+                    yield break;
+                }
+                yield return null;
+            }
+        }
+
+        /// <summary>
+        /// Geometry alone misses with realistic physics: side spin pushes the cue ball off the aim line and
+        /// friction between the balls throws the object ball. So do what a player does: hit it, look which way
+        /// the ball really leaves, correct the aim, repeat.
+        /// </summary>
+        private IEnumerator CorrectAim()
+        {
+            for (int i = 0; i < MaxCorrections; i++)
+            {
+                IEnumerator practice = StrikeUntilContact();
+                while (practice.MoveNext()) yield return null;
+
+                PotLine pot = Shot.Pot;
+                Vector2 velocity = simulation.GetBall(pot.Ball).Velocity;
+                if (velocity == Vector2.zero) yield break; // something else was hit first
+
+                float miss = Vector2.SignedAngle(pot.ObjectDirection, velocity);
+                if (Mathf.Abs(miss) < GoodEnoughDegrees) yield break;
+
+                ShotCandidate corrected = Shot;
+                corrected.Direction = ShotGeometry.Rotate(corrected.Direction, miss / pot.Leverage);
+                Shot = corrected;
+            }
+        }
+
+        private IEnumerator StrikeUntilContact()
+        {
+            Strike();
+            int slices = (int)(MaxSecondsToContact / ContactSliceSeconds);
+            for (int i = 1; i <= slices; i++)
+            {
+                events.Clear();
+                simulation.Advance(ContactSliceSeconds, events);
+                foreach (SimEvent simEvent in events)
+                {
+                    if (simEvent.Type == SimEventType.BallHitBall) yield break;
+                }
+                if (i % ContactSlicesPerYield == 0) yield return null;
+            }
+        }
+
+        private void Strike()
+        {
+            for (int id = 1; id < BallSet.Count; id++)
+            {
+                BallState ball = situation.Balls[id];
+                if (ball.InPlay) simulation.PlaceBall(id, ball.Position);
+                else simulation.RemoveBall(id);
+            }
+            simulation.PlaceBall(BallSet.Cue, Shot.CuePosition);
+            simulation.Strike(new CueStrike
+            {
+                Direction = Shot.Direction,
+                Speed = situation.SpeedForPower(Shot.Power01),
+                TipOffset = Shot.TipOffset,
+                Elevation = Shot.Elevation
+            });
         }
 
         /// <summary>Returns true as soon as the shot is certainly a foul: the rest of it no longer matters.</summary>
         private bool RecordUntilFoul(ShotCall call)
         {
+            // In snooker a touching ball counts as hit before the shot has even started.
+            bool mayHitAnything = call.PushOut || situation.Match.TouchingBall > 0;
             foreach (SimEvent simEvent in events)
             {
                 recorder.Record(simEvent);
@@ -79,19 +177,9 @@ namespace Billiards.AI
                 // Nothing else can move before the cue ball does, so the first ball hit is always its own.
                 cueBallTouched = true;
                 int hit = simEvent.BallId == BallSet.Cue ? simEvent.OtherId : simEvent.BallId;
-                if (!call.PushOut && !rules.IsLegalFirstContact(hit)) return true;
+                if (!mayHitAnything && !situation.Rules.IsLegalFirstContact(hit)) return true;
             }
             return false;
-        }
-
-        private void ResetTable(Vector2 cuePosition)
-        {
-            for (int id = 1; id < table.Length; id++)
-            {
-                if (table[id].InPlay) simulation.PlaceBall(id, table[id].Position);
-                else simulation.RemoveBall(id);
-            }
-            simulation.PlaceBall(BallSet.Cue, cuePosition);
         }
 
         private bool IsSettled()
@@ -104,7 +192,7 @@ namespace Billiards.AI
                 // Spin counts too: a stunned cue ball stands still for a moment before draw pulls it back.
                 var rollSpin = new Vector2(ball.AngularVelocity.x, ball.AngularVelocity.z);
                 if (ball.Velocity.magnitude > CreepSpeed) return false;
-                if (rollSpin.magnitude * TableSpec.BallRadius > CreepSpeed) return false;
+                if (rollSpin.magnitude * Table.Spec.BallRadius > CreepSpeed) return false;
             }
             return true;
         }

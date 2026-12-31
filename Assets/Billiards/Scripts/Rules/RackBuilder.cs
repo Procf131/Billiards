@@ -17,8 +17,8 @@ namespace Billiards.Rules
 
         // The gap keeps balls from overlapping at the start; the jitter makes every break play out differently.
         // Two neighbours can close in by 2 * sqrt(2) * Jitter, which must stay below the gap.
-        private const float Spacing = TableSpec.BallDiameter * 1.0006f;
-        private const float Jitter = TableSpec.BallDiameter * 0.0001f;
+        private static float Spacing => Table.Spec.BallDiameter * 1.0006f;
+        private static float Jitter => Table.Spec.BallDiameter * 0.0001f;
 
         /// <summary>Table-space positions indexed by ball id: 16 for 8-ball, 10 for 9-ball.</summary>
         public static Vector2[] Build(GameMode mode, int seed)
@@ -34,7 +34,7 @@ namespace Billiards.Rules
         private static Vector2[] Place(int[] ballInSlot, int[] rowSizes, int rowOnFootSpot, System.Random random)
         {
             var positions = new Vector2[ballInSlot.Length + 1];
-            positions[BallSet.Cue] = TableSpec.CueSpot;
+            positions[BallSet.Cue] = Table.Spec.CueSpot;
 
             float rowDepth = Spacing * Mathf.Sqrt(3f) * 0.5f;
             int slot = 0;
@@ -44,7 +44,7 @@ namespace Billiards.Rules
                 for (int i = 0; i < rowSizes[row]; i++)
                 {
                     var offset = new Vector2((row - rowOnFootSpot) * rowDepth, firstY + i * Spacing);
-                    positions[ballInSlot[slot]] = TableSpec.FootSpot + offset + RandomJitter(random);
+                    positions[ballInSlot[slot]] = Table.Spec.FootSpot + offset + RandomJitter(random);
                     slot++;
                 }
             }

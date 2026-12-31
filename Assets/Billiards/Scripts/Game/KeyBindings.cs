@@ -3,43 +3,35 @@ using UnityEngine.InputSystem;
 
 namespace Billiards.Game
 {
-    /// <summary>Every keyboard control of the game loop in one place.</summary>
+    /// <summary>Reads the keys the player has assigned to actions in KeyMap.</summary>
     internal static class KeyBindings
     {
-        public static bool FineAim => IsHeld(Key.LeftShift) || IsHeld(Key.RightShift);
-        public static bool CancelShot => WasPressed(Key.Escape);
-        public static bool ClearSpin => IsHeld(Key.X);
-        public static bool SwitchView => WasPressed(Key.V);
-
-        /// <summary>Held in Sights: look at the layout from above.</summary>
-        public static bool Peek => IsHeld(Key.Tab);
-        public static bool ToggleAimLines => WasPressed(Key.G);
-        public static bool ToggleSafety => WasPressed(Key.F);
-        public static bool TogglePushOut => WasPressed(Key.P);
+        /// <summary>Escape is not in KeyMap: it always means back.</summary>
+        public static bool CancelShot => Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
 
         /// <summary>+1 = next pocket clockwise, -1 = previous, 0 = no key pressed.</summary>
-        public static int CyclePocket => (WasPressed(Key.E) ? 1 : 0) - (WasPressed(Key.Q) ? 1 : 0);
+        public static int PocketStep =>
+            (WasPressed(GameAction.NextPocket) ? 1 : 0) - (WasPressed(GameAction.PreviousPocket) ? 1 : 0);
 
         /// <summary>Held spin keys: x = right, y = follow.</summary>
         public static Vector2 SpinNudge => new Vector2(
-            Axis(Key.A, Key.LeftArrow, Key.D, Key.RightArrow),
-            Axis(Key.S, Key.DownArrow, Key.W, Key.UpArrow));
+            Axis(GameAction.SpinLeft, GameAction.SpinRight),
+            Axis(GameAction.Draw, GameAction.Follow));
 
-        private static float Axis(Key minusA, Key minusB, Key plusA, Key plusB)
+        public static bool IsHeld(GameAction action)
         {
-            float plus = IsHeld(plusA) || IsHeld(plusB) ? 1f : 0f;
-            float minus = IsHeld(minusA) || IsHeld(minusB) ? 1f : 0f;
-            return plus - minus;
+            return Keyboard.current != null && Keyboard.current[KeyMap.KeyOf(action)].isPressed;
         }
 
-        private static bool IsHeld(Key key)
+        public static bool WasPressed(GameAction action)
         {
-            return Keyboard.current != null && Keyboard.current[key].isPressed;
+            return Keyboard.current != null && Keyboard.current[KeyMap.KeyOf(action)].wasPressedThisFrame;
         }
 
-        private static bool WasPressed(Key key)
+        /// <summary>-1, 0 or +1, depending on which of the two keys is held.</summary>
+        public static float Axis(GameAction minus, GameAction plus)
         {
-            return Keyboard.current != null && Keyboard.current[key].wasPressedThisFrame;
+            return (IsHeld(plus) ? 1f : 0f) - (IsHeld(minus) ? 1f : 0f);
         }
     }
 }

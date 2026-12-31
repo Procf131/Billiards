@@ -12,7 +12,7 @@ namespace Billiards.Tests.Rules
         [SetUp]
         public void PlayerZeroShootsSolids()
         {
-            rules = EightBallRacks.ShooterOnSolids(callShots: true);
+            rules = EightBallRacks.ShooterOnSolids(calls: CallRule.EveryShot);
         }
 
         [Test]
@@ -96,7 +96,7 @@ namespace Billiards.Tests.Rules
         [Test]
         public void OnAnOpenTableTheCalledBallDecidesGroupsNotTheFirstOneDown()
         {
-            rules = EightBallRacks.OpenTable(callShots: true);
+            rules = EightBallRacks.OpenTable(calls: CallRule.EveryShot);
 
             TurnResult result = rules.Resolve(Hit(3).Calling(10, UsualPocket).AndDrop(3, 10));
 
@@ -110,7 +110,7 @@ namespace Billiards.Tests.Rules
         [TestCase(10)]
         public void OnAnOpenTableAnUncalledBallIsAMissedCallAndGroupsStayOpen(int droppedBall)
         {
-            rules = EightBallRacks.OpenTable(callShots: true);
+            rules = EightBallRacks.OpenTable(calls: CallRule.EveryShot);
 
             AssertMissedCall(rules.Resolve(Hit(3).Calling(4, UsualPocket).AndDrop(droppedBall)));
 
@@ -120,7 +120,7 @@ namespace Billiards.Tests.Rules
         [Test]
         public void OnAnOpenTableASafetyLeavesGroupsOpen()
         {
-            rules = EightBallRacks.OpenTable(callShots: true);
+            rules = EightBallRacks.OpenTable(calls: CallRule.EveryShot);
 
             TurnResult result = rules.Resolve(Pot(3).AsSafety());
 
@@ -132,7 +132,7 @@ namespace Billiards.Tests.Rules
         [Test]
         public void WithoutCalledShotsEveryCallIsIgnored()
         {
-            rules = EightBallRacks.ShooterOnSolids(callShots: false);
+            rules = EightBallRacks.ShooterOnSolids(calls: CallRule.Off);
 
             TurnResult result = rules.Resolve(Hit(2).Calling(3, OtherPocket).AsSafety().AndDrop(2));
 

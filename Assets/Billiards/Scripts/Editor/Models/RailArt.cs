@@ -18,7 +18,7 @@ namespace Billiards.EditorTools
         private const float CastingReach = 0.105f;
 
         /// <summary>A casting stands proud of the wood on every side and starts with a small chamfer.</summary>
-        private const float CastingRise = 0.002f;
+        private const float CastingRise = 0.0012f;
         private const float CastingChamfer = 0.003f;
 
         /// <summary>A point on the outer outline of the table seen from above, and the direction out of the table.</summary>
@@ -94,23 +94,23 @@ namespace Billiards.EditorTools
             this.builder = builder;
             this.hasSidePocket = hasSidePocket;
             this.sights = sights;
-            inner = halfWidth + TableSpec.CushionDepth;
-            outer = inner + TableSpec.RailWidth;
-            outerEnd = halfLength + TableSpec.CushionDepth + TableSpec.RailWidth;
-            cornerPocket = new Vector2(halfLength + TableSpec.CornerPocketOffset, halfWidth + TableSpec.CornerPocketOffset);
+            inner = halfWidth + Table.Spec.CushionDepth;
+            outer = inner + Table.Spec.RailWidth;
+            outerEnd = halfLength + Table.Spec.CushionDepth + Table.Spec.RailWidth;
+            cornerPocket = new Vector2(halfLength + Table.Spec.CornerPocketOffset, halfWidth + Table.Spec.CornerPocketOffset);
             castingStart = cornerPocket.x - CastingReach;
         }
 
-        private static float CornerCut => TableSpec.CornerPocketRadius + PocketArt.RailCutMargin;
-        private static float SideCut => TableSpec.SidePocketRadius + PocketArt.RailCutMargin;
-        private static Vector2 SidePocket => new Vector2(0f, TableSpec.HalfWidth + TableSpec.SidePocketOffset);
+        private static float CornerCut => Table.Spec.CornerPocketRadius + PocketArt.RailCutMargin;
+        private static float SideCut => Table.Spec.SidePocketRadius + PocketArt.RailCutMargin;
+        private static Vector2 SidePocket => new Vector2(0f, Table.Spec.HalfWidth + Table.Spec.SidePocketOffset);
         private static Vector2 CastingUv => TrimSheet.Uv(Swatch.Casting, 0.5f, 0.5f);
 
         public static void AddRails(MeshBuilder builder)
         {
             // Diamonds divide the length into eight and the width into four; the pockets take the other marks.
-            const float length = TableSpec.HalfLength;
-            const float width = TableSpec.HalfWidth;
+            float length = Table.Spec.HalfLength;
+            float width = Table.Spec.HalfWidth;
             float[] longSights = { -0.75f * length, -0.5f * length, -0.25f * length, 0.25f * length, 0.5f * length, 0.75f * length };
             float[] shortSights = { -0.5f * width, 0f, 0.5f * width };
             var longRail = new RailArt(builder, length, width, true, longSights);

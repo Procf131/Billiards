@@ -31,7 +31,7 @@ namespace Billiards.EditorTools
             {
                 var uv = new Vector2(segment / (float)Segments, ring / (float)Rings);
                 Vector3 direction = Direction(uv);
-                return new MeshVertex(direction * TableSpec.BallRadius, direction, uv);
+                return new MeshVertex(direction * Table.Spec.BallRadius, direction, uv);
             });
         }
 

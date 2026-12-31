@@ -25,15 +25,15 @@ namespace Billiards.Tests.Simulation
         public static void Break(TestTable table, int seed, float speed)
         {
             var random = new System.Random(seed);
-            var from = TableSpec.CueSpot + new Vector2(0f, Between(random, -0.15f, 0.15f));
-            table.Shoot(from, TableSpec.FootSpot - from, speed);
+            var from = Table.Spec.CueSpot + new Vector2(0f, Between(random, -0.15f, 0.15f));
+            table.Shoot(from, Table.Spec.FootSpot - from, speed);
         }
 
         private static void Place(TestTable table, int[] ballsPerRow, int seed)
         {
             var random = new System.Random(seed);
             float maxGap = seed == 0 ? 0f : 0.0002f;
-            float spacing = TableSpec.BallDiameter + maxGap * 1.5f;
+            float spacing = Table.Spec.BallDiameter + maxGap * 1.5f;
             float rowStep = spacing * Mathf.Sqrt(3f) * 0.5f;
             int id = 1;
 
@@ -43,7 +43,7 @@ namespace Billiards.Tests.Simulation
                 {
                     float y = (i - (ballsPerRow[row] - 1) * 0.5f) * spacing;
                     var jitter = new Vector2(Between(random, -maxGap, maxGap), Between(random, -maxGap, maxGap)) * 0.5f;
-                    table.Simulation.PlaceBall(id++, TableSpec.FootSpot + new Vector2(row * rowStep, y) + jitter);
+                    table.Simulation.PlaceBall(id++, Table.Spec.FootSpot + new Vector2(row * rowStep, y) + jitter);
                 }
             }
         }

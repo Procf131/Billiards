@@ -52,10 +52,19 @@ namespace Billiards.Game
         /// </summary>
         public bool IsCharging => charging || cancelFrame == Time.frameCount;
 
+        /// <summary>LMB is held and a shot is being built up.</summary>
+        public bool IsPulling => charging;
+
         public void BeginAiming(Vector2 startDirection)
         {
             StopCharging();
             steering.Begin(startDirection);
+        }
+
+        /// <summary>True on the frame the player starts a shot. The caller can refuse by not calling Tick.</summary>
+        public bool IsStartingShot(bool pointerBlocked)
+        {
+            return !charging && !pointerBlocked && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
         }
 
         /// <summary>Returns true on the frame a shot is released, with its power.</summary>
@@ -81,7 +90,7 @@ namespace Billiards.Game
 
         public Vector2 NudgeSpin(Vector2 spin, float deltaTime)
         {
-            if (KeyBindings.ClearSpin) return Vector2.zero;
+            if (KeyBindings.IsHeld(GameAction.NoSpin)) return Vector2.zero;
             return spin + KeyBindings.SpinNudge * (spinSpeed * deltaTime);
         }
 
@@ -118,9 +127,9 @@ namespace Billiards.Game
             lastPointer = pointer;
 
             Vector2 toMouse = cameraRig.ScreenToTable(pointer) - cueBall;
-            if (toMouse.magnitude < TableSpec.BallRadius) return; // the direction would be erratic
+            if (toMouse.magnitude < Table.Spec.BallRadius) return; // the direction would be erratic
 
-            if (KeyBindings.FineAim) steering.FollowMouse(toMouse, fineAimScale, 0f);
+            if (KeyBindings.IsHeld(GameAction.FineAim)) steering.FollowMouse(toMouse, fineAimScale, 0f);
             else steering.FollowMouse(toMouse, 1f, 1f - Mathf.Exp(-travel / catchUpTravel));
         }
 
@@ -128,9 +137,10 @@ namespace Billiards.Game
         {
             if (Time.frameCount <= lockFrame + FramesIgnoredAfterLock) mouseDelta = Vector2.zero;
 
-            float scale = KeyBindings.FineAim ? fineAimScale : 1f;
-            steering.Turn(-mouseDelta.x * sightsSensitivity * scale);
-            cameraRig.TiltSights(-mouseDelta.y * sightsSensitivity);
+            float scale = KeyBindings.IsHeld(GameAction.FineAim) ? fineAimScale : 1f;
+            mouseDelta *= sightsSensitivity * PlayerOptions.Sensitivity;
+            steering.Turn(-mouseDelta.x * scale);
+            cameraRig.TiltSights(-mouseDelta.y);
         }
 
         private void StartCharging(Vector2 pointer)

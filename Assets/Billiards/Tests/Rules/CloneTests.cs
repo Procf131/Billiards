@@ -10,7 +10,7 @@ namespace Billiards.Tests.Rules
         [Test]
         public void EightBallCloneCanBePlayedOnWithoutTouchingTheOriginal()
         {
-            EightBallRules original = EightBallRacks.ShooterOnEight(callShots: true);
+            EightBallRules original = EightBallRacks.ShooterOnEight(calls: CallRule.EveryShot);
             IPoolRules clone = original.Clone();
 
             Assert.That(clone.Resolve(Pot(Eight)).End, Is.EqualTo(RackEnd.EightBallPotted));
@@ -19,13 +19,13 @@ namespace Billiards.Tests.Rules
             Assert.That(original.Snapshot.IsPocketed(Eight), Is.False);
         }
 
-        [TestCase(true)]
-        [TestCase(false)]
-        public void EightBallCloneKeepsTheCallShotSetting(bool callShots)
+        [TestCase(CallRule.EveryShot)]
+        [TestCase(CallRule.Off)]
+        public void EightBallCloneKeepsTheCallShotSetting(CallRule calls)
         {
-            IPoolRules clone = EightBallRacks.ShooterOnSolids(callShots: callShots).Clone();
+            IPoolRules clone = EightBallRacks.ShooterOnSolids(calls: calls).Clone();
 
-            Assert.That(clone.Resolve(Hit(2).AndDrop(2)).MissedCall, Is.EqualTo(callShots));
+            Assert.That(clone.Resolve(Hit(2).AndDrop(2)).MissedCall, Is.EqualTo(calls == CallRule.EveryShot));
         }
 
         [Test]
@@ -58,7 +58,7 @@ namespace Billiards.Tests.Rules
         [Test]
         public void EightBallCloneHasItsOwnChoices()
         {
-            var original = new EightBallRules(0, callShots: true);
+            var original = new EightBallRules(0, calls: CallRule.EveryShot);
             original.Resolve(BreakSending(3));
 
             AssertChoicesAreIndependent(original);

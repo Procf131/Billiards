@@ -176,7 +176,7 @@ namespace Billiards.Tests.Rules
             Assert.That(recorder.Finish().ContactBehindHeadString, Is.True);
         }
 
-        private static Vector2 BehindHeadString => new Vector2(TableSpec.HeadStringX - 0.1f, 0f);
+        private static Vector2 BehindHeadString => new Vector2(Table.Spec.HeadStringX - 0.1f, 0f);
 
         private void BallsCollide(int ballId, int otherId)
         {

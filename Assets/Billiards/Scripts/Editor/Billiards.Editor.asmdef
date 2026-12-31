@@ -7,8 +7,13 @@
         "Billiards.Presentation",
         "Billiards.AI",
         "Unity.RenderPipelines.Core.Runtime",
-        "Unity.RenderPipelines.Universal.Runtime"
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Billiards.Rules",
+        "Billiards.Simulation",
+        "Billiards.Progress"
     ],
-    "includePlatforms": ["Editor"],
+    "includePlatforms": [
+        "Editor"
+    ],
     "autoReferenced": false
 }

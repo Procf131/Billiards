@@ -46,7 +46,7 @@ namespace Billiards.Presentation
 
             MatchSnapshot match = game.Match;
             ShotCall call = game.Call;
-            bool callsShots = game.Settings.Mode == GameMode.EightBall && game.Settings.CallShots
+            bool callsShots = game.Settings.Mode == GameMode.EightBall && game.Settings.Calls != CallRule.Off
                 && match.Phase != MatchPhase.Break;
             bool humanAims = game.Stage == TurnStage.Aiming && !game.IsComputerTurn;
 

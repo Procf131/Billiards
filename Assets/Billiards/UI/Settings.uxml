@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="settingsPanel" class="dialog">
+        <ui:VisualElement class="panel wide-card">
+            <ui:VisualElement class="card__header">
+                <ui:Label text="Settings" class="card__title card__title--inline" />
+                <ui:VisualElement name="settingsTabs" class="tabs">
+                    <ui:Button text="Keys" class="option" />
+                    <ui:Button text="Play" class="option" />
+                    <ui:Button text="Look" class="option" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="settingsPages">
+                <ui:VisualElement class="wide-card__page">
+                    <ui:VisualElement name="keyList" class="key-list" />
+                    <ui:Label text="Fixed: the mouse aims, the left button pulls the cue back, the right button cancels a shot or calls the pocket under the mouse. Esc goes back." class="fixed-keys" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="wide-card__page hidden">
+                    <ui:VisualElement class="settings-column">
+                        <ui:VisualElement class="option-group">
+                            <ui:Label text="Stronger hand" class="option-group__label" />
+                            <ui:VisualElement name="handOptions" class="options">
+                                <ui:Button text="Right" class="option" />
+                                <ui:Button text="Left" class="option" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="option-group">
+                            <ui:Label text="Mouse sensitivity down the cue" class="option-group__label" />
+                            <ui:VisualElement name="sensitivityOptions" class="options">
+                                <ui:Button text="0.5" class="option" />
+                                <ui:Button text="0.75" class="option" />
+                                <ui:Button text="1" class="option" />
+                                <ui:Button text="1.5" class="option" />
+                                <ui:Button text="2" class="option" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="option-group">
+                            <ui:Label text="Sound" class="option-group__label" />
+                            <ui:VisualElement name="soundOptions" class="options">
+                                <ui:Button text="Off" class="option" />
+                                <ui:Button text="Low" class="option" />
+                                <ui:Button text="Full" class="option" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="wide-card__page hidden">
+                    <ui:VisualElement class="option-group">
+                        <ui:Label text="Colours" class="option-group__label" />
+                        <ui:VisualElement name="themeOptions" class="options">
+                            <ui:Button text="Brass" class="option" />
+                            <ui:Button text="Burgundy" class="option" />
+                            <ui:Button text="Night blue" class="option" />
+                            <ui:Button text="High contrast" class="option" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="option-group">
+                        <ui:Label text="Lettering" class="option-group__label" />
+                        <ui:VisualElement name="fontOptions" class="options">
+                            <ui:Button text="Clean" class="option" />
+                            <ui:Button text="Sporty" class="option" />
+                            <ui:Button text="Poster" class="option" />
+                            <ui:Button text="Comic" class="option" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="card__footer">
+                <ui:Button name="resetKeysButton" text="Reset keys" class="action action--narrow" />
+                <ui:Button name="settingsBackButton" class="action action--primary action--narrow">
+                    <ui:Label text="Back" class="action__label" picking-mode="Ignore" />
+                    <ui:Label text="Esc" class="key key--on-accent" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+
+    <ui:VisualElement name="keyCapture" class="dialog">
+        <ui:VisualElement class="panel card">
+            <ui:Label name="keyCaptureLabel" class="card__title" />
+            <ui:Label text="Press the new key. If it is already taken, the two actions trade keys." class="card__text" />
+            <ui:VisualElement class="menu-hints">
+                <ui:Label text="Esc" class="key" />
+                <ui:Label text="Keep the old one" class="menu-hints__text" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

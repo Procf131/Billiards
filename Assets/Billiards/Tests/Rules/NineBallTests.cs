@@ -278,7 +278,7 @@ namespace Billiards.Tests.Rules
 
         private void AssertNineRespotted(TurnResult result)
         {
-            Assert.That(result.RespotBall, Is.EqualTo(Nine));
+            Assert.That(result.Respots, Is.EqualTo(new[] { Nine }));
             Assert.That(result.End, Is.EqualTo(RackEnd.None));
             Assert.That(rules.Snapshot.IsPocketed(Nine), Is.False);
         }

@@ -34,7 +34,7 @@ namespace Billiards.Simulation
         {
             Vector2 offset = a.Position - b.Position;
             Vector2 velocity = a.Velocity - b.Velocity;
-            if (!Sweep.ToCircle(offset, velocity, TableSpec.BallDiameter, out float time)) return;
+            if (!Sweep.ToCircle(offset, velocity, Table.Spec.BallDiameter, out float time)) return;
             if (time >= earliest.Time) return;
 
             earliest = new Hit
@@ -60,12 +60,12 @@ namespace Billiards.Simulation
             Vector2 end = ball.Position + ball.Velocity * time;
             float x = Mathf.Max(Mathf.Abs(ball.Position.x), Mathf.Abs(end.x));
             float y = Mathf.Max(Mathf.Abs(ball.Position.y), Mathf.Abs(end.y));
-            return x < TableSpec.HalfLength - TableSpec.BallRadius && y < TableSpec.HalfWidth - TableSpec.BallRadius;
+            return x < Table.Spec.HalfLength - Table.Spec.BallRadius && y < Table.Spec.HalfWidth - Table.Spec.BallRadius;
         }
 
         private static void CheckPockets(in BallState ball, ref Hit earliest)
         {
-            Pocket[] pockets = TableGeometry.Pockets;
+            Pocket[] pockets = Table.Geometry.Pockets;
             for (int i = 0; i < pockets.Length; i++)
             {
                 Vector2 offset = ball.Position - pockets[i].Center;
@@ -78,7 +78,7 @@ namespace Billiards.Simulation
 
         private static void CheckCushions(in BallState ball, ref Hit earliest)
         {
-            foreach (CushionSegment face in TableGeometry.Segments)
+            foreach (CushionSegment face in Table.Geometry.Segments)
             {
                 if (!Sweep.ToFace(ball.Position, ball.Velocity, face, out float time)) continue;
                 if (time >= earliest.Time) continue;
@@ -87,7 +87,7 @@ namespace Billiards.Simulation
             }
 
             // Only the nose corners can be reached: the back corners lie inside the pocket circles.
-            foreach (CushionShape cushion in TableGeometry.Cushions)
+            foreach (CushionShape cushion in Table.Geometry.Cushions)
             {
                 CheckTip(ball, cushion.NoseStart, ref earliest);
                 CheckTip(ball, cushion.NoseEnd, ref earliest);
@@ -97,7 +97,7 @@ namespace Billiards.Simulation
         private static void CheckTip(in BallState ball, Vector2 tip, ref Hit earliest)
         {
             Vector2 offset = ball.Position - tip;
-            if (!Sweep.ToCircle(offset, ball.Velocity, TableSpec.BallRadius, out float time)) return;
+            if (!Sweep.ToCircle(offset, ball.Velocity, Table.Spec.BallRadius, out float time)) return;
             if (time >= earliest.Time) return;
 
             earliest = CushionHit(ball.Id, time, (offset + ball.Velocity * time).normalized);

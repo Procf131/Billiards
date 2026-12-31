@@ -70,6 +70,17 @@ namespace Billiards.Simulation
                 anyPressed = false;
                 for (int i = 0; i < Count; i++) anyPressed |= Press(ref contacts[i], balls, release);
             }
+
+            if (p.BallFriction > 0f) RubAll(balls, p);
+        }
+
+        private void RubAll(BallState[] balls, in PhysicsParams p)
+        {
+            for (int i = 0; i < Count; i++)
+            {
+                Contact contact = contacts[i];
+                BallCollision.Rub(ref balls[contact.A], ref balls[contact.B], contact.Normal, contact.Impulse, p);
+            }
         }
 
         private static bool Press(ref Contact contact, BallState[] balls, float releaseStiffness)
@@ -117,7 +128,7 @@ namespace Billiards.Simulation
 
         private static float Gap(in BallState a, in BallState b)
         {
-            return (a.Position - b.Position).magnitude - TableSpec.BallDiameter;
+            return (a.Position - b.Position).magnitude - Table.Spec.BallDiameter;
         }
     }
 }

@@ -61,7 +61,7 @@ namespace Billiards.Rules
 
             report.FirstContact = hit.BallId == BallSet.Cue ? hit.OtherId : hit.BallId;
             report.ContactBehindHeadString =
-                hit.Position.x < TableSpec.HeadStringX && !cueBallCrossedHeadString;
+                hit.Position.x < Table.Spec.HeadStringX && !cueBallCrossedHeadString;
         }
 
         private void RecordHeadStringCrossing(int ballId)

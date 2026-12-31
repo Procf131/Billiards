@@ -72,18 +72,18 @@ namespace Billiards.Simulation
         /// </summary>
         public bool IsFree(Vector2 position, int ignoreBallId = -1)
         {
-            if (Mathf.Abs(position.x) > TableSpec.HalfLength - TableSpec.BallRadius) return false;
-            if (Mathf.Abs(position.y) > TableSpec.HalfWidth - TableSpec.BallRadius) return false;
+            if (Mathf.Abs(position.x) > Table.Spec.HalfLength - Table.Spec.BallRadius) return false;
+            if (Mathf.Abs(position.y) > Table.Spec.HalfWidth - Table.Spec.BallRadius) return false;
 
-            foreach (Pocket pocket in TableGeometry.Pockets)
+            foreach (Pocket pocket in Table.Geometry.Pockets)
             {
-                if (IsWithin(position, pocket.Center, pocket.Radius + TableSpec.BallRadius)) return false;
+                if (IsWithin(position, pocket.Center, pocket.Radius + Table.Spec.BallRadius)) return false;
             }
 
             foreach (BallState ball in balls)
             {
                 if (!ball.InPlay || ball.Id == ignoreBallId) continue;
-                if (IsWithin(position, ball.Position, TableSpec.BallDiameter)) return false;
+                if (IsWithin(position, ball.Position, Table.Spec.BallDiameter)) return false;
             }
             return true;
         }
@@ -91,7 +91,7 @@ namespace Billiards.Simulation
         /// <summary>Hits the cue ball.</summary>
         public void Strike(CueStrike strike)
         {
-            BallMotion.Strike(ref balls[BallSet.Cue], strike);
+            CueImpact.Strike(ref balls[BallSet.Cue], strike, Parameters);
             cueBallHasNotHitYet = true;
         }
 
@@ -169,10 +169,10 @@ namespace Billiards.Simulation
                 if (!Travels(id)) continue;
 
                 ref BallState ball = ref balls[id];
-                bool wasBehindLine = ball.Position.x < TableSpec.HeadStringX;
+                bool wasBehindLine = ball.Position.x < Table.Spec.HeadStringX;
                 ball.Position += ball.Velocity * seconds;
 
-                bool isBehindLine = ball.Position.x < TableSpec.HeadStringX;
+                bool isBehindLine = ball.Position.x < Table.Spec.HeadStringX;
                 if (isBehindLine != wasBehindLine)
                     Report(SimEventType.BallCrossedHeadString, id, -1, ball.Position, ball.Velocity.magnitude, events);
             }
@@ -231,7 +231,7 @@ namespace Billiards.Simulation
             float speed = CushionCollision.Resolve(ref ball, normal, parameters);
             if (speed < SoftHitSpeed) return;
 
-            Vector2 contact = ball.Position - normal * TableSpec.BallRadius;
+            Vector2 contact = ball.Position - normal * Table.Spec.BallRadius;
             Report(SimEventType.BallHitCushion, ballId, -1, contact, speed, events);
         }
 
@@ -239,7 +239,7 @@ namespace Billiards.Simulation
         {
             float speed = balls[ballId].Velocity.magnitude;
             RemoveBall(ballId);
-            Vector2 pocketCenter = TableGeometry.Pockets[pocketIndex].Center;
+            Vector2 pocketCenter = Table.Geometry.Pockets[pocketIndex].Center;
             Report(SimEventType.BallPocketed, ballId, pocketIndex, pocketCenter, speed, events);
         }
 
@@ -258,8 +258,8 @@ namespace Billiards.Simulation
         // Every comparison with NaN is false, so broken numbers count as lost too.
         private static bool IsSane(in BallState ball)
         {
-            return Mathf.Abs(ball.Position.x) <= TableSpec.HalfLength + TableSpec.CushionDepth
-                && Mathf.Abs(ball.Position.y) <= TableSpec.HalfWidth + TableSpec.CushionDepth
+            return Mathf.Abs(ball.Position.x) <= Table.Spec.HalfLength + Table.Spec.CushionDepth
+                && Mathf.Abs(ball.Position.y) <= Table.Spec.HalfWidth + Table.Spec.CushionDepth
                 && ball.Velocity.sqrMagnitude < float.MaxValue
                 && ball.AngularVelocity.sqrMagnitude < float.MaxValue;
         }
@@ -279,7 +279,7 @@ namespace Billiards.Simulation
 
         private static int NearestPocket(Vector2 position)
         {
-            Pocket[] pockets = TableGeometry.Pockets;
+            Pocket[] pockets = Table.Geometry.Pockets;
             int nearest = 0;
             for (int i = 1; i < pockets.Length; i++)
             {

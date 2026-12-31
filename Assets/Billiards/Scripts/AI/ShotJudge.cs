@@ -7,20 +7,20 @@ namespace Billiards.AI
     /// <summary>
     /// Puts a number on a simulated shot, using the real referee's verdict. Pots, safeties and push-outs share
     /// one scale so they compare directly: +3 wins the rack, +1 pots a ball, 0 leaves the opponent nothing,
-    /// -1 is a foul, -3 loses the rack.
+    /// -1 is a foul, -3 loses the rack. In snooker pots and fouls are worth more or less by their points.
     /// </summary>
     public static class ShotJudge
     {
+        /// <summary>At least this bad: any foul, or worse.</summary>
         public const float FoulValue = -1f;
 
         /// <summary>A shot this likely is worth taking; anything harder is better left to the opponent.</summary>
         public const float FairChance = 0.4f;
 
         /// <summary>Chance that a ball dropped by accident would drop again.</summary>
-        public const float FlukeChance = 0.15f;
+        private const float FlukeChance = 0.15f;
 
         private const float RackValue = 3f;
-        private const float PotValue = 1f;
         private const float NextShotWeight = 0.5f;
         private const float OpponentShotWeight = 0.7f;
 
@@ -29,41 +29,58 @@ namespace Billiards.AI
 
         /// <param name="after">The referee after judging the shot; its current player shoots next.</param>
         /// <param name="ballsAfter">Where the balls ended up.</param>
-        /// <param name="successChance">Chance that a human stroke repeats the simulated pot.</param>
-        public static float Evaluate(TurnResult result, IPoolRules after, BallState[] ballsAfter,
-            float successChance, float aimErrorDegrees)
+        public static float Evaluate(ShotCandidate shot, TurnResult result, IPoolRules after, BallState[] ballsAfter,
+            float aimErrorDegrees)
         {
-            if (result.Winner >= 0)
-            {
-                bool won = result.Winner == result.Shooter;
-                return won ? Mathf.Lerp(MissValue, RackValue, successChance) : -RackValue;
-            }
-            if (result.Foul != Foul.None) return FoulValue;
+            // A ball that drops by accident during a safety could drop again, but don't count on it.
+            float successChance = shot.IsPot ? shot.PotChance : FlukeChance;
 
-            float nextChance = BestPotChance(after, ballsAfter, aimErrorDegrees);
+            if (result.Winner == result.Shooter) return Mathf.Lerp(MissValue, RackValue, successChance);
+            bool lostOnPoints = result.End == RackEnd.MorePoints;
+            if (result.Winner >= 0 && !lostOnPoints) return -RackValue;
+            if (result.Foul != Foul.None) return -Worth(result.PenaltyPoints);
+
+            // Potting the last ball while too far behind only ends a lost frame, so it counts as a normal pot.
+            if (lostOnPoints) return Mathf.Lerp(MissValue, Worth(result.Points), successChance);
+
+            float next = BestPotValue(after, ballsAfter, aimErrorDegrees);
 
             // After a push-out the opponent plays an easy table and passes a hard one back, so leave an even one.
-            if (result.WasPushOut) return -Mathf.Abs(nextChance - FairChance);
-            if (!result.TurnContinues) return -OpponentShotWeight * nextChance;
-            return Mathf.Lerp(MissValue, PotValue + NextShotWeight * nextChance, successChance);
+            if (result.WasPushOut) return -Mathf.Abs(next - FairChance);
+            if (!result.TurnContinues) return -OpponentShotWeight * next;
+            return Mathf.Lerp(MissValue, Worth(result.Points) + NextShotWeight * next, successChance);
         }
 
-        /// <summary>Chance of the easiest pot the current player has from where the cue ball lies.</summary>
-        public static float BestPotChance(IPoolRules rules, BallState[] balls, float aimErrorDegrees)
+        /// <summary>
+        /// Chance times worth of the best pot the current player has from where the cue ball lies. In pool every
+        /// ball is worth 1, so there it is simply the chance.
+        /// </summary>
+        public static float BestPotValue(IPoolRules rules, BallState[] balls, float aimErrorDegrees)
         {
-            float tolerance = 0f;
+            GameMode mode = rules.Snapshot.Mode;
+            float best = 0f;
             for (int id = 1; id < BallSet.Count; id++)
             {
                 if (!balls[id].InPlay || !rules.IsLegalFirstContact(id)) continue;
-                for (int pocket = 0; pocket < TableGeometry.Pockets.Length; pocket++)
+                for (int pocket = 0; pocket < Table.Geometry.Pockets.Length; pocket++)
                 {
-                    if (ShotGeometry.TryFindPot(balls, balls[BallSet.Cue].Position, id, pocket, out PotLine line))
-                    {
-                        tolerance = Mathf.Max(tolerance, line.ToleranceDegrees);
-                    }
+                    if (!ShotGeometry.TryFindPot(balls, balls[BallSet.Cue].Position, id, pocket, out PotLine line)) continue;
+                    float chance = ShotGeometry.PotChance(line.ToleranceDegrees, aimErrorDegrees);
+                    best = Mathf.Max(best, chance * WorthOfBall(mode, id));
                 }
             }
-            return ShotGeometry.PotChance(tolerance, aimErrorDegrees);
+            return best;
+        }
+
+        public static float WorthOfBall(GameMode mode, int ballId)
+        {
+            return Worth(mode == GameMode.Snooker ? SnookerSet.ValueOf(ballId) : 0);
+        }
+
+        // Points matter, but staying at the table matters more: a black is worth about twice a red, not 7 times.
+        private static float Worth(int points)
+        {
+            return points == 0 ? 1f : 0.6f + 0.1f * points;
         }
     }
 }

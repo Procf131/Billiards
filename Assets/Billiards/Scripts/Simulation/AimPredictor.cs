@@ -7,7 +7,7 @@ namespace Billiards.Simulation
     public static class AimPredictor
     {
         // Longer than any straight line on the table.
-        private const float LookAhead = 4f * TableSpec.HalfLength;
+        private static float LookAhead => 4f * Table.Spec.HalfLength;
 
         // Sine of the cut angle below which a hit counts as dead straight and the cue ball just stops.
         private const float StraightHit = 0.001f;

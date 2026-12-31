@@ -30,7 +30,7 @@ namespace Billiards.AI
         /// <summary>Same random sequence, same mistakes.</summary>
         public ShotCandidate AddError(ShotCandidate shot, System.Random random)
         {
-            shot.Direction = ShotGeometry.Rotate(shot.Direction, Gaussian(random) * AimErrorDegrees);
+            shot.Direction = ShotGeometry.Rotate(shot.Direction, Gaussian(random) * AimErrorDegrees * shot.ErrorScale);
             shot.Power01 = Mathf.Clamp01(shot.Power01 * (1f + Gaussian(random) * PowerErrorPercent * 0.01f));
             return shot;
         }

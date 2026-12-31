@@ -13,6 +13,8 @@ namespace Billiards.Game
     {
         // Keeps rounding errors from turning "touching the cushion" into "inside the cushion".
         private const float EdgeInset = 0.0005f;
+        private const float PixelsToPickUp = 6f;
+        private const float GlideRate = 25f;
 
         [SerializeField] private CameraRig cameraRig;
         [Tooltip("Must use vertex colours, for example Sprites/Default.")]
@@ -22,32 +24,51 @@ namespace Billiards.Game
         [SerializeField, Min(1f)] private float ringSize = 1.5f;
 
         private GuideRing ring;
+        private Vector2 firstPointer;
+        private bool isWaiting;
+        private bool followsMouse;
 
         private void Awake()
         {
-            float radius = ringSize * TableSpec.BallRadius;
-            ring = new GuideRing(transform, "Placement Ring", ringMaterial, cameraRig, radius);
+            ring = new GuideRing(transform, "Placement Ring", ringMaterial, cameraRig);
+        }
+
+        /// <summary>Call when the player gets the ball. It stays where it is until the mouse moves.</summary>
+        public void Begin()
+        {
+            isWaiting = true;
+            followsMouse = false;
         }
 
         /// <summary>Returns true when the player puts the ball down on a free spot.</summary>
-        public bool Tick(TableSimulation simulation, BallInHand area, bool pointerBlocked)
+        public bool Tick(TableSimulation simulation, BallInHand area, bool pointerBlocked, float deltaTime)
         {
             Mouse mouse = Mouse.current;
             if (mouse == null || !cameraRig.IsTopDownReady) return false;
 
-            Vector2 spot = ClampToArea(cameraRig.ScreenToTable(mouse.position.ReadValue()), area);
-            simulation.PlaceBall(BallSet.Cue, spot);
-            bool free = simulation.IsFree(spot, BallSet.Cue);
+            Vector2 pointer = mouse.position.ReadValue();
+            if (isWaiting) firstPointer = pointer;
+            isWaiting = false;
 
-            gameObject.SetActive(true);
-            ring.Draw(spot, widthInPixels, free ? Palette.Ivory : Palette.Danger);
-            return free && !pointerBlocked && mouse.leftButton.wasPressedThisFrame;
+            BallState ball = simulation.GetBall(BallSet.Cue);
+            if (!ball.InPlay || Vector2.Distance(pointer, firstPointer) > PixelsToPickUp) followsMouse = true;
+
+            Vector2 wanted = followsMouse ? cameraRig.ScreenToTable(pointer) : ball.Position;
+            Vector2 spot = Table.Spec.ClampToArea(wanted, area, EdgeInset);
+            bool isDone = IsPutDown(mouse, pointerBlocked) && simulation.IsFree(spot, BallSet.Cue);
+
+            // Gliding instead of jumping shows that it is this ball that follows the mouse.
+            bool glides = ball.InPlay && !isDone;
+            Vector2 shown = glides ? Vector2.Lerp(ball.Position, spot, 1f - Mathf.Exp(-GlideRate * deltaTime)) : spot;
+            simulation.PlaceBall(BallSet.Cue, shown);
+            ShowRing(shown, simulation.IsFree(shown, BallSet.Cue));
+            return isDone;
         }
 
         /// <summary>Puts the ball down without the mouse. Returns false and changes nothing if the spot is illegal.</summary>
         public bool TryPlace(TableSimulation simulation, BallInHand area, Vector2 position)
         {
-            Vector2 spot = ClampToArea(position, area);
+            Vector2 spot = Table.Spec.ClampToArea(position, area, EdgeInset);
             bool isInArea = Vector2.Distance(spot, position) <= 2f * EdgeInset;
             if (!isInArea || !simulation.IsFree(spot, BallSet.Cue)) return false;
 
@@ -62,7 +83,7 @@ namespace Billiards.Game
             if (mouse == null || !mouse.leftButton.wasPressedThisFrame) return false;
 
             Vector2 pointer = cameraRig.ScreenToTable(mouse.position.ReadValue());
-            return Vector2.Distance(pointer, cueBall) <= TableSpec.BallRadius;
+            return Vector2.Distance(pointer, cueBall) <= Table.Spec.BallRadius;
         }
 
         public void Hide()
@@ -70,12 +91,16 @@ namespace Billiards.Game
             gameObject.SetActive(false);
         }
 
-        private static Vector2 ClampToArea(Vector2 position, BallInHand area)
+        private static bool IsPutDown(Mouse mouse, bool pointerBlocked)
         {
-            const float maxX = TableSpec.HalfLength - TableSpec.BallRadius - EdgeInset;
-            const float maxY = TableSpec.HalfWidth - TableSpec.BallRadius - EdgeInset;
-            float right = area == BallInHand.BehindHeadString ? TableSpec.HeadStringX : maxX;
-            return new Vector2(Mathf.Clamp(position.x, -maxX, right), Mathf.Clamp(position.y, -maxY, maxY));
+            bool isClicked = mouse.leftButton.wasPressedThisFrame && !pointerBlocked;
+            return isClicked || KeyBindings.WasPressed(GameAction.MoveCueBall);
+        }
+
+        private void ShowRing(Vector2 centre, bool isFree)
+        {
+            gameObject.SetActive(true);
+            ring.Draw(centre, ringSize * Table.Spec.BallRadius, widthInPixels, isFree ? Palette.Ivory : Palette.Danger);
         }
     }
 }

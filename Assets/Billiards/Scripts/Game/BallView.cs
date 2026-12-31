@@ -72,7 +72,7 @@ namespace Billiards.Game
             IsDropping = false;
             position = state.Position;
             angularVelocity = state.AngularVelocity;
-            transform.position = TableSpace.ToWorld(position, TableSpec.BallRadius);
+            transform.position = TableSpace.ToWorld(position, Table.Spec.BallRadius);
             body.transform.localScale = fullScale;
         }
 
@@ -84,7 +84,7 @@ namespace Billiards.Game
             float falling = t * t;
 
             Vector2 point = Vector2.Lerp(dropStart, dropEnd, slowing);
-            transform.position = TableSpace.ToWorld(point, TableSpec.BallRadius - dropDepth * falling);
+            transform.position = TableSpace.ToWorld(point, Table.Spec.BallRadius - dropDepth * falling);
             body.transform.localScale = fullScale * Mathf.Lerp(1f, droppedScale, falling);
             IsDropping = t < 1f;
         }

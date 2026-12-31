@@ -22,8 +22,8 @@ namespace Billiards.EditorTools
             quad.name = "Contact Shadow";
             quad.transform.SetParent(ball.transform);
             quad.transform.SetLocalPositionAndRotation(
-                Vector3.down * (TableSpec.BallRadius - HeightAboveCloth), Quaternion.Euler(90f, 0f, 0f));
-            quad.transform.localScale = Vector3.one * (2f * SizeInRadii * TableSpec.BallRadius);
+                Vector3.down * (Table.Spec.BallRadius - HeightAboveCloth), Quaternion.Euler(90f, 0f, 0f));
+            quad.transform.localScale = Vector3.one * (2f * SizeInRadii * Table.Spec.BallRadius);
 
             var renderer = quad.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = LoadMaterial();

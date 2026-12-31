@@ -21,8 +21,8 @@ namespace Billiards.Rules
         private const int FoulsToLose = 3;
         private const int MinActiveBallsOnBreak = 3;
 
-        // Bits 10-15: the balls 9-ball doesn't use count as gone from the start.
-        private const ushort UnusedBalls = 0xFC00;
+        // Every bit from ball 10 up: balls this game doesn't use count as gone from the start.
+        private const int UnusedBalls = ~0x3FF;
 
         private MatchSnapshot state;
         private bool passBackAllowsPushOut;

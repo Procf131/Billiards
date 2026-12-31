@@ -1,15 +1,14 @@
-/* Rules of this sheet:
-   - One accent: brass. Red (danger) only for fouls. Everything else is dark panels and ivory text.
+/* Shared pieces and everything that is on screen during a match. Menus and dialogs are in Menus.uss.
+
+   Rules of both sheets:
+   - Colours only by name, from Palette.uss. One accent; danger only for fouls and warnings.
    - Spacing in steps of 8, corner radius 8.
-   - Text sizes 40 / 32 / 24, key caps 22. At 960x540 everything is drawn at half size, so nothing may be
-     smaller than 22.
-   Colours come from Palette.uss. The rgba() values are palette colours with transparency, which USS
-   variables cannot express: room = 21,24,29   ivory = 242,232,213   brass = 201,162,75   ink = 20,20,20
-   The project blends in linear colour space, where a little of a light colour goes a long way: ivory at
-   0.03 on a dark panel looks like 12%. For the same reason panels need 0.96 to really cover the picture. */
+   - Text sizes 40 / 32 / 24, key caps and small print 22. At 960x540 everything is drawn at half size,
+     so nothing may be smaller than 22. */
 
 .hud {
     flex-grow: 1;
+    color: var(--text);
 }
 
 .hud__table-area {
@@ -18,10 +17,8 @@
 
 .panel {
     border-radius: 8px;
-    background-color: rgba(21, 24, 29, 0.96);
+    background-color: var(--panel);
 }
-
-/* ---------- key caps and hints ---------- */
 
 .key {
     min-width: 32px;
@@ -30,40 +27,12 @@
     padding: 0 8px;
     border-width: 2px;
     border-radius: 8px;
-    border-color: rgba(201, 162, 75, 0.35);
-    background-color: rgba(21, 24, 29, 0.96);
-    color: var(--brass);
+    border-color: var(--accent-line);
+    background-color: var(--panel);
+    color: var(--accent);
     font-size: 22px;
     -unity-font-style: bold;
     -unity-text-align: middle-center;
-}
-
-.key--on-accent {
-    margin-left: 16px;
-    border-color: rgba(20, 20, 20, 0.5);
-    background-color: rgba(20, 20, 20, 0.12);
-    color: var(--ink);
-}
-
-.hint {
-    margin: 0 16px 0 8px;
-    padding: 0;
-    color: var(--ivory);
-    font-size: 24px;
-    -unity-text-align: middle-left;
-}
-
-/* No padding on the right: the last hint already brings its margin. */
-.hint-row {
-    height: 40px;
-    flex-direction: row;
-    align-items: center;
-    padding-left: 16px;
-}
-
-.hint-row--menu {
-    margin-top: 16px;
-    padding-left: 0;
 }
 
 /* ---------- top bar ---------- */
@@ -94,14 +63,14 @@
 }
 
 .player__info,
-.player__racks {
+.player__score {
     opacity: 0.5;
     transition-property: opacity;
     transition-duration: 0.16s;
 }
 
 .player--active > .player__info,
-.player--active > .player__racks {
+.player--active > .player__score {
     opacity: 1;
 }
 
@@ -121,19 +90,15 @@
 .player__name {
     margin: 0;
     padding: 0;
-    color: var(--ivory);
+    color: var(--text-strong);
     font-size: 32px;
     -unity-font-style: bold;
-}
-
-.player--active > .player__info > .player__heading > .player__name {
-    color: var(--lamp-light);
 }
 
 .player__detail {
     margin: 0 16px;
     padding: 0;
-    color: var(--ivory);
+    color: var(--text);
     font-size: 24px;
 }
 
@@ -142,12 +107,53 @@
     -unity-font-style: bold;
 }
 
+/* Snooker: the score of the frame stands where pool shows the balls. */
+.player__points {
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    color: var(--text-strong);
+    font-size: 40px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-left;
+}
+
+.player__score {
+    align-items: flex-end;
+}
+
+.player__score--right {
+    align-items: flex-start;
+}
+
 .player__racks {
     margin: 0;
     padding: 0;
-    color: var(--brass);
+    color: var(--accent);
     font-size: 32px;
     -unity-font-style: bold;
+}
+
+.player__lines {
+    flex-direction: row;
+    align-items: center;
+}
+
+.player__mode {
+    margin: 0 0 0 8px;
+    padding: 0;
+    color: var(--text);
+    font-size: 22px;
+}
+
+.eye {
+    width: 32px;
+    height: 32px;
+    color: var(--line);
+}
+
+.eye--on {
+    color: var(--accent);
 }
 
 .player__marker {
@@ -156,7 +162,7 @@
     right: 16px;
     bottom: 0;
     height: 4px;
-    background-color: var(--brass);
+    background-color: var(--accent);
     opacity: 0;
     transition-property: opacity;
     transition-duration: 0.16s;
@@ -181,6 +187,7 @@
     width: 32px;
     height: 32px;
     border-radius: 50%;
+    color: var(--text);
 }
 
 .pip--eight {
@@ -188,16 +195,16 @@
 }
 
 .pip--target {
-    background-color: var(--brass);
+    background-color: var(--accent);
 }
 
 .status {
     height: 36px;
     margin: 0;
     padding: 0;
-    color: var(--lamp-light);
+    color: var(--text-on-picture);
     font-size: 32px;
-    text-shadow: 0 1px 4px rgba(20, 20, 20, 0.9);
+    text-shadow: 0 1px 4px var(--shadow);
     -unity-font-style: bold;
     -unity-text-align: middle-center;
 }
@@ -206,35 +213,73 @@
     padding: 0 16px;
     border-radius: 8px;
     background-color: var(--danger);
+    color: var(--on-danger);
 }
 
-.call-row {
-    height: 32px;
+/* A strip of facts about the game: the balls in 9-ball, ball on and break in snooker. */
+.facts {
+    height: 36px;
     flex-direction: row;
     align-items: center;
+    margin-bottom: 4px;
+    padding: 0 12px;
 }
 
-.call-row__keys {
+.facts__text {
+    margin: 0 16px 0 8px;
+    padding: 0;
+    color: var(--text);
+    font-size: 24px;
+}
+
+.facts__text--last {
+    margin-right: 0;
+}
+
+.facts__text--accent {
+    color: var(--accent);
+    -unity-font-style: bold;
+}
+
+/* ---------- prompts under the status line ---------- */
+
+.prompt-row {
     flex-direction: row;
 }
 
-.call-row__keys > .key {
+.prompt {
+    height: 40px;
+    flex-direction: row;
+    align-items: center;
+    margin: 0 4px;
+    padding: 0 16px 0 4px;
+}
+
+.prompt--text-only {
+    padding-left: 16px;
+}
+
+.prompt > .key {
     margin-right: 8px;
 }
 
-.call-row__text {
+.prompt__text {
     margin: 0;
     padding: 0;
-    color: var(--ivory);
+    color: var(--text);
     font-size: 24px;
-    text-shadow: 0 1px 4px rgba(20, 20, 20, 0.9);
+}
+
+.prompt--important {
+    border-width: 2px;
+    border-color: var(--accent);
 }
 
 .toast {
-    height: 36px;
-    margin: 0;
+    height: 40px;
+    margin: 4px 0 0 0;
     padding: 0 16px;
-    color: var(--ivory);
+    color: var(--text);
     font-size: 24px;
     -unity-text-align: middle-center;
     opacity: 0;
@@ -253,6 +298,96 @@
     -unity-font-style: bold;
 }
 
+/* ---------- trick points, below each player ---------- */
+
+/* Narrow enough for the free strip beside a pool table seen from above. */
+.tricks {
+    position: absolute;
+    top: 11%;
+    width: 208px;
+}
+
+.tricks--left {
+    left: 16px;
+}
+
+.tricks--right {
+    right: 16px;
+}
+
+.tricks__points {
+    height: 40px;
+    margin: 0 0 8px 0;
+    padding: 0 16px;
+    color: var(--accent);
+    font-size: 24px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-left;
+}
+
+.perk {
+    height: 40px;
+    flex-direction: row;
+    align-items: center;
+    margin: 0 0 8px 0;
+    padding: 0 12px 0 4px;
+    border-width: 2px;
+    border-radius: 8px;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: var(--panel);
+    transition-property: border-color;
+    transition-duration: 0.12s;
+}
+
+.perk:hover {
+    border-color: var(--line);
+}
+
+.perk:disabled {
+    opacity: 0.55;
+}
+
+.perk--bought {
+    border-color: var(--accent);
+    opacity: 1;
+}
+
+.perk__name {
+    flex-grow: 1;
+    margin: 0 0 0 8px;
+    padding: 0;
+    color: var(--text);
+    font-size: 22px;
+}
+
+.perk__price {
+    margin: 0;
+    padding: 0;
+    color: var(--accent);
+    font-size: 22px;
+    -unity-font-style: bold;
+}
+
+.award {
+    height: 32px;
+    margin: 0;
+    padding: 0;
+    color: var(--text-on-picture);
+    font-size: 24px;
+    text-shadow: 0 1px 4px var(--shadow);
+    -unity-font-style: bold;
+}
+
+.awards {
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.2s;
+}
+
+.awards--visible {
+    opacity: 1;
+}
+
 /* ---------- bottom bar ---------- */
 
 .bottom-bar {
@@ -265,6 +400,18 @@
 
 .bottom-bar__center {
     flex-direction: row;
+}
+
+/* Both sides grow equally, which keeps the toggles in the middle. */
+.bottom-bar__side {
+    flex-grow: 1;
+    flex-basis: 0;
+    flex-direction: row;
+    align-items: flex-end;
+}
+
+.bottom-bar__side--right {
+    justify-content: flex-end;
 }
 
 .power {
@@ -281,7 +428,7 @@
     width: 80px;
     margin: 0;
     padding: 0;
-    color: var(--ivory);
+    color: var(--text);
     font-size: 24px;
 }
 
@@ -290,11 +437,69 @@
     height: 16px;
     border-radius: 8px;
     overflow: hidden;
-    background-color: rgba(242, 232, 213, 0.05);
+    background-color: var(--track);
 }
 
 .power__fill {
     height: 100%;
+    background-color: var(--text);
+    transition-property: background-color;
+    transition-duration: 0.16s;
+}
+
+.power__fill--medium {
+    background-color: var(--accent);
+}
+
+.power__fill--high {
+    background-color: var(--danger);
+}
+
+.bridges {
+    height: 40px;
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 0 12px 0 4px;
+}
+
+.bridges__row {
+    flex-direction: row;
+}
+
+.bridge {
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-bottom-width: 4px;
+    border-radius: 0;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--text);
+}
+
+.bridge:hover {
+    background-color: var(--button-hover);
+}
+
+.bridge:disabled {
+    opacity: 0.3;
+}
+
+.bridge--on {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.bridges__angle {
+    width: 56px;
+    margin: 0;
+    padding: 0;
+    color: var(--text);
+    font-size: 24px;
+    -unity-text-align: middle-right;
 }
 
 .toggle {
@@ -305,18 +510,20 @@
     padding: 0 16px 0 4px;
     border-width: 2px;
     border-radius: 8px;
-    border-color: rgba(242, 232, 213, 0);
-    background-color: rgba(21, 24, 29, 0.96);
-    transition-property: background-color, border-color;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: var(--panel);
+    transition-property: border-color;
     transition-duration: 0.12s;
 }
 
 .toggle:hover {
-    border-color: rgba(242, 232, 213, 0.25);
+    border-color: var(--line);
 }
 
-.toggle:active {
-    border-color: var(--brass);
+.toggle:active,
+.toggle--on,
+.toggle--on:hover {
+    border-color: var(--accent);
 }
 
 .toggle:disabled {
@@ -326,409 +533,37 @@
 .toggle__label {
     margin: 0 0 0 8px;
     padding: 0;
-    color: var(--ivory);
+    color: var(--text);
     font-size: 24px;
 }
 
-/* Both sides grow equally, which keeps the toggles in the middle. */
-.bottom-bar__side {
-    flex-grow: 1;
-    flex-basis: 0;
-    flex-direction: row;
-    align-items: flex-end;
-}
+/* ---------- spin ---------- */
 
-.bottom-bar__side--right {
-    justify-content: flex-end;
-}
-
-/* A hint that fades out once the player knows the control. */
-.chip {
+.spin-hint {
     height: 40px;
     flex-direction: row;
     align-items: center;
-    flex-shrink: 0;
     margin-right: 8px;
     padding: 0 16px 0 4px;
-    opacity: 0;
-    transition-property: opacity;
-    transition-duration: 0.2s;
 }
 
-.chip--visible {
-    opacity: 1;
+.spin-hint > .key {
+    margin-right: 4px;
 }
 
-.chip__label {
-    margin: 0 0 0 8px;
-    padding: 0;
-    color: var(--ivory);
-    font-size: 24px;
-}
-
-.spin-dial {
+/* Small while it only informs, large while it is used: precise with the mouse, and easy to read. */
+.spin-ball {
     width: 80px;
     height: 80px;
-    border-radius: 50%;
-    background-color: var(--ivory);
-    transition-property: background-color, opacity;
-    transition-duration: 0.12s;
+    transition-property: width, height;
+    transition-duration: 0.14s;
 }
 
-.spin-dial:hover {
-    background-color: var(--lamp-light);
+.spin-ball--large {
+    width: 208px;
+    height: 208px;
 }
 
-.spin-dial--locked {
+.spin-ball--locked {
     opacity: 0.45;
-}
-
-.spin-dial__line-horizontal {
-    position: absolute;
-    left: 12%;
-    right: 12%;
-    top: 50%;
-    height: 2px;
-    margin-top: -1px;
-    background-color: var(--wood);
-    opacity: 0.3;
-}
-
-.spin-dial__line-vertical {
-    position: absolute;
-    top: 12%;
-    bottom: 12%;
-    left: 50%;
-    width: 2px;
-    margin-left: -1px;
-    background-color: var(--wood);
-    opacity: 0.3;
-}
-
-/* SpinDial.cs sets left and top; the margins put the middle of the dot there. */
-.spin-dial__dot {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 20px;
-    height: 20px;
-    margin-left: -10px;
-    margin-top: -10px;
-    border-radius: 50%;
-    background-color: var(--cloth);
-}
-
-/* ---------- dialogs ---------- */
-
-/* Closed with visibility and not with display, so the layout is ready before the fade starts. */
-.dialog {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    align-items: center;
-    justify-content: center;
-    visibility: hidden;
-    opacity: 0;
-    background-color: rgba(21, 24, 29, 0.45);
-    transition-property: opacity;
-    transition-duration: 0.16s;
-}
-
-.dialog--open {
-    visibility: visible;
-    opacity: 1;
-}
-
-/* The main menu leaves the table lit and in view. */
-.dialog--side {
-    align-items: flex-start;
-    justify-content: flex-start;
-    padding: 32px;
-    background-color: rgba(21, 24, 29, 0);
-}
-
-.card,
-.side-card {
-    translate: 0 16px;
-    transition-property: translate;
-    transition-duration: 0.16s;
-}
-
-.dialog--open > .card,
-.dialog--open > .side-card {
-    translate: 0 0;
-}
-
-.card {
-    width: 576px;
-    padding: 32px;
-}
-
-.side-card {
-    width: 560px;
-    flex-grow: 1;
-    padding: 32px;
-}
-
-.wordmark {
-    height: 112px;
-}
-
-.title-rule {
-    width: 64px;
-    height: 4px;
-    margin: 16px 0;
-    background-color: var(--brass);
-}
-
-.subtitle {
-    margin: 0;
-    padding: 0;
-    color: var(--ivory);
-    font-size: 24px;
-}
-
-.side-card__body {
-    flex-grow: 1;
-    margin-top: 16px;
-}
-
-.side-card__spacer {
-    flex-grow: 1;
-}
-
-.card__title {
-    margin: 0 0 16px 0;
-    padding: 0;
-    color: var(--lamp-light);
-    font-size: 40px;
-    white-space: normal;
-    -unity-font-style: bold;
-}
-
-.card__text {
-    margin: 0 0 16px 0;
-    padding: 0;
-    color: var(--ivory);
-    font-size: 24px;
-    white-space: normal;
-}
-
-.card__text--accent {
-    color: var(--brass);
-}
-
-.score {
-    flex-direction: row;
-    align-items: center;
-    margin: 8px 0 16px 0;
-}
-
-.score__name {
-    flex-grow: 1;
-    flex-basis: 0;
-    margin: 0;
-    padding: 0;
-    color: var(--ivory);
-    font-size: 24px;
-}
-
-.score__name--first {
-    -unity-text-align: middle-right;
-}
-
-.score__racks {
-    margin: 0 24px;
-    padding: 0;
-    color: var(--brass);
-    font-size: 40px;
-    -unity-font-style: bold;
-}
-
-/* ---------- menu options ---------- */
-
-.option-group {
-    margin-top: 24px;
-}
-
-.option-group--in-card {
-    margin: 8px 0 16px 0;
-}
-
-.option-group:disabled {
-    opacity: 0.35;
-}
-
-.option-group__label {
-    margin: 0 0 8px 0;
-    padding: 0;
-    color: var(--ivory);
-    font-size: 24px;
-    opacity: 0.7;
-}
-
-.options {
-    flex-direction: row;
-    margin: 0 -4px;
-}
-
-.option-pair {
-    flex-direction: row;
-    margin: 0 -8px;
-}
-
-.option-pair__item {
-    flex-grow: 1;
-    flex-basis: 0;
-    margin-left: 8px;
-    margin-right: 8px;
-}
-
-.mode-description {
-    margin: 8px 0 0 0;
-    padding: 0;
-    color: var(--ivory);
-    font-size: 24px;
-    white-space: normal;
-}
-
-.option,
-.action {
-    height: 56px;
-    margin: 0;
-    padding: 0;
-    border-width: 2px;
-    border-radius: 8px;
-    border-color: rgba(242, 232, 213, 0);
-    background-color: rgba(242, 232, 213, 0.03);
-    color: var(--ivory);
-    font-size: 24px;
-    transition-property: background-color, border-color;
-    transition-duration: 0.12s;
-}
-
-.option {
-    flex-grow: 1;
-    flex-basis: 0;
-    margin: 0 4px;
-}
-
-.action {
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    margin-top: 8px;
-}
-
-.option:hover,
-.action:hover {
-    background-color: rgba(242, 232, 213, 0.08);
-}
-
-.option:active,
-.action:active {
-    background-color: rgba(242, 232, 213, 0.14);
-}
-
-.action__label {
-    margin: 0;
-    padding: 0;
-    font-size: 24px;
-    -unity-font-style: bold;
-}
-
-.action-row {
-    flex-direction: row;
-    margin: 0 -4px;
-}
-
-.action-row > .action {
-    flex-grow: 1;
-    flex-basis: 0;
-    margin-left: 4px;
-    margin-right: 4px;
-}
-
-.action--large {
-    height: 72px;
-    font-size: 32px;
-}
-
-/* Selected option or switched-on toggle. */
-.toggle--on,
-.toggle--on:hover {
-    border-color: var(--brass);
-}
-
-.option.toggle--on {
-    background-color: rgba(201, 162, 75, 0.1);
-    color: var(--lamp-light);
-    -unity-font-style: bold;
-}
-
-.option.toggle--on:hover {
-    background-color: rgba(201, 162, 75, 0.2);
-}
-
-.action--primary {
-    background-color: var(--brass);
-    color: var(--ink);
-    -unity-font-style: bold;
-}
-
-.action--primary > .action__label {
-    color: var(--ink);
-}
-
-.action--primary:hover,
-.action--primary:active {
-    background-color: var(--lamp-light);
-}
-
-/* Keyboard focus. Comes after every button look above so it wins. */
-.option:focus,
-.option.toggle--on:focus,
-.action:focus {
-    border-color: var(--ivory);
-}
-
-/* ---------- controls card ---------- */
-
-.control {
-    height: 48px;
-    flex-direction: row;
-    align-items: center;
-}
-
-.control__keys {
-    width: 176px;
-    flex-direction: row;
-    flex-shrink: 0;
-}
-
-.control__keys > .key {
-    margin-right: 4px;
-}
-
-.control__action {
-    margin: 0;
-    padding: 0;
-    color: var(--ivory);
-    font-size: 24px;
-}
-
-.controls-note {
-    margin: 16px 0;
-    padding: 0;
-    color: var(--ivory);
-    font-size: 24px;
-    white-space: normal;
-}
-
-/* ---------- helpers, last so they win over the classes above ---------- */
-
-.hidden {
-    display: none;
 }

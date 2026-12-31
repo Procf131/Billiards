@@ -57,8 +57,8 @@ namespace Billiards.Presentation
             else if (result.MissedCall) parts.Add("Not the called shot, the turn passes.");
 
             if (result.GroupsJustAssigned) parts.Add(DescribeGroup(shooter, afterShot.GroupOf(result.Shooter)));
-            if (result.RespotBall == BallSet.Eight) parts.Add("Eight ball respotted.");
-            else if (result.RespotBall > 0) parts.Add("Nine ball respotted.");
+            if (System.Array.IndexOf(result.Respots, BallSet.Eight) >= 0) parts.Add("Eight ball respotted.");
+            else if (System.Array.IndexOf(result.Respots, BallSet.Nine) >= 0) parts.Add("Nine ball respotted.");
 
             return string.Join(" ", parts);
         }

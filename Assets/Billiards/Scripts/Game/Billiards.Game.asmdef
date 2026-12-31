@@ -1,7 +1,13 @@
 {
     "name": "Billiards.Game",
     "rootNamespace": "Billiards.Game",
-    "references": ["Billiards.Core", "Billiards.Simulation", "Billiards.Rules", "Unity.InputSystem"],
+    "references": [
+        "Billiards.Core",
+        "Billiards.Simulation",
+        "Billiards.Rules",
+        "Unity.InputSystem",
+        "Billiards.Progress"
+    ],
     "includePlatforms": [],
     "autoReferenced": true
 }

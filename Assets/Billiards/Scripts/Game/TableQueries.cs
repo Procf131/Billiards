@@ -8,12 +8,12 @@ namespace Billiards.Game
     /// <summary>Questions about what lies where on the table. Indices are -1 for "nothing".</summary>
     internal static class TableQueries
     {
-        // Clicking slightly beside a ball or pocket still counts.
+        // Clicking slightly beside a pocket still counts.
         private const float ClickTolerance = 1.3f;
 
         public static int PocketAt(Vector2 point)
         {
-            Pocket[] pockets = TableGeometry.Pockets;
+            Pocket[] pockets = Table.Geometry.Pockets;
             for (int i = 0; i < pockets.Length; i++)
             {
                 if (Vector2.Distance(pockets[i].Center, point) <= pockets[i].Radius * ClickTolerance) return i;
@@ -21,13 +21,24 @@ namespace Billiards.Game
             return -1;
         }
 
-        public static int LegalBallAt(TableSimulation simulation, IPoolRules rules, Vector2 point)
+        /// <summary>The pocket a shot comes closest to: along the path of the ball it hits, or of the cue ball.</summary>
+        public static int PocketAimedAt(TableSimulation simulation, AimPrediction aim, Vector2 aimDirection)
         {
-            int ball = NearestLegalBall(simulation, rules, point, false);
-            if (ball < 0) return -1;
+            return aim.Hit == AimHit.Ball
+                ? PocketAlong(simulation.GetBall(aim.BallId).Position, aim.ObjectDirection)
+                : PocketAlong(simulation.GetBall(BallSet.Cue).Position, aimDirection);
+        }
 
-            float distance = Vector2.Distance(simulation.GetBall(ball).Position, point);
-            return distance <= TableSpec.BallRadius * ClickTolerance ? ball : -1;
+        /// <summary>The pocket with the smallest angle to a direction. There always is one.</summary>
+        public static int PocketAlong(Vector2 from, Vector2 direction)
+        {
+            Pocket[] pockets = Table.Geometry.Pockets;
+            int best = 0;
+            for (int i = 1; i < pockets.Length; i++)
+            {
+                if (Vector2.Angle(direction, pockets[i].Center - from) < Vector2.Angle(direction, pockets[best].Center - from)) best = i;
+            }
+            return best;
         }
 
         /// <summary>A sensible direction to start aiming in: the nearest legal ball that nothing blocks, if there is one.</summary>

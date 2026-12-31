@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using Billiards.AI;
@@ -12,11 +13,17 @@ namespace Billiards.Tests.AI
     /// <summary>A table and a referee without Unity: place balls, ask the planner, play the shot for real.</summary>
     public sealed class TestTable
     {
-        private readonly TableSimulation simulation = new TableSimulation(PhysicsParams.Default);
+        private readonly TableSimulation simulation;
+        private readonly bool realistic;
 
-        public TestTable(IPoolRules rules)
+        public TestTable(IPoolRules rules, bool realistic = false)
         {
             Rules = rules;
+            this.realistic = realistic;
+
+            // The table in play is global, so every test table switches to its own first.
+            Table.Use(TableSpec.For(rules.Snapshot.Mode));
+            simulation = new TableSimulation(PhysicsParams.Default);
         }
 
         /// <summary>A player who never misses, so a test fails because of the plan and not because of the stroke.</summary>
@@ -28,7 +35,7 @@ namespace Billiards.Tests.AI
         public static IPoolRules NewRules(GameMode mode)
         {
             if (mode == GameMode.NineBall) return new NineBallRules(0);
-            return new EightBallRules(0, true);
+            return new EightBallRules(0, CallRule.EveryShot);
         }
 
         /// <summary>8-ball after a break without a drop: the table is open and player 1 shoots.</summary>
@@ -142,7 +149,8 @@ namespace Billiards.Tests.AI
             // Like in the game: the break is played from the cue spot.
             MatchSnapshot match = Rules.Snapshot;
             bool ballInHand = match.BallInHand != BallInHand.None && match.Phase != MatchPhase.Break;
-            return new ShotPlanner(Balls(), Rules.Clone(), PhysicsParams.Default, SpeedForPower, difficulty, ballInHand);
+            var situation = new Situation(Balls(), Rules.Clone(), simulation.Parameters, SpeedForPower, ballInHand, realistic);
+            return new ShotPlanner(situation, difficulty);
         }
 
         public ShotCandidate Plan(ComputerDifficulty difficulty)
@@ -161,7 +169,8 @@ namespace Billiards.Tests.AI
             {
                 Direction = shot.Direction,
                 Speed = SpeedForPower(shot.Power01),
-                TipOffset = shot.TipOffset
+                TipOffset = shot.TipOffset,
+                Elevation = shot.Elevation
             });
 
             var recorder = new ShotRecorder();
@@ -175,8 +184,10 @@ namespace Billiards.Tests.AI
                 foreach (SimEvent simEvent in events) recorder.Record(simEvent);
             }
 
-            TurnResult result = Rules.Resolve(recorder.Finish());
-            if (result.RespotBall >= 0) Respot(result.RespotBall);
+            ShotReport report = recorder.Finish();
+            report.RestPositions = Array.ConvertAll(Balls(), ball => ball.Position);
+            TurnResult result = Rules.Resolve(report);
+            foreach (int ball in result.Respots) Respot(ball);
             return result;
         }
 
@@ -190,15 +201,15 @@ namespace Billiards.Tests.AI
             Vector2 spot;
             do
             {
-                spot.x = ((float)random.NextDouble() * 2f - 1f) * TableSpec.HalfLength;
-                spot.y = ((float)random.NextDouble() * 2f - 1f) * TableSpec.HalfWidth;
+                spot.x = ((float)random.NextDouble() * 2f - 1f) * Table.Spec.HalfLength;
+                spot.y = ((float)random.NextDouble() * 2f - 1f) * Table.Spec.HalfWidth;
             } while (!simulation.IsFree(spot));
             return spot;
         }
 
         private void Respot(int id)
         {
-            Vector2 spot = TableSpec.FootSpot;
+            Vector2 spot = Table.Spec.FootSpot;
             while (!simulation.IsFree(spot, id)) spot.x += 0.005f;
             simulation.PlaceBall(id, spot);
         }

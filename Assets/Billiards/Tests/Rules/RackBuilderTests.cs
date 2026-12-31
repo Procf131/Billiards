@@ -13,9 +13,9 @@ namespace Billiards.Tests.Rules
         // Comfortably larger than the jitter, far smaller than a ball.
         private const float PositionTolerance = 0.0005f;
 
-        private static readonly float RowDepth = TableSpec.BallDiameter * Mathf.Sqrt(3f) * 0.5f;
+        private static readonly float RowDepth = Table.Spec.BallDiameter * Mathf.Sqrt(3f) * 0.5f;
         private static readonly Vector2 TwoRows = new Vector2(2f * RowDepth, 0f);
-        private static readonly Vector2 FootSpot = TableSpec.FootSpot;
+        private static readonly Vector2 FootSpot = Table.Spec.FootSpot;
 
         [TestCase(GameMode.EightBall, 16)]
         [TestCase(GameMode.NineBall, 10)]
@@ -35,7 +35,7 @@ namespace Billiards.Tests.Rules
         [TestCase(GameMode.NineBall)]
         public void CueBallStartsOnItsSpot(GameMode mode)
         {
-            Assert.That(RackBuilder.Build(mode, 1)[BallSet.Cue], Is.EqualTo(TableSpec.CueSpot));
+            Assert.That(RackBuilder.Build(mode, 1)[BallSet.Cue], Is.EqualTo(Table.Spec.CueSpot));
         }
 
         [Test]
@@ -54,7 +54,7 @@ namespace Billiards.Tests.Rules
         public void EightBallBackCornersHoldOneSolidAndOneStripe()
         {
             Vector2 back = FootSpot + 2f * TwoRows;
-            Vector2 toCorner = new Vector2(0f, 2f * TableSpec.BallDiameter);
+            Vector2 toCorner = new Vector2(0f, 2f * Table.Spec.BallDiameter);
 
             for (int seed = 0; seed < SeedsToTry; seed++)
             {
@@ -89,7 +89,7 @@ namespace Billiards.Tests.Rules
                 {
                     for (int b = a + 1; b < rack.Length; b++)
                     {
-                        float distance = Vector2.Distance(rack[a], rack[b]) / TableSpec.BallDiameter;
+                        float distance = Vector2.Distance(rack[a], rack[b]) / Table.Spec.BallDiameter;
                         Assert.That(distance, Is.GreaterThan(1.0002f));
                         if (distance < 1.001f) neighbours++;
                     }
@@ -105,8 +105,8 @@ namespace Billiards.Tests.Rules
         {
             foreach (Vector2 position in RackBuilder.Build(mode, 3))
             {
-                Assert.That(Mathf.Abs(position.x), Is.LessThan(TableSpec.HalfLength - TableSpec.BallRadius));
-                Assert.That(Mathf.Abs(position.y), Is.LessThan(TableSpec.HalfWidth - TableSpec.BallRadius));
+                Assert.That(Mathf.Abs(position.x), Is.LessThan(Table.Spec.HalfLength - Table.Spec.BallRadius));
+                Assert.That(Mathf.Abs(position.y), Is.LessThan(Table.Spec.HalfWidth - Table.Spec.BallRadius));
             }
         }
 

@@ -1,15 +1,109 @@
-/* The same colours as Core/Palette.cs, in the same order. Change both together. */
+/* Every colour of the interface, one block per theme. The other style sheets only use these names.
+   The default theme takes its colours from Core/Palette.cs: brass, room, ivory, lamp light, danger.
+
+   About the transparent ones: the project blends in linear colour space, where a little of a light colour
+   goes a long way. Ivory at 0.022 on a dark panel looks like 11%. Dark colours on a light panel need the
+   opposite, which is why the numbers of the burgundy theme are so much bigger. */
+
 :root {
-    --cloth: #23727F;
-    --cloth-line: #4C97A1;
-    --cushion: #1B5C68;
-    --wood: #5A3522;
-    --wood-dark: #351E14;
-    --brass: #C9A24B;
-    --pocket-black: #0E0C0B;
-    --room: #15181D;
-    --ivory: #F2E8D5;
-    --ink: #141414;
-    --lamp-light: #FFEBCB;
+    --panel: rgba(21, 24, 29, 0.96);
+    --scrim: rgba(21, 24, 29, 0.45);
+
+    --text: #F2E8D5;
+    --text-strong: #FFEBCB;
+
+    --accent: #C9A24B;
+    --accent-line: rgba(201, 162, 75, 0.37);
+    --accent-soft: rgba(201, 162, 75, 0.09);
+    --accent-soft-hover: rgba(201, 162, 75, 0.19);
+    --accent-hover: #FFEBCB;
+    --on-accent: #141414;
+
+    --button: rgba(242, 232, 213, 0.022);
+    --button-hover: rgba(242, 232, 213, 0.07);
+    --button-active: rgba(242, 232, 213, 0.14);
+    --line: rgba(242, 232, 213, 0.1);
+    --track: rgba(242, 232, 213, 0.04);
+    --focus: #F2E8D5;
+
     --danger: #D9503F;
+    --on-danger: #FFEBCB;
+
+    /* Text without a panel lies directly on the picture, so it is light in every theme. */
+    --text-on-picture: #FFEBCB;
+    --shadow: rgba(14, 12, 11, 0.9);
+}
+
+.theme-burgundy {
+    --panel: rgba(241, 230, 210, 0.97);
+
+    --text: #3A2118;
+    --text-strong: #24120C;
+
+    --accent: #8A2033;
+    --accent-line: rgba(138, 32, 51, 0.8);
+    --accent-soft: rgba(138, 32, 51, 0.3);
+    --accent-soft-hover: rgba(138, 32, 51, 0.45);
+    --accent-hover: #A92E44;
+    --on-accent: #FBF4E6;
+
+    --button: rgba(58, 33, 24, 0.17);
+    --button-hover: rgba(58, 33, 24, 0.3);
+    --button-active: rgba(58, 33, 24, 0.45);
+    --line: rgba(58, 33, 24, 0.4);
+    --track: rgba(58, 33, 24, 0.3);
+    --focus: #3A2118;
+
+    --danger: #B3261E;
+    --on-danger: #FBF4E6;
+}
+
+.theme-night {
+    --panel: rgba(14, 21, 38, 0.96);
+
+    --text: #DCE6F4;
+    --text-strong: #F4F8FF;
+
+    --accent: #62B0F0;
+    --accent-line: rgba(98, 176, 240, 0.38);
+    --accent-soft: rgba(98, 176, 240, 0.1);
+    --accent-soft-hover: rgba(98, 176, 240, 0.21);
+    --accent-hover: #B5DBFA;
+    --on-accent: #0B1322;
+
+    --button: rgba(220, 230, 244, 0.022);
+    --button-hover: rgba(220, 230, 244, 0.07);
+    --button-active: rgba(220, 230, 244, 0.14);
+    --line: rgba(220, 230, 244, 0.1);
+    --track: rgba(220, 230, 244, 0.04);
+    --focus: #F4F8FF;
+
+    --danger: #F0705E;
+    --on-danger: #0B1322;
+}
+
+.theme-contrast {
+    --panel: #000000;
+
+    --text: #FFFFFF;
+    --text-strong: #FFFFFF;
+
+    --accent: #FFD400;
+    --accent-line: #FFD400;
+    --accent-soft: rgba(255, 212, 0, 0.1);
+    --accent-soft-hover: rgba(255, 212, 0, 0.2);
+    --accent-hover: #FFFFFF;
+    --on-accent: #000000;
+
+    --button: rgba(255, 255, 255, 0.04);
+    --button-hover: rgba(255, 255, 255, 0.12);
+    --button-active: rgba(255, 255, 255, 0.25);
+    --line: rgba(255, 255, 255, 0.5);
+    --track: rgba(255, 255, 255, 0.1);
+    --focus: #FFFFFF;
+
+    --danger: #FF6B57;
+    --on-danger: #000000;
+
+    --text-on-picture: #FFFFFF;
 }

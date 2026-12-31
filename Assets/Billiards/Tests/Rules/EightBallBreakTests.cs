@@ -13,14 +13,14 @@ namespace Billiards.Tests.Rules
         [SetUp]
         public void PlayerZeroBreaks()
         {
-            rules = new EightBallRules(0, callShots: true);
+            rules = new EightBallRules(0, calls: CallRule.EveryShot);
         }
 
         [TestCase(0)]
         [TestCase(1)]
         public void ChosenPlayerBreaksFromBehindTheHeadString(int breaker)
         {
-            AssertFreshRack(new EightBallRules(breaker, callShots: true).Snapshot, breaker);
+            AssertFreshRack(new EightBallRules(breaker, calls: CallRule.EveryShot).Snapshot, breaker);
         }
 
         [TestCase(1, true)]
@@ -40,7 +40,7 @@ namespace Billiards.Tests.Rules
 
             Assert.That(result.Foul, Is.EqualTo(Foul.None));
             Assert.That(result.TurnContinues, Is.False);
-            Assert.That(result.RespotBall, Is.EqualTo(-1));
+            Assert.That(result.Respots, Is.Empty);
             Assert.That(result.Winner, Is.EqualTo(-1));
             AssertNext(player: 1, BallInHand.None);
             AssertChoices();
@@ -137,7 +137,7 @@ namespace Billiards.Tests.Rules
             TurnResult result = rules.Resolve(BreakSending(1).AndDrop(Eight, 5));
 
             Assert.That(result.Foul, Is.EqualTo(Foul.None));
-            Assert.That(result.RespotBall, Is.EqualTo(Eight));
+            Assert.That(result.Respots, Is.EqualTo(new[] { Eight }));
             Assert.That(result.TurnContinues, Is.True);
             Assert.That(result.End, Is.EqualTo(RackEnd.None));
             Assert.That(rules.Snapshot.IsPocketed(Eight), Is.False);
@@ -152,9 +152,9 @@ namespace Billiards.Tests.Rules
             TurnResult result = rules.Resolve(BreakSending(4).AndDrop(Eight, Cue));
 
             Assert.That(result.Foul, Is.EqualTo(Foul.Scratch));
-            Assert.That(result.RespotBall, Is.EqualTo(Eight));
+            Assert.That(result.Respots, Is.EqualTo(new[] { Eight }));
             Assert.That(result.End, Is.EqualTo(RackEnd.None));
-            Assert.That(rules.Snapshot.PocketedMask, Is.EqualTo(0));
+            Assert.That(rules.Snapshot.PocketedMask & 0xFFFF, Is.EqualTo(0));
             AssertChoices(TurnChoice.PlayOn, TurnChoice.RerackAndBreak);
 
             rules.Choose(TurnChoice.PlayOn);
@@ -195,7 +195,7 @@ namespace Billiards.Tests.Rules
             Assert.That(rack.BallInHand, Is.EqualTo(BallInHand.BehindHeadString));
             Assert.That(rack.HasChoices, Is.False);
             Assert.That(rack.Winner, Is.EqualTo(-1));
-            Assert.That(rack.PocketedMask, Is.EqualTo(0));
+            Assert.That(rack.PocketedMask & 0xFFFF, Is.EqualTo(0));
         }
 
         private void AssertNext(int player, BallInHand ballInHand)

@@ -92,7 +92,7 @@ namespace Billiards.Tests.Rules
             TurnResult result = rules.Resolve(Hit(1).AsPushOut().AndDrop(Nine));
 
             Assert.That(result.End, Is.EqualTo(RackEnd.None));
-            Assert.That(result.RespotBall, Is.EqualTo(Nine));
+            Assert.That(result.Respots, Is.EqualTo(new[] { Nine }));
             Assert.That(rules.Snapshot.IsPocketed(Nine), Is.False);
         }
 

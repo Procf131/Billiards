@@ -15,7 +15,7 @@ namespace Billiards.Tests.Simulation
         [TestCase(5)]
         public void StraightShot_DropsTheObjectBall(int pocketIndex)
         {
-            Pocket pocket = TableGeometry.Pockets[pocketIndex];
+            Pocket pocket = Table.Geometry.Pockets[pocketIndex];
             Vector2 towards = pocket.IsCorner
                 ? new Vector2(Mathf.Sign(pocket.Center.x), Mathf.Sign(pocket.Center.y)).normalized
                 : new Vector2(0f, Mathf.Sign(pocket.Center.y));
@@ -41,7 +41,7 @@ namespace Billiards.Tests.Simulation
         public void BallHuggingTheLongRail_PassesTheSidePocketAndDropsInTheCorner(float alongX, float railSide, int pocket)
         {
             var table = new TestTable();
-            var start = new Vector2(-0.4f * alongX, railSide * (TableSpec.HalfWidth - TableSpec.BallRadius));
+            var start = new Vector2(-0.4f * alongX, railSide * (Table.Spec.HalfWidth - Table.Spec.BallRadius));
             table.Shoot(start, new Vector2(alongX, 0f), 1.5f, new Vector2(0f, 0.8f));
             table.RunUntilStill();
 
@@ -55,7 +55,7 @@ namespace Billiards.Tests.Simulation
         public void BallShotWideOfTheMouth_RattlesAndStaysUp()
         {
             var table = new TestTable();
-            Vector2 tip = TableGeometry.Cushions[0].NoseEnd; // top cushion, next to the corner pocket
+            Vector2 tip = Table.Geometry.Cushions[0].NoseEnd; // top cushion, next to the corner pocket
             table.Shoot(new Vector2(0.3f, 0f), tip - new Vector2(0.3f, 0f), 1f);
             table.RunUntilStill();
 
@@ -70,11 +70,11 @@ namespace Billiards.Tests.Simulation
             table.Simulation.PlaceBall(1, Vector2.zero);
 
             Assert.That(table.Simulation.IsFree(new Vector2(0.3f, 0.1f)), Is.True);
-            Assert.That(table.Simulation.IsFree(new Vector2(TableSpec.BallDiameter * 0.99f, 0f)), Is.False);
+            Assert.That(table.Simulation.IsFree(new Vector2(Table.Spec.BallDiameter * 0.99f, 0f)), Is.False);
             Assert.That(table.Simulation.IsFree(new Vector2(0.01f, 0f), 1), Is.True);
-            Assert.That(table.Simulation.IsFree(new Vector2(0.3f, TableSpec.HalfWidth - TableSpec.BallRadius * 0.9f)), Is.False);
+            Assert.That(table.Simulation.IsFree(new Vector2(0.3f, Table.Spec.HalfWidth - Table.Spec.BallRadius * 0.9f)), Is.False);
 
-            foreach (Pocket pocket in TableGeometry.Pockets)
+            foreach (Pocket pocket in Table.Geometry.Pockets)
             {
                 Vector2 inTheMouth = pocket.Center - pocket.Center.normalized * (pocket.Radius + 0.01f);
                 Assert.That(table.Simulation.IsFree(inTheMouth), Is.False);
@@ -85,7 +85,7 @@ namespace Billiards.Tests.Simulation
         public void LostOrBrokenBall_CountsAsPocketedInTheNearestPocket()
         {
             var table = new TestTable();
-            table.Simulation.PlaceBall(6, new Vector2(TableSpec.HalfLength + 0.2f, TableSpec.HalfWidth));
+            table.Simulation.PlaceBall(6, new Vector2(Table.Spec.HalfLength + 0.2f, Table.Spec.HalfWidth));
             table.Shoot(Vector2.zero, Vector2.right, float.NaN);
             table.RunUntilStill();
 
@@ -98,14 +98,14 @@ namespace Billiards.Tests.Simulation
         public void CrossingTheHeadString_IsReportedInBothDirections()
         {
             var table = new TestTable();
-            var start = new Vector2(TableSpec.HeadStringX + 0.1f, 0f);
+            var start = new Vector2(Table.Spec.HeadStringX + 0.1f, 0f);
             table.Shoot(start, Vector2.left, 2f);
             table.RunFor(1f);
 
             SimEvent[] crossings = table.Events.Where(e => e.Type == SimEventType.BallCrossedHeadString).ToArray();
             Assert.That(crossings.Length, Is.EqualTo(2));
             Assert.That(crossings[0].OtherId, Is.EqualTo(-1));
-            Assert.That(crossings[0].Position.x, Is.EqualTo(TableSpec.HeadStringX).Within(0.003f));
+            Assert.That(crossings[0].Position.x, Is.EqualTo(Table.Spec.HeadStringX).Within(0.003f));
         }
     }
 }

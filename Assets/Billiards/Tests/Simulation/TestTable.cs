@@ -67,7 +67,7 @@ namespace Billiards.Tests.Simulation
         /// <summary>Kinetic plus rotational energy of all balls in play, per unit of ball mass.</summary>
         public float Energy()
         {
-            const float inertia = 0.4f * TableSpec.BallRadius * TableSpec.BallRadius;
+            float inertia = 0.4f * Table.Spec.BallRadius * Table.Spec.BallRadius;
             float energy = 0f;
             for (int id = 0; id < BallSet.Count; id++)
             {
@@ -80,7 +80,7 @@ namespace Billiards.Tests.Simulation
         /// <summary>Slip of the lowest point over the cloth, from the convention written in Core.</summary>
         public static Vector2 Slip(BallState ball)
         {
-            Vector3 contact = Vector3.down * TableSpec.BallRadius;
+            Vector3 contact = Vector3.down * Table.Spec.BallRadius;
             return ball.Velocity + TableSpace.ToTable(Vector3.Cross(ball.AngularVelocity, contact));
         }
 

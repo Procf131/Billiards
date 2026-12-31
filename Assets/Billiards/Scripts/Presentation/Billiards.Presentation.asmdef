@@ -5,7 +5,8 @@
         "Billiards.Core",
         "Billiards.Rules",
         "Billiards.Game",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "Billiards.Progress"
     ],
     "includePlatforms": [],
     "autoReferenced": true

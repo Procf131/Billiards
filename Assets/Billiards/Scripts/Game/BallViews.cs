@@ -31,7 +31,7 @@ namespace Billiards.Game
             {
                 views[id] = Instantiate(ballPrefab, transform);
                 views[id].name = "Ball " + id;
-                views[id].SetMaterial(materials[id]);
+                if (id < materials.Length) views[id].SetMaterial(materials[id]);
             }
         }
 

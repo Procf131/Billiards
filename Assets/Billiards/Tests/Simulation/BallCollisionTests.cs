@@ -30,7 +30,7 @@ namespace Billiards.Tests.Simulation
             table.Simulation.PlaceBall(1, Vector2.zero);
 
             // Almost touching, so the cue ball still slides without any spin when it arrives.
-            table.Shoot(-lineOfCentres * TableSpec.BallDiameter + Vector2.left * 0.002f, Vector2.right, 3f);
+            table.Shoot(-lineOfCentres * Table.Spec.BallDiameter + Vector2.left * 0.002f, Vector2.right, 3f);
             table.RunUntilFirst(SimEventType.BallHitBall);
 
             Vector2 objectVelocity = table.Simulation.GetBall(1).Velocity;
@@ -46,7 +46,7 @@ namespace Billiards.Tests.Simulation
         {
             var table = new TestTable();
             table.Simulation.PlaceBall(1, Vector2.zero);
-            table.Shoot(Vector2.left * TableSpec.BallDiameter, Vector2.right, 0.008f);
+            table.Shoot(Vector2.left * Table.Spec.BallDiameter, Vector2.right, 0.008f);
             table.RunUntilStill();
 
             SimEvent contact = table.Events.Single(e => e.Type == SimEventType.BallHitBall);
@@ -58,8 +58,8 @@ namespace Billiards.Tests.Simulation
         public void SlowBallPushingAgainstTouchingBalls_DoesNotFloodTheEventList()
         {
             var table = new TestTable();
-            table.Simulation.PlaceBall(1, new Vector2(0f, TableSpec.HalfWidth - TableSpec.BallRadius));
-            table.Simulation.PlaceBall(2, table.Simulation.GetBall(1).Position + Vector2.down * TableSpec.BallDiameter);
+            table.Simulation.PlaceBall(1, new Vector2(0f, Table.Spec.HalfWidth - Table.Spec.BallRadius));
+            table.Simulation.PlaceBall(2, table.Simulation.GetBall(1).Position + Vector2.down * Table.Spec.BallDiameter);
             table.Shoot(Vector2.left * 0.02f + Vector2.up * 0.25f, Vector2.up, 0.3f, Vector2.up);
             table.RunUntilStill();
 
@@ -70,7 +70,7 @@ namespace Billiards.Tests.Simulation
         public void HitIntoTwoTouchingBalls_MovesBoth_AndReportsTheCueBallFirst()
         {
             var table = new TestTable();
-            Vector2 apart = new Vector2(Mathf.Sqrt(3f), 1f) * (0.5f * TableSpec.BallDiameter);
+            Vector2 apart = new Vector2(Mathf.Sqrt(3f), 1f) * (0.5f * Table.Spec.BallDiameter);
             table.Simulation.PlaceBall(3, apart);
             table.Simulation.PlaceBall(5, new Vector2(apart.x, -apart.y));
             table.Shoot(Vector2.left * 0.3f, Vector2.right, 3f);

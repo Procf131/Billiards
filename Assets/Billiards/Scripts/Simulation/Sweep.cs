@@ -39,7 +39,7 @@ namespace Billiards.Simulation
             float closing = -Vector2.Dot(velocity, face.Normal);
             if (height <= 0f || closing <= MinClosingSpeed) return false;
 
-            time = Mathf.Max(0f, (height - TableSpec.BallRadius) / closing);
+            time = Mathf.Max(0f, (height - Table.Spec.BallRadius) / closing);
             Vector2 edge = face.B - face.A;
             float along = Vector2.Dot(position + velocity * time - face.A, edge);
             return along >= 0f && along <= edge.sqrMagnitude;

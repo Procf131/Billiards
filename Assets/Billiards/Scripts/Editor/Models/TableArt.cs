@@ -32,11 +32,11 @@ namespace Billiards.EditorTools
             builder.UseSubmesh(ClothSubmesh);
             AddCloth(builder);
 
-            foreach (CushionShape cushion in TableGeometry.Cushions) CushionArt.AddCushion(builder, cushion);
+            foreach (CushionShape cushion in Table.Geometry.Cushions) CushionArt.AddCushion(builder, cushion);
 
             builder.UseSubmesh(MatteSubmesh);
             AddMarkings(builder);
-            foreach (Pocket pocket in TableGeometry.Pockets) PocketArt.AddPocket(builder, pocket);
+            foreach (Pocket pocket in Table.Geometry.Pockets) PocketArt.AddPocket(builder, pocket);
 
             RailArt.AddRails(builder);
             AddLegs(builder);
@@ -46,7 +46,7 @@ namespace Billiards.EditorTools
         private static void AddCloth(MeshBuilder builder)
         {
             var outline = new List<MeshVertex>();
-            foreach (Pocket pocket in TableGeometry.Pockets)
+            foreach (Pocket pocket in Table.Geometry.Pockets)
             {
                 foreach (Vector2 point in PocketArt.ClothEdge(pocket))
                 {
@@ -61,8 +61,8 @@ namespace Billiards.EditorTools
         private static void AddMarkings(MeshBuilder builder)
         {
             const float halfLine = 0.0015f;
-            const float halfWidth = TableSpec.HalfWidth + 0.014f; // tuck the ends under the cushions
-            const float x = TableSpec.HeadStringX;
+            float halfWidth = Table.Spec.HalfWidth + 0.014f; // tuck the ends under the cushions
+            float x = Table.Spec.HeadStringX;
             AddFlat(builder, Swatch.ClothLine, MarkingHeight, new[]
             {
                 new Vector2(x - halfLine, -halfWidth), new Vector2(x + halfLine, -halfWidth),
@@ -72,7 +72,7 @@ namespace Billiards.EditorTools
             const int spotSides = 16;
             const float spotRadius = 0.006f;
             var spot = new Vector2[spotSides];
-            for (int i = 0; i < spotSides; i++) spot[i] = TableSpec.FootSpot + Shapes.OnCircle(i * 360f / spotSides) * spotRadius;
+            for (int i = 0; i < spotSides; i++) spot[i] = Table.Spec.FootSpot + Shapes.OnCircle(i * 360f / spotSides) * spotRadius;
             AddFlat(builder, Swatch.ClothLine, MarkingHeight, spot);
         }
 

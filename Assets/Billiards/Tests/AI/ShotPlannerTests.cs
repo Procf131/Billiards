@@ -125,7 +125,7 @@ namespace Billiards.Tests.AI
 
                 ShotCandidate shot = table.Plan(TestTable.Perfect);
 
-                Assert.LessOrEqual(shot.CuePosition.x, TableSpec.HeadStringX, "layout " + i);
+                Assert.LessOrEqual(shot.CuePosition.x, Table.Spec.HeadStringX, "layout " + i);
                 Assert.IsTrue(table.IsFree(shot.CuePosition), "layout " + i);
                 Assert.AreEqual(Foul.None, table.Play(shot).Foul, "layout " + i);
             }

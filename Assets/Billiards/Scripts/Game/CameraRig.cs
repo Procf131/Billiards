@@ -10,6 +10,7 @@ namespace Billiards.Game
         private const float KickMinPower = 0.5f; // softer shots do not kick the camera at all
         private const float ClothGuideHeight = 0.003f;
         private const float ReferenceScreenHeight = 1080f;
+        private const float CueFollowRate = 8f; // the cue may jump over a ball, the camera should not
 
         [SerializeField] private Camera view;
 
@@ -53,6 +54,7 @@ namespace Billiards.Game
         private float blend = 1f;
         private float blendDuration = 1f;
         private Vector2 kick;
+        private float shownCueElevation;
         private bool roomHidden;
 
         private CameraPose TopDownPose => framing.Fit(0f, 90f, topDownFieldOfView, view.aspect);
@@ -69,10 +71,11 @@ namespace Billiards.Game
         /// of the ball centres: with perspective, a ghost ring on the cloth would look shifted against the
         /// ball it touches.
         /// </summary>
-        public float GuideHeight => Mathf.Lerp(ClothGuideHeight, TableSpec.BallRadius, FromAbove);
+        public float GuideHeight => Mathf.Lerp(ClothGuideHeight, Table.Spec.BallRadius, FromAbove);
 
-        public void Tick(CameraMode newMode, Vector2 cueBall, Vector2 aimDirection, float deltaTime)
+        public void Tick(CameraMode newMode, Vector2 cueBall, Vector2 aimDirection, float cueElevation, float deltaTime)
         {
+            shownCueElevation = Mathf.Lerp(shownCueElevation, cueElevation, 1f - Mathf.Exp(-CueFollowRate * deltaTime));
             if (newMode != mode) StartBlend(newMode, aimDirection);
 
             kick *= Mathf.Exp(-kickDamping * deltaTime);
@@ -100,7 +103,7 @@ namespace Billiards.Game
         public Vector2 ScreenToTable(Vector2 screenPoint)
         {
             Ray ray = view.ScreenPointToRay(screenPoint);
-            float distance = (TableSpec.BallRadius - ray.origin.y) / ray.direction.y;
+            float distance = (Table.Spec.BallRadius - ray.origin.y) / ray.direction.y;
             return TableSpace.ToTable(ray.GetPoint(distance));
         }
 
@@ -118,7 +121,7 @@ namespace Billiards.Game
         /// </summary>
         public float HiddenLength(Vector2 ball, Vector2 direction)
         {
-            Vector3 centre = TableSpace.ToWorld(ball, TableSpec.BallRadius);
+            Vector3 centre = TableSpace.ToWorld(ball, Table.Spec.BallRadius);
             Vector3 eye = view.transform.position;
             float toGuides = (eye.y - GuideHeight) / (eye.y - centre.y);
             Vector2 behind = TableSpace.ToTable(eye + (centre - eye) * toGuides);
@@ -147,7 +150,7 @@ namespace Billiards.Game
         {
             switch (mode)
             {
-                case CameraMode.Sights: return sights.Behind(cueBall, aimDirection, sightsFieldOfView);
+                case CameraMode.Sights: return sights.Behind(cueBall, aimDirection, shownCueElevation, sightsFieldOfView);
                 case CameraMode.Watch: return framing.Fit(watchYaw, watchPitch, watchFieldOfView, view.aspect);
                 case CameraMode.Menu: return menu.At(Time.unscaledTime);
                 default: return TopDownPose;

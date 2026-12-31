@@ -1,11 +1,66 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Billiards.Core
 {
     public enum GameMode
     {
         EightBall,
-        NineBall
+        NineBall,
+        Snooker
+    }
+
+    /// <summary>8-ball: for which shots the player has to name the pocket.</summary>
+    public enum CallRule
+    {
+        /// <summary>Bar rules: anything that drops legally counts.</summary>
+        Off,
+
+        /// <summary>Only the eight ball needs a called pocket.</summary>
+        EightOnly,
+        EveryShot
+    }
+
+    /// <summary>How much help the aim lines give. A rule of the match, so both players always have the same.</summary>
+    public enum AimAid
+    {
+        Off,
+
+        /// <summary>To the first contact and a short way on.</summary>
+        Short,
+
+        /// <summary>Complete paths of both balls. Much easier.</summary>
+        Long
+    }
+
+    /// <summary>From where the players may shoot. Looking around and placing the cue ball is always possible.</summary>
+    public enum ViewRule
+    {
+        /// <summary>Each player switches as they like.</summary>
+        Both,
+        TopDownOnly,
+
+        /// <summary>Only down the cue, as at a real table.</summary>
+        SightsOnly
+    }
+
+    /// <summary>Ready-made mixes of the rules about views, aim lines and cueing. They work with every game.</summary>
+    public enum PlayStyle
+    {
+        /// <summary>Both views, short lines, relaxed cueing.</summary>
+        Classic,
+
+        /// <summary>Everything from above, like a browser pool game.</summary>
+        TopDown,
+
+        /// <summary>Long lines show the complete paths. For beginners and trick shots.</summary>
+        Guided,
+
+        /// <summary>Down the cue, with bridge hands, real spin and no lines.</summary>
+        Realistic,
+
+        /// <summary>The players set every rule themselves.</summary>
+        Custom
     }
 
     /// <summary>What the players picked in the main menu.</summary>
@@ -14,19 +69,52 @@ namespace Billiards.Core
         public GameMode Mode;
         public bool ComputerPlaysPlayer2;
 
-        /// <summary>8-ball only: the shooter must call ball and pocket. Off = bar rules, anything legal counts.</summary>
-        public bool CallShots;
+        public CallRule Calls;
+        public ViewRule Views;
+        public AimAid AimAid;
 
-        /// <summary>Racks needed to win the match.</summary>
+        /// <summary>
+        /// On: the bridge hand limits spin, power and steadiness, spin throws balls off line and hitting too far
+        /// off centre miscues. Off: every shot is steady and goes exactly where it is aimed.
+        /// </summary>
+        public bool RealisticCue;
+
+        /// <summary>Players earn points for difficult shots and can spend them on help with the next one.</summary>
+        public bool TrickPoints;
+
+        /// <summary>Racks (frames in snooker) needed to win the match.</summary>
         public int RaceTo;
 
         public static MatchSettings Default => new MatchSettings
         {
             Mode = GameMode.EightBall,
             ComputerPlaysPlayer2 = false,
-            CallShots = true,
+            Calls = CallRule.EveryShot,
+            Views = ViewRule.Both,
+            AimAid = AimAid.Short,
+            RealisticCue = false,
+            TrickPoints = false,
             RaceTo = 1
         };
+
+        /// <summary>Sets views, lines and cueing to what the style stands for. Custom changes nothing.</summary>
+        public void Apply(PlayStyle style)
+        {
+            switch (style)
+            {
+                case PlayStyle.Classic: SetStyle(ViewRule.Both, AimAid.Short, false); break;
+                case PlayStyle.TopDown: SetStyle(ViewRule.TopDownOnly, AimAid.Short, false); break;
+                case PlayStyle.Guided: SetStyle(ViewRule.Both, AimAid.Long, false); break;
+                case PlayStyle.Realistic: SetStyle(ViewRule.SightsOnly, AimAid.Off, true); break;
+            }
+        }
+
+        private void SetStyle(ViewRule views, AimAid aimAid, bool realisticCue)
+        {
+            Views = views;
+            AimAid = aimAid;
+            RealisticCue = realisticCue;
+        }
     }
 
     public enum MatchPhase
@@ -37,6 +125,12 @@ namespace Billiards.Core
 
         /// <summary>9-ball after the break: always shoot the lowest ball first.</summary>
         Rotation,
+
+        /// <summary>Snooker while reds are left: red, colour, red, colour.</summary>
+        Reds,
+
+        /// <summary>Snooker without reds: the colours in order of value.</summary>
+        Colours,
         RackOver
     }
 
@@ -44,7 +138,10 @@ namespace Billiards.Core
     {
         None,
         BehindHeadString,
-        Anywhere
+        Anywhere,
+
+        /// <summary>Snooker: inside the half circle on the baulk line.</summary>
+        InTheD
     }
 
     public enum Foul
@@ -57,7 +154,13 @@ namespace Billiards.Core
         IllegalBreak,
 
         /// <summary>With the cue ball in hand behind the head string, the first ball hit was also behind it.</summary>
-        PlayedBehindHeadString
+        PlayedBehindHeadString,
+
+        /// <summary>Snooker: a ball dropped that was not on.</summary>
+        WrongBallPotted,
+
+        /// <summary>Snooker: a free ball shot that scored nothing left the opponent hidden behind the free ball.</summary>
+        SnookeredByFreeBall
     }
 
     /// <summary>Why the rack ended. The first two are wins by the shooter, the rest are losses.</summary>
@@ -69,7 +172,10 @@ namespace Billiards.Core
         EightBallTooEarly,
         EightBallWrongPocket,
         FoulOnEightBall,
-        ThreeFouls
+        ThreeFouls,
+
+        /// <summary>Snooker: more points when the last ball was gone. The winner need not be the shooter.</summary>
+        MorePoints
     }
 
     /// <summary>Options the rules sometimes give the current player before the next shot.</summary>
@@ -81,12 +187,32 @@ namespace Billiards.Core
         /// <summary>After a push-out: make the opponent shoot instead.</summary>
         PassBack,
         RerackAndBreak,
-        RerackOpponentBreaks
+        RerackOpponentBreaks,
+
+        /// <summary>Snooker, after a foul: the offender has to play again from where the balls lie.</summary>
+        OffenderPlaysAgain
     }
 
-    /// <summary>What the shooter announced. Pocket indices follow TableGeometry.Pockets.</summary>
+    /// <summary>Snooker: what the current player has to hit first.</summary>
+    public enum BallOn
+    {
+        None,
+        Red,
+
+        /// <summary>Any colour; the one hit first counts as nominated.</summary>
+        AnyColour,
+        Yellow,
+        Green,
+        Brown,
+        Blue,
+        Pink,
+        Black
+    }
+
+    /// <summary>What the shooter announced. Pocket indices follow TableGeometry.Pockets, -1 means not called.</summary>
     public struct ShotCall
     {
+        /// <summary>-1 = any ball of the shooter's.</summary>
         public int BallId;
         public int PocketIndex;
 
@@ -126,6 +252,12 @@ namespace Billiards.Core
         /// <summary>Pocket index for each entry of Pocketed.</summary>
         public readonly List<int> PocketedIn = new List<int>();
 
+        /// <summary>
+        /// Where every ball lay when the shot was over, by ball id. Null if nobody recorded it. Dropped balls keep
+        /// any value. Snooker needs it to judge free balls.
+        /// </summary>
+        public Vector2[] RestPositions;
+
         /// <summary>Pocket the ball fell into, or -1.</summary>
         public int PocketOf(int ballId)
         {
@@ -147,6 +279,9 @@ namespace Billiards.Core
         /// <summary>Options the current player must pick from before playing. Null or empty when there is nothing to pick.</summary>
         public TurnChoice[] Choices;
 
+        /// <summary>8-ball: this shot only counts if the shooter names the pocket first.</summary>
+        public bool MustCallPocket;
+
         /// <summary>9-ball: the current player may announce a push-out on this shot.</summary>
         public bool PushOutAvailable;
 
@@ -158,8 +293,25 @@ namespace Billiards.Core
         public int Winner;
         public RackEnd End;
 
-        /// <summary>Bit n is set when ball n is off the table for good. In 9-ball, balls 10-15 are always set.</summary>
-        public ushort PocketedMask;
+        /// <summary>Snooker: points in this frame.</summary>
+        public int Player0Points;
+        public int Player1Points;
+
+        /// <summary>Snooker: points the current player has scored in this visit.</summary>
+        public int BreakPoints;
+        public BallOn BallOn;
+
+        /// <summary>Snooker: after a foul that left the player snookered, any ball may stand in for the ball on.</summary>
+        public bool FreeBall;
+
+        /// <summary>
+        /// Snooker: ball on that the cue ball rests against, or -1. It counts as hit, so the player may play away
+        /// from it. Always -1 in pool.
+        /// </summary>
+        public int TouchingBall;
+
+        /// <summary>Bit n is set when ball n is off the table for good, or not part of this game at all.</summary>
+        public int PocketedMask;
 
         public bool HasChoices => Choices != null && Choices.Length > 0;
 
@@ -171,6 +323,11 @@ namespace Billiards.Core
         public int FoulsOf(int player)
         {
             return player == 0 ? Player0Fouls : Player1Fouls;
+        }
+
+        public int PointsOf(int player)
+        {
+            return player == 0 ? Player0Points : Player1Points;
         }
 
         public bool IsPocketed(int ballId)
@@ -216,6 +373,9 @@ namespace Billiards.Core
         public Foul Foul;
         public bool TurnContinues;
 
+        /// <summary>This was the opening shot of the rack.</summary>
+        public bool WasBreak;
+
         /// <summary>True on the shot that decided who plays solids and stripes.</summary>
         public bool GroupsJustAssigned;
 
@@ -228,8 +388,12 @@ namespace Billiards.Core
         /// <summary>The shooter potted a ball of their own, but not the called ball in the called pocket.</summary>
         public bool MissedCall;
 
-        /// <summary>Money ball (8 or 9) that must go back on the foot spot, or -1.</summary>
-        public int RespotBall;
+        /// <summary>Balls that go back on the table, in the order they have to be placed. Never null.</summary>
+        public int[] Respots;
+
+        /// <summary>Snooker: points for the shooter, and for the opponent after a foul.</summary>
+        public int Points;
+        public int PenaltyPoints;
 
         /// <summary>-1 unless this shot ended the rack.</summary>
         public int Winner;

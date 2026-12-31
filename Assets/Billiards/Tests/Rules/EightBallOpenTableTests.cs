@@ -76,7 +76,7 @@ namespace Billiards.Tests.Rules
         [Test]
         public void OnceTheSolidsAreGoneTheEightMayBeHitFirstToo()
         {
-            EightBallRules rules = EightBallRacks.OpenTableWithoutSolids(callShots: false);
+            EightBallRules rules = EightBallRacks.OpenTableWithoutSolids(calls: CallRule.Off);
 
             Assert.That(rules.IsLegalFirstContact(Eight), Is.True);
             Assert.That(rules.IsLegalFirstContact(9), Is.True);
@@ -85,7 +85,7 @@ namespace Billiards.Tests.Rules
         [Test]
         public void OnceTheStripesAreGoneTheEightMayBeHitFirstToo()
         {
-            var rules = new EightBallRules(0, callShots: false);
+            var rules = new EightBallRules(0, calls: CallRule.Off);
             rules.Resolve(BreakSending(4).AndDrop(9, 10, 11, 12, 13, 14, 15));
 
             Assert.That(rules.IsLegalFirstContact(Eight), Is.True);
@@ -95,7 +95,7 @@ namespace Billiards.Tests.Rules
         [Test]
         public void HittingTheEightFirstOnceAGroupIsGoneLeavesTheTableOpen()
         {
-            EightBallRules rules = EightBallRacks.OpenTableWithoutSolids(callShots: false);
+            EightBallRules rules = EightBallRacks.OpenTableWithoutSolids(calls: CallRule.Off);
 
             TurnResult result = rules.Resolve(Hit(Eight));
 

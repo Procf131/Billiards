@@ -101,15 +101,15 @@ namespace Billiards.Tests.Simulation
                 if (!ball.InPlay) continue;
 
                 // NaN fails these comparisons as well.
-                bool isOnTable = Mathf.Abs(ball.Position.x) < TableSpec.HalfLength + jawDepth
-                    && Mathf.Abs(ball.Position.y) < TableSpec.HalfWidth + jawDepth;
+                bool isOnTable = Mathf.Abs(ball.Position.x) < Table.Spec.HalfLength + jawDepth
+                    && Mathf.Abs(ball.Position.y) < Table.Spec.HalfWidth + jawDepth;
                 if (!isOnTable) Assert.Fail($"Ball {a} left the table: {ball.Position.x}, {ball.Position.y}");
 
                 for (int b = a + 1; b < BallSet.Count; b++)
                 {
                     BallState other = table.Simulation.GetBall(b);
                     if (!other.InPlay) continue;
-                    float overlap = TableSpec.BallDiameter - (ball.Position - other.Position).magnitude;
+                    float overlap = Table.Spec.BallDiameter - (ball.Position - other.Position).magnitude;
                     if (overlap > tolerance) Assert.Fail($"Balls {a} and {b} overlap by {overlap} m");
                 }
             }

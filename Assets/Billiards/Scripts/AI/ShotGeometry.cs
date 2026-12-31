@@ -6,12 +6,20 @@ namespace Billiards.AI
     /// <summary>A straight pot seen as pure geometry.</summary>
     public struct PotLine
     {
+        public int Ball;
+        public int Pocket;
+
+        /// <summary>Aim of the cue ball and path of the object ball, both unit length.</summary>
         public Vector2 Direction;
+        public Vector2 ObjectDirection;
         public float CueDistance;
         public float PocketDistance;
 
         /// <summary>Cosine of the cut angle: 1 = straight in, 0 = impossibly thin.</summary>
         public float CutCosine;
+
+        /// <summary>How many degrees the object ball turns for one degree of aim, to the other side.</summary>
+        public float Leverage;
 
         /// <summary>How far the aim can be off, to either side, with the ball still dropping.</summary>
         public float ToleranceDegrees;
@@ -22,24 +30,35 @@ namespace Billiards.AI
     {
         private const float MaxCutDegrees = 75f;
         private const float MaxSideApproachDegrees = 52f;
-        private const float Radius = TableSpec.BallRadius;
-        private const float Diameter = TableSpec.BallDiameter;
+        private static float Radius => Table.Spec.BallRadius;
+        private static float Diameter => Table.Spec.BallDiameter;
 
         /// <summary>
         /// Line for potting a ball from a cue position. False when the cut is too thin, the pocket is
         /// closed from that side or a ball is in the way.
         /// </summary>
-        public static bool TryFindPot(BallState[] balls, Vector2 cue, int target, int pocketIndex, out PotLine line)
+        /// <param name="alsoIgnore">A ball that will be gone or moving by then, or -1.</param>
+        public static bool TryFindPot(BallState[] balls, Vector2 cue, int target, int pocketIndex, out PotLine line,
+            int alsoIgnore = -1)
+        {
+            Pocket pocket = Table.Geometry.Pockets[pocketIndex];
+            Vector2 aimPoint = PocketAimPoint(balls[target].Position, pocket);
+            float opening = PocketOpening(aimPoint - balls[target].Position, pocket);
+
+            bool found = TryAim(balls, cue, target, aimPoint, opening, out line, alsoIgnore);
+            line.Pocket = pocketIndex;
+            return found;
+        }
+
+        /// <summary>Line for sending a ball to a point that forgives a miss of up to opening to either side.</summary>
+        public static bool TryAim(BallState[] balls, Vector2 cue, int target, Vector2 aimPoint, float opening,
+            out PotLine line, int alsoIgnore = -1)
         {
             line = default;
-            Pocket pocket = TableGeometry.Pockets[pocketIndex];
-            Vector2 ball = balls[target].Position;
-            Vector2 aimPoint = PocketAimPoint(ball, pocket);
-            Vector2 objectDirection = (aimPoint - ball).normalized;
-
-            float opening = PocketOpening(objectDirection, pocket);
             if (opening <= 0f) return false;
 
+            Vector2 ball = balls[target].Position;
+            Vector2 objectDirection = (aimPoint - ball).normalized;
             Vector2 ghost = GhostBall(ball, objectDirection);
             if (!IsInsideCushions(ghost)) return false;
 
@@ -48,14 +67,22 @@ namespace Billiards.AI
             float cutCosine = Vector2.Dot(direction, objectDirection);
             if (cutCosine < Mathf.Cos(MaxCutDegrees * Mathf.Deg2Rad)) return false;
 
-            if (!IsPathClear(balls, cue, ghost, target)) return false;
-            if (!IsPathClear(balls, ball, aimPoint, target)) return false;
+            if (!IsPathClear(balls, cue, ghost, target, alsoIgnore)) return false;
+            if (!IsPathClear(balls, ball, aimPoint, target, alsoIgnore)) return false;
 
+            line.Ball = target;
             line.Direction = direction;
+            line.ObjectDirection = objectDirection;
             line.CueDistance = cueDistance;
             line.PocketDistance = Vector2.Distance(ball, aimPoint);
             line.CutCosine = cutCosine;
-            line.ToleranceDegrees = AimTolerance(line, opening);
+
+            // An aim error of e moves the hit point sideways by e * CueDistance, and on a ball that shift turns
+            // the object direction by shift / (Diameter * cos cut).
+            line.Leverage = Mathf.Max(cueDistance, Diameter) / (Diameter * cutCosine);
+
+            float objectTolerance = opening / Mathf.Max(line.PocketDistance, Radius);
+            line.ToleranceDegrees = objectTolerance / line.Leverage * Mathf.Rad2Deg;
             return true;
         }
 
@@ -83,12 +110,12 @@ namespace Billiards.AI
         }
 
         /// <summary>True when a ball can roll from one point to another without touching another object ball.</summary>
-        public static bool IsPathClear(BallState[] balls, Vector2 from, Vector2 to, int ignoreBall)
+        public static bool IsPathClear(BallState[] balls, Vector2 from, Vector2 to, int ignore, int alsoIgnore = -1)
         {
             // A moving ball sweeps a corridor; it hits another ball whose centre is closer than one diameter.
             for (int id = 1; id < balls.Length; id++)
             {
-                if (id == ignoreBall || !balls[id].InPlay) continue;
+                if (id == ignore || id == alsoIgnore || !balls[id].InPlay) continue;
                 if (SqrDistanceToSegment(balls[id].Position, from, to) < Diameter * Diameter) return false;
             }
             return true;
@@ -112,37 +139,28 @@ namespace Billiards.AI
             return Mathf.Sqrt(1f - Mathf.Exp(-2f / Mathf.PI * ratio * ratio));
         }
 
-        // An aim error of e moves the hit point sideways by e * CueDistance. On a ball that shift turns the
-        // object direction by shift / (Diameter * cos cut), and the pocket forgives opening / PocketDistance.
-        private static float AimTolerance(PotLine line, float opening)
-        {
-            float objectTolerance = opening / Mathf.Max(line.PocketDistance, Radius);
-            float leverage = Mathf.Max(line.CueDistance, Diameter) / (Diameter * line.CutCosine);
-            return objectTolerance / leverage * Mathf.Rad2Deg;
-        }
-
         /// <summary>Free room on each side of the ball in the pocket mouth, or 0 when the pocket is closed.</summary>
-        private static float PocketOpening(Vector2 objectDirection, Pocket pocket)
+        public static float PocketOpening(Vector2 approach, Pocket pocket)
         {
             // A corner is a funnel: both rails lead into it, so it takes a ball equally well from any angle.
-            if (pocket.IsCorner) return TableSpec.CornerMouth * 0.5f - Radius;
+            if (pocket.IsCorner) return Table.Spec.CornerMouth * 0.5f - Radius;
 
             // A side pocket is a slot: the mouth looks narrower the flatter the ball comes in.
-            float approachCosine = Vector2.Dot(objectDirection, Facing(pocket));
+            float approachCosine = Vector2.Dot(approach.normalized, Facing(pocket));
             if (approachCosine < Mathf.Cos(MaxSideApproachDegrees * Mathf.Deg2Rad)) return 0f;
-            return TableSpec.SideMouth * 0.5f * approachCosine - Radius;
+            return Table.Spec.SideMouth * 0.5f * approachCosine - Radius;
         }
 
-        private static Vector2 MouthCenter(Pocket pocket)
+        public static Vector2 MouthCenter(Pocket pocket)
         {
-            if (!pocket.IsCorner) return new Vector2(0f, Mathf.Sign(pocket.Center.y) * TableSpec.HalfWidth);
+            if (!pocket.IsCorner) return new Vector2(0f, Mathf.Sign(pocket.Center.y) * Table.Spec.HalfWidth);
 
             // A corner mouth is a 45 degree line between two cushion tips, each CornerMouth / sqrt(2) from the
             // corner, so its middle is half of that away from both rails.
-            float inset = TableSpec.CornerMouth / Mathf.Sqrt(2f) * 0.5f;
+            float inset = Table.Spec.CornerMouth / Mathf.Sqrt(2f) * 0.5f;
             return new Vector2(
-                Mathf.Sign(pocket.Center.x) * (TableSpec.HalfLength - inset),
-                Mathf.Sign(pocket.Center.y) * (TableSpec.HalfWidth - inset));
+                Mathf.Sign(pocket.Center.x) * (Table.Spec.HalfLength - inset),
+                Mathf.Sign(pocket.Center.y) * (Table.Spec.HalfWidth - inset));
         }
 
         /// <summary>Unit direction straight into the pocket.</summary>
@@ -154,8 +172,8 @@ namespace Billiards.AI
         private static bool IsInsideCushions(Vector2 position)
         {
             const float slack = 0.001f;
-            return Mathf.Abs(position.x) <= TableSpec.HalfLength - Radius + slack
-                && Mathf.Abs(position.y) <= TableSpec.HalfWidth - Radius + slack;
+            return Mathf.Abs(position.x) <= Table.Spec.HalfLength - Radius + slack
+                && Mathf.Abs(position.y) <= Table.Spec.HalfWidth - Radius + slack;
         }
 
         private static float SqrDistanceToSegment(Vector2 point, Vector2 a, Vector2 b)

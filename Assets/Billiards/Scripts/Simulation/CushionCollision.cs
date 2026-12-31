@@ -16,7 +16,7 @@ namespace Billiards.Simulation
     internal static class CushionCollision
     {
         // The contact is this far above the ball's equator, as the sine and cosine of its angle.
-        private const float NoseSin = (TableSpec.CushionHeight - TableSpec.BallRadius) / TableSpec.BallRadius;
+        private static float NoseSin => (Table.Spec.CushionHeight - Table.Spec.BallRadius) / Table.Spec.BallRadius;
         private static readonly float NoseCos = Mathf.Sqrt(1f - NoseSin * NoseSin);
 
         /// <summary>
@@ -27,7 +27,7 @@ namespace Billiards.Simulation
         {
             // From the contact point into the ball: away from the cushion and slightly down.
             Vector3 push = TableSpace.ToWorld(normal) * NoseCos + Vector3.down * NoseSin;
-            Vector3 contact = -push * TableSpec.BallRadius;
+            Vector3 contact = -push * Table.Spec.BallRadius;
             Vector3 velocity = TableSpace.ToWorld(ball.Velocity);
 
             float closingSpeed = -Vector2.Dot(ball.Velocity, normal);

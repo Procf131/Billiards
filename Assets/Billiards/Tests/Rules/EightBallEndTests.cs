@@ -32,7 +32,7 @@ namespace Billiards.Tests.Rules
         [Test]
         public void AnyPocketWinsWithoutCalledShots()
         {
-            EightBallRules rules = EightBallRacks.ShooterOnEight(callShots: false);
+            EightBallRules rules = EightBallRacks.ShooterOnEight(calls: CallRule.Off);
 
             TurnResult result = rules.Resolve(Hit(Eight).AndDrop(Eight));
 
@@ -84,7 +84,7 @@ namespace Billiards.Tests.Rules
         [TestCase(1)]
         public void DroppingItBeforeClearingTheGroupLoses(int shooter)
         {
-            EightBallRules rules = EightBallRacks.ShooterOnSolids(shooter, callShots: true);
+            EightBallRules rules = EightBallRacks.ShooterOnSolids(shooter, calls: CallRule.EveryShot);
 
             TurnResult result = rules.Resolve(Hit(2).Calling(Eight, UsualPocket).AndDrop(Eight));
 
@@ -94,7 +94,7 @@ namespace Billiards.Tests.Rules
         [Test]
         public void DroppingItOnAnOpenTableLoses()
         {
-            EightBallRules rules = EightBallRacks.OpenTable(callShots: true);
+            EightBallRules rules = EightBallRacks.OpenTable(calls: CallRule.EveryShot);
 
             TurnResult result = rules.Resolve(Pot(3).AndDrop(Eight));
 
@@ -102,11 +102,12 @@ namespace Billiards.Tests.Rules
             AssertRackOver(rules, result, winner: 1, RackEnd.EightBallTooEarly);
         }
 
-        [TestCase(true)]
-        [TestCase(false)]
-        public void ClaimingAClearedGroupOnAnOpenTableWins(bool callShots)
+        [TestCase(CallRule.EveryShot)]
+        [TestCase(CallRule.EightOnly)]
+        [TestCase(CallRule.Off)]
+        public void ClaimingAClearedGroupOnAnOpenTableWins(CallRule calls)
         {
-            EightBallRules rules = EightBallRacks.OpenTableWithoutSolids(callShots);
+            EightBallRules rules = EightBallRacks.OpenTableWithoutSolids(calls);
 
             AssertRackOver(rules, rules.Resolve(Pot(Eight)), winner: 0, RackEnd.EightBallPotted);
         }
@@ -114,7 +115,7 @@ namespace Billiards.Tests.Rules
         [Test]
         public void ClaimingAClearedGroupStillNeedsTheCalledPocket()
         {
-            EightBallRules rules = EightBallRacks.OpenTableWithoutSolids(callShots: true);
+            EightBallRules rules = EightBallRacks.OpenTableWithoutSolids(calls: CallRule.EveryShot);
 
             TurnResult result = rules.Resolve(Hit(Eight).Calling(Eight, OtherPocket).AndDrop(Eight));
 
@@ -124,7 +125,7 @@ namespace Billiards.Tests.Rules
         [Test]
         public void ClaimingAClearedGroupWithAScratchLoses()
         {
-            EightBallRules rules = EightBallRacks.OpenTableWithoutSolids(callShots: true);
+            EightBallRules rules = EightBallRacks.OpenTableWithoutSolids(calls: CallRule.EveryShot);
 
             AssertRackOver(rules, rules.Resolve(Pot(Eight).AndDrop(Cue)), winner: 1, RackEnd.FoulOnEightBall);
         }
@@ -132,7 +133,7 @@ namespace Billiards.Tests.Rules
         [Test]
         public void ClearedGroupIsNotClaimedByHittingTheOtherGroupFirst()
         {
-            EightBallRules rules = EightBallRacks.OpenTableWithoutSolids(callShots: true);
+            EightBallRules rules = EightBallRacks.OpenTableWithoutSolids(calls: CallRule.EveryShot);
 
             TurnResult result = rules.Resolve(Hit(9).Calling(Eight, UsualPocket).AndDrop(Eight));
 
@@ -142,7 +143,7 @@ namespace Billiards.Tests.Rules
         [Test]
         public void ClearingTheGroupAndDroppingTheEightInOneShotLoses()
         {
-            EightBallRules rules = EightBallRacks.ShooterOnLastSolid(callShots: true);
+            EightBallRules rules = EightBallRacks.ShooterOnLastSolid(calls: CallRule.EveryShot);
 
             TurnResult result = rules.Resolve(Pot(7).AndDrop(Eight));
 
@@ -152,7 +153,7 @@ namespace Billiards.Tests.Rules
         [Test]
         public void TooEarlyOutranksAScratch()
         {
-            EightBallRules rules = EightBallRacks.ShooterOnSolids(callShots: true);
+            EightBallRules rules = EightBallRacks.ShooterOnSolids(calls: CallRule.EveryShot);
 
             TurnResult result = rules.Resolve(Hit(2).AndDrop(Eight, Cue));
 
@@ -231,14 +232,14 @@ namespace Billiards.Tests.Rules
 
         private static EightBallRules ShooterOnEight(int shooter = 0)
         {
-            return EightBallRacks.ShooterOnEight(shooter, callShots: true);
+            return EightBallRacks.ShooterOnEight(shooter, calls: CallRule.EveryShot);
         }
 
         private static void AssertRackOver(EightBallRules rules, TurnResult result, int winner, RackEnd end)
         {
             Assert.That(result.Winner, Is.EqualTo(winner));
             Assert.That(result.End, Is.EqualTo(end));
-            Assert.That(result.RespotBall, Is.EqualTo(-1));
+            Assert.That(result.Respots, Is.Empty);
             Assert.That(rules.Snapshot.Winner, Is.EqualTo(winner));
             Assert.That(rules.Snapshot.End, Is.EqualTo(end));
             Assert.That(rules.Snapshot.Phase, Is.EqualTo(MatchPhase.RackOver));

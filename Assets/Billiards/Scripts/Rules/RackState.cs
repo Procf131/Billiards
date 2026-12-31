@@ -5,13 +5,12 @@ using Billiards.Core;
 namespace Billiards.Rules
 {
     /// <summary>
-    /// Bookkeeping on a MatchSnapshot that is identical in 8-ball and 9-ball.
+    /// Bookkeeping on a MatchSnapshot that is identical in every game.
     /// The snapshot is a struct, so it is passed by ref; otherwise only a copy would change.
     /// </summary>
     internal static class RackState
     {
         public const int Nobody = -1;
-        public const int NoBall = -1;
 
         public static int Opponent(int player)
         {
@@ -20,7 +19,7 @@ namespace Billiards.Rules
 
         public static TurnResult NewResult(this ref MatchSnapshot state)
         {
-            return new TurnResult { Shooter = state.CurrentPlayer, Winner = Nobody, RespotBall = NoBall };
+            return new TurnResult { Shooter = state.CurrentPlayer, Winner = Nobody, Respots = Array.Empty<int>() };
         }
 
         public static void ThrowIfNotReadyForShot(this ref MatchSnapshot state)
@@ -44,14 +43,14 @@ namespace Billiards.Rules
             foreach (int id in ballIds)
             {
                 // The cue ball always comes back.
-                if (id != BallSet.Cue) state.PocketedMask |= (ushort)(1 << id);
+                if (id != BallSet.Cue) state.PocketedMask |= 1 << id;
             }
         }
 
         public static void Respot(this ref MatchSnapshot state, ref TurnResult result, int ballId)
         {
-            state.PocketedMask &= (ushort)~(1 << ballId);
-            result.RespotBall = ballId;
+            state.PocketedMask &= ~(1 << ballId);
+            result.Respots = new[] { ballId };
         }
 
         public static void StartNextTurn(this ref MatchSnapshot state, bool samePlayer, BallInHand ballInHand)

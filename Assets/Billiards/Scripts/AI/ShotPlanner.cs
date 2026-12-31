@@ -1,9 +1,7 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using Billiards.Core;
 using Billiards.Rules;
-using UnityEngine;
 
 namespace Billiards.AI
 {
@@ -22,20 +20,17 @@ namespace Billiards.AI
         private static readonly float[] SpeedFactors = { 1f, 1.6f, 2.5f };
         private static readonly float[] FollowAndDraw = { 0.6f, -0.6f };
 
-        private readonly IPoolRules rules;
+        private readonly Situation situation;
         private readonly ComputerDifficulty difficulty;
         private readonly ShotGenerator generator;
         private readonly ShotSimulator simulator;
 
-        /// <param name="balls">Indexed by ball id. The planner keeps the array, so don't change it while thinking.</param>
-        /// <param name="ballInHand">True when the cue ball still has to be placed.</param>
-        public ShotPlanner(BallState[] balls, IPoolRules rules, PhysicsParams physics,
-            Func<float, float> speedForPower, ComputerDifficulty difficulty, bool ballInHand)
+        public ShotPlanner(Situation situation, ComputerDifficulty difficulty)
         {
-            this.rules = rules;
+            this.situation = situation;
             this.difficulty = difficulty;
-            generator = new ShotGenerator(balls, rules, physics, speedForPower, difficulty.AimErrorDegrees, ballInHand);
-            simulator = new ShotSimulator(balls, rules, physics, speedForPower);
+            generator = new ShotGenerator(situation, difficulty.AimErrorDegrees);
+            simulator = new ShotSimulator(situation);
 
             ShotCandidate fallback = generator.LastResort();
             fallback.Value = float.NegativeInfinity;
@@ -53,14 +48,15 @@ namespace Billiards.AI
         {
             MatchSnapshot match = rules.Snapshot;
             bool canPlaceCueBall = match.BallInHand != BallInHand.None;
-            if (canPlaceCueBall || ShotJudge.BestPotChance(rules, balls, aimErrorDegrees) >= ShotJudge.FairChance)
+            if (canPlaceCueBall || ShotJudge.BestPotValue(rules, balls, aimErrorDegrees) >= ShotJudge.FairChance)
             {
                 return TurnChoice.PlayOn;
             }
 
             foreach (TurnChoice choice in match.Choices)
             {
-                if (choice == TurnChoice.PassBack || choice == TurnChoice.RerackAndBreak) return choice;
+                bool handsItOver = choice == TurnChoice.PassBack || choice == TurnChoice.OffenderPlaysAgain;
+                if (handsItOver || choice == TurnChoice.RerackAndBreak) return choice;
             }
             return TurnChoice.PlayOn;
         }
@@ -71,7 +67,7 @@ namespace Billiards.AI
         /// </summary>
         public IEnumerator Think()
         {
-            if (rules.Snapshot.Phase == MatchPhase.Break)
+            if (situation.Match.Phase == MatchPhase.Break)
             {
                 // The outcome of a break is a lottery for a human stroke, so there is nothing to plan.
                 Best = generator.Break();
@@ -84,13 +80,13 @@ namespace Billiards.AI
                 pots.Add(pot);
                 if (pots.Count % PotsPerSlice == 0) yield return null;
             }
-            pots.Sort((a, b) => b.PotChance.CompareTo(a.PotChance));
+            pots.Sort((a, b) => Promise(b).CompareTo(Promise(a)));
 
             foreach (ShotCandidate shot in ShotsToTry(pots))
             {
                 IEnumerator play = simulator.Play(shot);
                 while (play.MoveNext()) yield return null;
-                KeepIfBest(shot);
+                KeepIfBest(simulator.Shot);
             }
         }
 
@@ -102,24 +98,20 @@ namespace Billiards.AI
         {
             for (int i = 0; i < pots.Count && i < difficulty.SimulatedCandidates; i++)
             {
-                foreach (float factor in SpeedFactors) yield return WithSpeed(pots[i], pots[i].SpeedToReach * factor);
+                foreach (float factor in SpeedFactors) yield return generator.Vary(pots[i], factor, 0f);
             }
 
             if (Best.Value > DecentValue)
             {
                 // The pot is settled. Only see whether follow or draw leaves an easier next shot.
                 ShotCandidate pot = Best;
-                foreach (float spin in FollowAndDraw)
-                {
-                    pot.TipOffset = new Vector2(0f, spin);
-                    yield return pot;
-                }
+                foreach (float spin in FollowAndDraw) yield return generator.Vary(pot, 1f, spin);
                 yield break;
             }
 
-            if (rules.Snapshot.PushOutAvailable)
+            if (situation.Match.PushOutAvailable || situation.Match.TouchingBall > 0)
             {
-                foreach (ShotCandidate pushOut in generator.PushOuts()) yield return pushOut;
+                foreach (ShotCandidate roll in generator.FreeRolls()) yield return roll;
             }
 
             int safetiesLeft = difficulty.SimulatedCandidates * SafetiesPerPot;
@@ -137,21 +129,17 @@ namespace Billiards.AI
             }
         }
 
-        private ShotCandidate WithSpeed(ShotCandidate shot, float speed)
+        private float Promise(ShotCandidate pot)
         {
-            shot.Power01 = generator.PowerForSpeed(speed);
-            return shot;
+            return pot.PotChance * ShotJudge.WorthOfBall(situation.Match.Mode, pot.Pot.Ball);
         }
 
         /// <summary>Lets a copy of the referee judge the shot that was just simulated.</summary>
         private void KeepIfBest(ShotCandidate shot)
         {
-            IPoolRules referee = rules.Clone();
+            IPoolRules referee = situation.Rules.Clone();
             TurnResult result = referee.Resolve(simulator.Report);
-
-            // A ball that drops by accident during a safety could drop again, but don't count on it.
-            float successChance = shot.PotChance > 0f ? shot.PotChance : ShotJudge.FlukeChance;
-            shot.Value = ShotJudge.Evaluate(result, referee, simulator.Balls, successChance, difficulty.AimErrorDegrees);
+            shot.Value = ShotJudge.Evaluate(shot, result, referee, simulator.Balls, difficulty.AimErrorDegrees);
             if (shot.Value > Best.Value) Best = shot;
         }
     }

@@ -13,8 +13,8 @@ namespace Billiards.Rules
     /// Open table: any ball but the eight may be hit first. The first ball made decides the groups.
     ///   If a whole group is already gone, a player may claim it for one shot by hitting the eight first.
     /// Groups assigned: hit your own group first, or the eight once an earlier shot cleared your group.
-    /// Making a ball: with called shots only the called ball in the called pocket counts, and a safety never
-    ///   does. Without called shots every legally dropped own ball counts. Making a ball keeps the turn.
+    /// Making a ball: with a call for every shot only an own ball in the called pocket counts (naming the ball is
+    ///   optional), and a safety never does. Otherwise every legally dropped own ball counts. It keeps the turn.
     /// Fouls: the opponent gets the cue ball anywhere. Balls dropped on a foul stay down but don't count.
     ///   From behind the head string, the first ball hit must not be behind it as well.
     /// Eight ball: making it after an earlier shot cleared the group wins; dropping it any other way loses.
@@ -24,23 +24,42 @@ namespace Billiards.Rules
         // Bits 1-7 and 9-15 of PocketedMask.
         private const int AllSolids = 0x00FE;
         private const int AllStripes = 0xFE00;
+        private const int UnusedBalls = ~0xFFFF;
 
-        private readonly bool callShots;
+        private readonly CallRule calls;
         private MatchSnapshot state;
 
-        public EightBallRules(int breakingPlayer, bool callShots)
+        public EightBallRules(int breakingPlayer, CallRule calls)
         {
-            this.callShots = callShots;
+            this.calls = calls;
             state = NewRack(breakingPlayer);
         }
 
         private EightBallRules(EightBallRules original)
         {
-            callShots = original.callShots;
+            calls = original.calls;
             state = original.state.Copy();
         }
 
-        public MatchSnapshot Snapshot => state;
+        public MatchSnapshot Snapshot
+        {
+            get
+            {
+                MatchSnapshot snapshot = state;
+                snapshot.MustCallPocket = MustCallPocket;
+                return snapshot;
+            }
+        }
+
+        private bool MustCallPocket
+        {
+            get
+            {
+                if (state.Phase == MatchPhase.Break || state.Phase == MatchPhase.RackOver) return false;
+                return calls == CallRule.EveryShot
+                    || (calls == CallRule.EightOnly && IsLegalFirstContact(BallSet.Eight));
+            }
+        }
 
         public IPoolRules Clone()
         {
@@ -132,7 +151,7 @@ namespace Billiards.Rules
             bool claimedGroup = CanClaimClearedGroup && report.FirstContact == BallSet.Eight;
             if (!state.IsOnEight(state.CurrentPlayer) && !claimedGroup) return RackEnd.EightBallTooEarly;
             if (foul != Foul.None) return RackEnd.FoulOnEightBall;
-            if (callShots && !DroppedAsCalled(report, BallSet.Eight)) return RackEnd.EightBallWrongPocket;
+            if (calls != CallRule.Off && !DroppedAsCalled(report, BallSet.Eight)) return RackEnd.EightBallWrongPocket;
             return RackEnd.EightBallPotted;
         }
 
@@ -142,16 +161,20 @@ namespace Billiards.Rules
             List<int> ownBalls = report.Pocketed.FindAll(IsShootersBall);
             if (ownBalls.Count == 0) return;
 
-            if (callShots && !ownBalls.Exists(id => DroppedAsCalled(report, id)))
+            if (calls == CallRule.EveryShot)
             {
-                result.MissedCall = !report.Call.Safety;
-                return;
+                ownBalls = ownBalls.FindAll(id => DroppedAsCalled(report, id));
+                if (ownBalls.Count == 0)
+                {
+                    result.MissedCall = !report.Call.Safety;
+                    return;
+                }
             }
 
             result.TurnContinues = true;
             if (state.Phase == MatchPhase.OpenTable)
             {
-                AssignGroups(BallSet.GroupOf(callShots ? report.Call.BallId : ownBalls[0]));
+                AssignGroups(BallSet.GroupOf(ownBalls[0]));
                 result.GroupsJustAssigned = true;
             }
         }
@@ -185,7 +208,7 @@ namespace Billiards.Rules
         {
             ShotCall call = report.Call;
             return !call.Safety
-                && call.BallId == droppedBall
+                && (call.BallId < 0 || call.BallId == droppedBall)
                 && call.PocketIndex == report.PocketOf(droppedBall);
         }
 
@@ -197,6 +220,7 @@ namespace Billiards.Rules
                 Phase = MatchPhase.Break,
                 CurrentPlayer = breakingPlayer,
                 BallInHand = BallInHand.BehindHeadString,
+                PocketedMask = UnusedBalls,
                 Winner = RackState.Nobody
             };
         }

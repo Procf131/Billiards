@@ -112,7 +112,7 @@ namespace Billiards.EditorTools
                 float pores = Mathf.Max(0f, TileNoise.Value(u * 36f, v * 200f, 36, 200) - 0.7f) * 1.2f;
                 float light = rings * 0.4f + fibres * 0.25f + broad * 0.35f - pores;
                 Color color = Color.Lerp(Palette.WoodDark * 0.8f, Palette.Wood * 1.3f, light);
-                color.a = 0.78f - pores * 0.4f - fibres * 0.06f;
+                color.a = 0.74f - pores * 0.4f - fibres * 0.06f;
                 return color;
             });
         }

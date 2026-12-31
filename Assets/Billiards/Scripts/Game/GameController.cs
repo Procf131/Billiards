@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using Billiards.Core;
+using Billiards.Progress;
 using Billiards.Rules;
 using Billiards.Simulation;
 using UnityEngine;
@@ -29,9 +31,9 @@ namespace Billiards.Game
         [SerializeField] private int fixedSeed = 1;
 
         // These exist before Awake, so other scripts can read the state in any order.
-        private readonly CallAssist callAssist = new CallAssist();
+        private readonly PocketCall pocketCall = new PocketCall();
         private MatchScore score = new MatchScore(1, 0);
-        private IPoolRules rules = new EightBallRules(0, true);
+        private IPoolRules rules = new EightBallRules(0, CallRule.Off);
         private TableSimulation simulation = new TableSimulation(PhysicsParams.Default);
 
         private ShotRunner shotRunner;
@@ -49,11 +51,14 @@ namespace Billiards.Game
         public event Action<SimEvent> SimulationEvent;
         public event Action<float> CueStruck;
 
+        /// <summary>The player tried to shoot but may not yet.</summary>
+        public event Action<ShotRefusal> ShotRefused;
+
         public TurnStage Stage { get; private set; }
         public MatchSettings Settings { get; private set; } = MatchSettings.Default;
         public MatchSnapshot Match => rules.Snapshot;
         public int ShotNumber { get; private set; }
-        public ShotCall Call => callAssist.Current;
+        public ShotCall Call => pocketCall.Current;
         public PhysicsParams Physics => physics.Parameters;
         public bool PointerBlocked { get; set; }
 
@@ -70,6 +75,30 @@ namespace Billiards.Game
         public bool IsComputerTurn => Settings.ComputerPlaysPlayer2
             && (Stage == TurnStage.Choosing || Stage == TurnStage.PlacingCueBall || Stage == TurnStage.Aiming)
             && Match.CurrentPlayer == ComputerPlayer;
+
+        /// <summary>Bridge the player picked. Stance.Bridge is the one really used, which can differ close to a cushion.</summary>
+        public Bridge Bridge { get; set; }
+
+        /// <summary>What the cue can do from here. Changes with every aim direction.</summary>
+        public Stance Stance { get; private set; } = Stance.Free;
+
+        /// <summary>Angle of the cue in degrees: what the stance needs plus what the player adds.</summary>
+        public float CueElevation { get; private set; }
+
+        /// <summary>The cue ball may still be moved before this shot (break, or ball in hand).</summary>
+        public bool CanMoveCueBall => Stage == TurnStage.Aiming && Match.BallInHand != BallInHand.None && !IsComputerTurn;
+
+        /// <summary>Picks the cue ball up again. Works in both views.</summary>
+        public void MoveCueBall()
+        {
+            if (CanMoveCueBall) EnterStage(TurnStage.PlacingCueBall);
+        }
+
+        /// <summary>Points and bought help in this match. Null when the match is played without them.</summary>
+        public PerkBank Perks { get; private set; }
+
+        /// <summary>What the last shot earned. Raised after TurnResolved, only in matches with trick points.</summary>
+        public event Action<int, IReadOnlyList<TrickAward>> TricksScored;
 
         public Vector2 Spin
         {
@@ -123,7 +152,7 @@ namespace Billiards.Game
 
         private void Awake()
         {
-            callControls = new CallControls(callAssist, cameraRig);
+            callControls = new CallControls(pocketCall, cameraRig);
             shotRunner = new ShotRunner(physics, cueView, ballViews, cameraRig);
             shotRunner.SimulationEvent += simEvent => SimulationEvent?.Invoke(simEvent);
             shotRunner.CueStruck += OnCueStruck;
@@ -210,7 +239,7 @@ namespace Billiards.Game
         private void BeginTurn()
         {
             MatchSnapshot match = Match;
-            callAssist.BeginTurn(match, Settings.CallShots);
+            pocketCall.BeginTurn(match, Settings.Calls);
             spin = Vector2.zero;
             EnterStage(FirstStage(match));
         }
@@ -261,12 +290,12 @@ namespace Billiards.Game
 
         // --- Placing and aiming ---
 
-        /// <summary>Manual override until the shot is played.</summary>
+        /// <summary>Stands until the shot is played. Parts that are not allowed right now are dropped.</summary>
         public void SetCall(ShotCall call)
         {
             if (Stage != TurnStage.Aiming && Stage != TurnStage.PlacingCueBall) return;
-            callAssist.Override(call);
-            PredictAim();
+            pocketCall.Set(call);
+            NotifyStateChanged();
         }
 
         private void UpdatePlacing()
@@ -283,7 +312,7 @@ namespace Billiards.Game
                 if (Stage != TurnStage.Aiming) return;
             }
 
-            AimPrediction aim = PredictAim();
+            AimPrediction aim = AimPredictor.Predict(simulation, aimDirection);
             cueView.Aim(CueBallPosition, aimDirection, spin, aimPower);
             if (aimLinesVisible) aimGuide.Show(simulation, aim, IsLegalAim(aim));
             else aimGuide.Hide();
@@ -299,9 +328,13 @@ namespace Billiards.Game
                 return;
             }
 
-            // RMB cancels while charging, otherwise it calls.
-            if (!IsCharging) callControls.Tick(simulation, rules, canClickTable);
+            if (!IsCharging) ReadCall(); // while charging, RMB cancels instead
             Spin = shotInput.NudgeSpin(spin, deltaTime);
+            if (pocketCall.IsMissing && shotInput.IsStartingShot(PointerBlocked))
+            {
+                ShotRefused?.Invoke(ShotRefusal.PocketNotCalled);
+                return;
+            }
 
             bool released = shotInput.Tick(CueBallPosition, view, PointerBlocked, out float shotPower);
             aimDirection = shotInput.Direction;
@@ -309,11 +342,14 @@ namespace Billiards.Game
             if (released) Shoot(shotPower);
         }
 
-        private AimPrediction PredictAim()
+        private void ReadCall()
         {
+            ShotCall before = Call;
             AimPrediction aim = AimPredictor.Predict(simulation, aimDirection);
-            if (callAssist.Refresh(aim, simulation, rules)) NotifyStateChanged();
-            return aim;
+            callControls.Tick(simulation, aim, aimDirection, view, PointerBlocked);
+
+            bool changed = Call.PocketIndex != before.PocketIndex || Call.Safety != before.Safety || Call.PushOut != before.PushOut;
+            if (changed) NotifyStateChanged();
         }
 
         private bool IsLegalAim(AimPrediction aim)
@@ -326,7 +362,6 @@ namespace Billiards.Game
 
         private void Shoot(float power01)
         {
-            PredictAim(); // the automatic call has to match the final direction
             var strike = new CueStrike
             {
                 Direction = aimDirection,
@@ -348,7 +383,7 @@ namespace Billiards.Game
         private void ResolveTurn()
         {
             TurnResult result = rules.Resolve(shotRunner.Finish());
-            if (result.RespotBall >= 0) simulation.PlaceBall(result.RespotBall, RackSetup.FindSpot(simulation));
+            foreach (int ball in result.Respots) simulation.PlaceBall(ball, RackSetup.FindSpot(simulation));
             if (result.Winner >= 0) score.AddRack(result.Winner);
 
             TurnResolved?.Invoke(result);
@@ -360,8 +395,8 @@ namespace Billiards.Game
         private void ReadViewKeys()
         {
             if (Stage == TurnStage.Menu) return;
-            if (KeyBindings.SwitchView) View = view == CameraView.TopDown ? CameraView.Sights : CameraView.TopDown;
-            if (KeyBindings.ToggleAimLines) AimLinesVisible = !aimLinesVisible;
+            if (KeyBindings.WasPressed(GameAction.SwitchView)) View = view == CameraView.TopDown ? CameraView.Sights : CameraView.TopDown;
+            if (KeyBindings.WasPressed(GameAction.AimLines)) AimLinesVisible = !aimLinesVisible;
         }
 
         private CameraMode ChooseCameraMode()
@@ -369,7 +404,7 @@ namespace Billiards.Game
             if (Stage == TurnStage.Menu) return CameraMode.Menu;
 
             bool needsOverview = Stage == TurnStage.Choosing || Stage == TurnStage.PlacingCueBall;
-            if (view == CameraView.TopDown || needsOverview || KeyBindings.Peek) return CameraMode.TopDown;
+            if (view == CameraView.TopDown || needsOverview || KeyBindings.IsHeld(GameAction.Peek)) return CameraMode.TopDown;
 
             bool isBehindCueBall = Stage == TurnStage.Aiming || (Stage == TurnStage.Simulating && shotRunner.IsWaitingForTip);
             return isBehindCueBall ? CameraMode.Sights : CameraMode.Watch;
@@ -406,10 +441,16 @@ namespace Billiards.Game
             aimPower = Mathf.Clamp01(power01);
         }
 
-        /// <summary>Shoots with the current Spin and Call. False if this is not the moment to shoot.</summary>
+        /// <summary>Shoots with the current Spin and Call. False if this is not the moment to shoot or a call is missing.</summary>
         public bool TryShoot(Vector2 direction, float power01)
         {
             if (Stage != TurnStage.Aiming || direction == Vector2.zero || power01 <= 0f) return false;
+            if (pocketCall.IsMissing)
+            {
+                ShotRefused?.Invoke(ShotRefusal.PocketNotCalled);
+                return false;
+            }
+
             aimDirection = direction.normalized;
             Shoot(Mathf.Clamp01(power01));
             return true;

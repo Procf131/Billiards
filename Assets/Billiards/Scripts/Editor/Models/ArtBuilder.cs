@@ -9,29 +9,17 @@ namespace Billiards.EditorTools
     public static class ArtBuilder
     {
         private const string HiddenFromTopDown = "HiddenFromTopDown";
-        private const float GlowIntensity = 6f;
 
         [MenuItem("Billiards/Rebuild Art")]
         public static void BuildAll()
         {
             ArtAssets.CreateFolders();
 
-            Texture2D trimTexture = ArtAssets.SaveTexture("Trim", TrimSheet.Width, TrimSheet.Paint(), TextureKind.TrimSheet);
-            Texture2D woodTexture = ArtAssets.SaveTexture("Wood", SurfaceTextures.WoodWidth, SurfaceTextures.PaintWood());
-            Material trim = ArtAssets.SaveMaterial("Trim", trimTexture, UseSmoothnessFromAlpha);
-            Material glow = ArtAssets.SaveMaterial("Glow", trimTexture, material => MakeGlow(material, trimTexture));
-            Material wood = ArtAssets.SaveMaterial("Wood", woodTexture, UseSmoothnessFromAlpha);
-            Material darkWood = ArtAssets.SaveMaterial("DarkWood", woodTexture, material =>
-            {
-                UseSmoothnessFromAlpha(material);
-                material.color = new Color(0.45f, 0.45f, 0.48f);
-                material.SetFloat("_Smoothness", 0.55f); // scales the alpha: worn varnish
-            });
-
+            var materials = new ArtMaterials();
             BuildBalls();
-            GameObject table = BuildTable(wood, trim);
-            GameObject cue = BuildCue(trim);
-            BuildRoom(table, cue, darkWood, trim, glow);
+            Mesh table = BuildTable(materials);
+            Mesh cue = BuildCue(materials);
+            BuildRoom(table, cue, materials);
 
             AssetDatabase.SaveAssets();
         }
@@ -39,113 +27,62 @@ namespace Billiards.EditorTools
         private static void BuildBalls()
         {
             Mesh mesh = ArtAssets.SaveMesh("Ball", BallArt.Build);
-            var materials = new Material[BallSet.Count];
-            for (int id = 0; id < BallSet.Count; id++)
+            var materials = new Material[BallSet.PoolCount];
+            for (int id = 0; id < BallSet.PoolCount; id++)
             {
                 string name = $"Ball_{id:00}";
                 Texture2D texture = ArtAssets.SaveTexture(name, BallArt.TextureWidth, BallArt.Paint(id));
-                materials[id] = ArtAssets.SaveMaterial(name, texture, MakeBall);
+                materials[id] = ArtAssets.SaveMaterial(name, texture, ArtMaterials.MakeBall);
             }
             ArtAssets.SavePrefab("Ball", root => ArtAssets.SetModel(root, mesh, ShadowCastingMode.On, materials[BallSet.Cue]));
         }
 
-        private static GameObject BuildTable(Material wood, Material trim)
+        private static Mesh BuildTable(ArtMaterials materials)
         {
-            Texture2D clothTexture = ArtAssets.SaveTexture("Cloth", SurfaceTextures.ClothSize, SurfaceTextures.PaintCloth());
-            Texture2D weave = ArtAssets.SaveTexture("ClothWeave", SurfaceTextures.WeaveSize, SurfaceTextures.PaintWeaveNormals(), TextureKind.NormalMap);
-            Texture2D weaveShade = ArtAssets.SaveTexture("ClothWeaveShade", SurfaceTextures.WeaveSize, SurfaceTextures.PaintWeaveShade());
-            Material cloth = ArtAssets.SaveMaterial("Cloth", clothTexture, material => MakeCloth(material, Palette.Cloth, weave, weaveShade));
-            Material cushion = ArtAssets.SaveMaterial("Cushion", clothTexture, material => MakeCloth(material, Palette.Cushion, weave, weaveShade));
-
             Mesh mesh = ArtAssets.SaveMesh("Table", TableArt.Build, true);
-            return ArtAssets.SavePrefab("Table", root =>
+            ArtAssets.SavePrefab("Table", root =>
             {
-                ArtAssets.SetModel(root, mesh, ShadowCastingMode.On, cloth, cushion, wood, trim);
+                ArtAssets.SetModel(root, mesh, ShadowCastingMode.On, materials.ForTable);
                 MarkStatic(root);
             });
+            return mesh;
         }
 
-        private static GameObject BuildCue(Material trim)
+        private static Mesh BuildCue(ArtMaterials materials)
         {
             Mesh mesh = ArtAssets.SaveMesh("Cue", CueArt.Build);
-            return ArtAssets.SavePrefab("Cue", root => ArtAssets.SetModel(root, mesh, ShadowCastingMode.On, trim));
+            ArtAssets.SavePrefab("Cue", root => ArtAssets.SetModel(root, mesh, ShadowCastingMode.On, materials.Cue));
+            return mesh;
         }
 
-        private static void BuildRoom(GameObject table, GameObject cue, Material darkWood, Material trim, Material glow)
+        private static void BuildRoom(Mesh table, Mesh cue, ArtMaterials materials)
         {
             Mesh roomMesh = ArtAssets.SaveMesh("Room", RoomArt.BuildRoom);
             Mesh overheadMesh = ArtAssets.SaveMesh("RoomOverhead", RoomArt.BuildOverhead);
 
             ArtAssets.SavePrefab("Room", root =>
             {
-                ArtAssets.SetModel(root, roomMesh, ShadowCastingMode.On, darkWood, trim, glow);
+                ArtAssets.SetModel(root, roomMesh, ShadowCastingMode.On, materials.ForRoom);
                 MarkStatic(root);
 
                 // No shadows: the lights sit inside or above the lamp and must not be blocked by it.
                 GameObject overhead = ArtAssets.GetOrAddChild(root, HiddenFromTopDown);
-                ArtAssets.SetModel(overhead, overheadMesh, ShadowCastingMode.Off, trim, glow);
+                ArtAssets.SetModel(overhead, overheadMesh, ShadowCastingMode.Off, materials.ForOverhead);
                 MarkStatic(overhead);
 
                 Pose[] cues = RoomArt.RackedCues();
-                for (int i = 0; i < cues.Length; i++)
-                {
-                    AddCopy(root, $"RackCue{i + 1}", cue, cues[i]);
-                }
-                AddCopy(root, "SecondTable", table, RoomArt.SecondTable);
+                for (int i = 0; i < cues.Length; i++) AddCopy(root, $"RackCue{i + 1}", cues[i], cue, materials.Cue);
+                AddCopy(root, "SecondTable", RoomArt.SecondTable, table, materials.ForDistantTable);
             });
         }
 
-        /// <summary>Repeats a finished model inside the room, sharing its mesh and materials.</summary>
-        private static void AddCopy(GameObject parent, string name, GameObject model, Pose pose)
+        /// <summary>Repeats a finished model inside the room, sharing its mesh.</summary>
+        private static void AddCopy(GameObject parent, string name, Pose pose, Mesh mesh, params Material[] materials)
         {
             GameObject copy = ArtAssets.GetOrAddChild(parent, name);
             copy.transform.SetLocalPositionAndRotation(pose.position, pose.rotation);
-            ArtAssets.SetModel(copy, model.GetComponent<MeshFilter>().sharedMesh, ShadowCastingMode.On,
-                model.GetComponent<MeshRenderer>().sharedMaterials);
+            ArtAssets.SetModel(copy, mesh, ShadowCastingMode.On, materials);
             MarkStatic(copy);
-        }
-
-        private static void MakeBall(Material material)
-        {
-            material.SetFloat("_Smoothness", 0.93f);
-
-            // A ball is only a few shadow-map texels wide, so shadows on it turn into speckles.
-            material.SetFloat("_ReceiveShadows", 0f);
-            material.EnableKeyword("_RECEIVE_SHADOWS_OFF");
-        }
-
-        /// <summary>Cloth has no gloss at all, not even at the flat angles of the sights view.</summary>
-        private static void MakeCloth(Material material, Color tint, Texture2D weave, Texture2D weaveShade)
-        {
-            material.color = tint;
-            material.SetTexture("_DetailNormalMap", weave);
-            material.SetFloat("_DetailNormalMapScale", 0.5f);
-            material.SetTexture("_DetailAlbedoMap", weaveShade);
-            material.SetTextureScale("_DetailAlbedoMap", Vector2.one * SurfaceTextures.WeaveRepeats); // tiles both detail maps
-            material.EnableKeyword("_DETAIL_MULX2");
-
-            material.SetFloat("_Smoothness", 0.05f);
-            material.SetFloat("_SpecularHighlights", 0f);
-            material.SetFloat("_EnvironmentReflections", 0f);
-            material.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
-            material.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
-        }
-
-        private static void UseSmoothnessFromAlpha(Material material)
-        {
-            material.SetFloat("_Smoothness", 1f);
-            material.SetFloat("_SmoothnessTextureChannel", 1f);
-            material.EnableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
-        }
-
-        private static void MakeGlow(Material material, Texture2D colors)
-        {
-            material.color = Color.black;
-            material.SetFloat("_Smoothness", 0f);
-            material.SetTexture("_EmissionMap", colors);
-            material.SetColor("_EmissionColor", Color.white * GlowIntensity);
-            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive; // URP switches emission off without a GI flag
-            material.EnableKeyword("_EMISSION");
         }
 
         private static void MarkStatic(GameObject target)

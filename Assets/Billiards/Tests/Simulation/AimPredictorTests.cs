@@ -31,7 +31,7 @@ namespace Billiards.Tests.Simulation
                     case AimHit.Cushion:
                         cushions++;
                         Assert.That(first.Type, Is.EqualTo(SimEventType.BallHitCushion));
-                        AssertClose(prediction.ContactPosition, first.Position, TableSpec.BallRadius);
+                        AssertClose(prediction.ContactPosition, first.Position, Table.Spec.BallRadius);
                         break;
                     case AimHit.Pocket:
                         pockets++;
@@ -52,7 +52,7 @@ namespace Billiards.Tests.Simulation
         public void HalfBallHit_CutsThirtyDegrees()
         {
             var table = new TestTable();
-            table.Simulation.PlaceBall(BallSet.Cue, new Vector2(-0.5f, TableSpec.BallRadius));
+            table.Simulation.PlaceBall(BallSet.Cue, new Vector2(-0.5f, Table.Spec.BallRadius));
             table.Simulation.PlaceBall(2, Vector2.zero);
             AimPrediction prediction = AimPredictor.Predict(table.Simulation, Vector2.right);
 
@@ -72,7 +72,7 @@ namespace Billiards.Tests.Simulation
 
             Assert.That(prediction.HitFullness, Is.EqualTo(1f).Within(1e-5f));
             Assert.That(prediction.CueDirection, Is.EqualTo(Vector2.zero));
-            AssertClose(prediction.ContactPosition, Vector2.left * TableSpec.BallDiameter, 0f);
+            AssertClose(prediction.ContactPosition, Vector2.left * Table.Spec.BallDiameter, 0f);
         }
 
         [Test]
@@ -84,7 +84,7 @@ namespace Billiards.Tests.Simulation
 
             Assert.That(prediction.Hit, Is.EqualTo(AimHit.Cushion));
             Assert.That(prediction.BallId, Is.EqualTo(-1));
-            Assert.That(prediction.ContactPosition.y, Is.EqualTo(TableSpec.HalfWidth - TableSpec.BallRadius).Within(1e-5f));
+            Assert.That(prediction.ContactPosition.y, Is.EqualTo(Table.Spec.HalfWidth - Table.Spec.BallRadius).Within(1e-5f));
             AssertClose(prediction.CueDirection, new Vector2(0.6f, -0.8f), 0f);
         }
 
@@ -115,7 +115,7 @@ namespace Billiards.Tests.Simulation
         {
             Assert.That(contact.Type, Is.EqualTo(SimEventType.BallHitBall));
             Assert.That(contact.OtherId, Is.EqualTo(prediction.BallId));
-            AssertClose(prediction.ContactPosition, contact.Position, TableSpec.BallRadius);
+            AssertClose(prediction.ContactPosition, contact.Position, Table.Spec.BallRadius);
 
             Vector2 objectVelocity = table.Simulation.GetBall(prediction.BallId).Velocity;
             Assert.That(Vector2.Angle(objectVelocity, prediction.ObjectDirection), Is.LessThan(0.5f));

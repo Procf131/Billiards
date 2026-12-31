@@ -18,10 +18,10 @@ namespace Billiards.EditorTools
         private const float SeamHeight = 0.0025f;
 
         /// <summary>
-        /// Normal of everything below the nose (towards play, up). It points down further than the surface really
-        /// does, so the lamp never reaches it: the face stays evenly dark and the nose stands out.
+        /// Normal of everything below the nose (towards play, up). It points down a little further than the surface
+        /// really does, so the lamp only grazes it: the face stays clearly darker than the top, but not black.
         /// </summary>
-        private static readonly Vector2 FaceNormal = new Vector2(0.6f, -0.8f);
+        private static readonly Vector2 FaceNormal = new Vector2(0.9f, -0.44f);
 
         /// <summary>One edge along the cushion: depth from nose (0) to back (1), height, normal (towards play, up).</summary>
         private readonly struct Edge
@@ -32,7 +32,7 @@ namespace Billiards.EditorTools
 
             public Edge(float metresBehindNose, float height, Vector2 normal)
             {
-                Depth = metresBehindNose / TableSpec.CushionDepth;
+                Depth = metresBehindNose / Table.Spec.CushionDepth;
                 Height = height;
                 Normal = normal;
             }
@@ -54,7 +54,7 @@ namespace Billiards.EditorTools
                 this.back = back;
                 CutDepth = 1f;
                 cutBack = back;
-                foreach (Pocket pocket in TableGeometry.Pockets)
+                foreach (Pocket pocket in Table.Geometry.Pockets)
                 {
                     float length = PocketArt.FacingLength(nose, back, pocket);
                     if (length >= 1f) continue;
@@ -79,16 +79,16 @@ namespace Billiards.EditorTools
         }
 
         // Slopes down from the rail to a narrow round nose, exactly at the collision edge, then cuts back below it.
-        private static readonly Edge[] Profile =
+        private static Edge[] Profile() => new[]
         {
             new Edge(BaseDepth, 0f, FaceNormal),
             new Edge(0.0018f, 0.0325f, FaceNormal),
-            new Edge(0.0003f, 0.0348f, new Vector2(0.9f, -0.4f)),
-            new Edge(0f, TableSpec.CushionHeight, new Vector2(1f, 0.1f)),
+            new Edge(0.0003f, 0.0348f, new Vector2(0.95f, -0.3f)),
+            new Edge(0f, Table.Spec.CushionHeight, new Vector2(1f, 0.1f)),
             new Edge(0.001f, 0.0377f, new Vector2(0.8f, 0.6f)),
             new Edge(0.0032f, 0.0391f, new Vector2(0.35f, 0.94f)),
             new Edge(0.008f, 0.0402f, new Vector2(0.17f, 1f)),
-            new Edge(TableSpec.CushionDepth, 0.0475f, new Vector2(0.17f, 1f))
+            new Edge(Table.Spec.CushionDepth, 0.0475f, new Vector2(0.17f, 1f))
         };
 
         /// <summary>From this edge on, the profile runs over the top and depth only increases.</summary>
@@ -98,7 +98,7 @@ namespace Billiards.EditorTools
         private readonly Vector2 towardsPlay;
         private readonly End start;
         private readonly End end;
-        private readonly List<Edge> edges = new List<Edge>(Profile);
+        private readonly List<Edge> edges = new List<Edge>(Profile());
 
         private CushionArt(CushionShape shape)
         {
@@ -121,7 +121,7 @@ namespace Billiards.EditorTools
             cushion.AddFacing(builder, cushion.end, cushion.along);
 
             builder.UseSubmesh(TableArt.MatteSubmesh);
-            const float baseDepth = BaseDepth / TableSpec.CushionDepth;
+            float baseDepth = BaseDepth / Table.Spec.CushionDepth;
             AddSeam(builder, cushion.start.PointAt(baseDepth), cushion.end.PointAt(baseDepth), cushion.towardsPlay);
             cushion.AddFacingSeam(builder, cushion.start, -cushion.along);
             cushion.AddFacingSeam(builder, cushion.end, cushion.along);
@@ -137,7 +137,7 @@ namespace Billiards.EditorTools
             Edge after = edges[next];
             float blend = (depth - before.Depth) / (after.Depth - before.Depth);
             edges.Insert(next, new Edge(
-                depth * TableSpec.CushionDepth,
+                depth * Table.Spec.CushionDepth,
                 Mathf.Lerp(before.Height, after.Height, blend),
                 Vector2.Lerp(before.Normal, after.Normal, blend)));
         }
@@ -174,7 +174,7 @@ namespace Billiards.EditorTools
 
         private void AddFacingSeam(MeshBuilder builder, End side, Vector2 outwards)
         {
-            Vector2 atNose = side.PointAt(BaseDepth / TableSpec.CushionDepth);
+            Vector2 atNose = side.PointAt(BaseDepth / Table.Spec.CushionDepth);
             AddSeam(builder, atNose, side.PointAt(side.CutDepth), side.NormalTowards(outwards));
         }
 
@@ -199,7 +199,7 @@ namespace Billiards.EditorTools
             float length = 0f;
             for (int i = 1; i <= row; i++)
             {
-                float depth = (edges[i].Depth - edges[i - 1].Depth) * TableSpec.CushionDepth;
+                float depth = (edges[i].Depth - edges[i - 1].Depth) * Table.Spec.CushionDepth;
                 length += new Vector2(depth, edges[i].Height - edges[i - 1].Height).magnitude;
             }
             return length;

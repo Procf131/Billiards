@@ -56,25 +56,34 @@ namespace Billiards.Core
     /// The table outline derived from <see cref="TableSpec"/>. Both the ball simulation and the mesh
     /// generator read this, so what you see is always what the balls collide with.
     /// </summary>
-    public static class TableGeometry
+    public sealed class TableGeometry
     {
-        public static readonly CushionShape[] Cushions = BuildCushions();
-        public static readonly CushionSegment[] Segments = BuildSegments(Cushions);
-        public static readonly Pocket[] Pockets = BuildPockets();
-
-        private static CushionShape[] BuildCushions()
+        internal TableGeometry(TableSpec table)
         {
-            const float hx = TableSpec.HalfLength;
-            const float hy = TableSpec.HalfWidth;
-            const float depth = TableSpec.CushionDepth;
+            Cushions = BuildCushions(table);
+            Segments = BuildSegments(Cushions);
+            Pockets = BuildPockets(table);
+        }
+
+        public CushionShape[] Cushions { get; }
+        public CushionSegment[] Segments { get; }
+
+        /// <summary>Clockwise from the top left corner, as seen from above.</summary>
+        public Pocket[] Pockets { get; }
+
+        private static CushionShape[] BuildCushions(TableSpec table)
+        {
+            float hx = table.HalfLength;
+            float hy = table.HalfWidth;
+            float depth = table.CushionDepth;
 
             // Distance from the corner to each cushion tip; the mouth is the diagonal between two tips.
-            float cornerGap = TableSpec.CornerMouth / Mathf.Sqrt(2f);
-            float sideGap = TableSpec.SideMouth * 0.5f;
+            float cornerGap = table.CornerMouth / Mathf.Sqrt(2f);
+            float sideGap = table.SideMouth * 0.5f;
 
             // How far each facing travels along the rail while it recedes by the cushion depth.
-            float cornerRun = depth / Mathf.Tan((180f - TableSpec.CornerFacingAngle) * Mathf.Deg2Rad);
-            float sideRun = depth / Mathf.Tan((180f - TableSpec.SideFacingAngle) * Mathf.Deg2Rad);
+            float cornerRun = depth / Mathf.Tan((180f - table.CornerFacingAngle) * Mathf.Deg2Rad);
+            float sideRun = depth / Mathf.Tan((180f - table.SideFacingAngle) * Mathf.Deg2Rad);
 
             // Top-right long cushion, from the side pocket to the corner pocket.
             var longCushion = new CushionShape(
@@ -133,20 +142,20 @@ namespace Billiards.Core
             return new CushionSegment(a, b, normal);
         }
 
-        private static Pocket[] BuildPockets()
+        private static Pocket[] BuildPockets(TableSpec table)
         {
-            const float cx = TableSpec.HalfLength + TableSpec.CornerPocketOffset;
-            const float cy = TableSpec.HalfWidth + TableSpec.CornerPocketOffset;
-            const float sy = TableSpec.HalfWidth + TableSpec.SidePocketOffset;
+            float cx = table.HalfLength + table.CornerPocketOffset;
+            float cy = table.HalfWidth + table.CornerPocketOffset;
+            float sy = table.HalfWidth + table.SidePocketOffset;
 
             return new[]
             {
-                new Pocket(new Vector2(-cx, cy), TableSpec.CornerPocketRadius, true),
-                new Pocket(new Vector2(0f, sy), TableSpec.SidePocketRadius, false),
-                new Pocket(new Vector2(cx, cy), TableSpec.CornerPocketRadius, true),
-                new Pocket(new Vector2(cx, -cy), TableSpec.CornerPocketRadius, true),
-                new Pocket(new Vector2(0f, -sy), TableSpec.SidePocketRadius, false),
-                new Pocket(new Vector2(-cx, -cy), TableSpec.CornerPocketRadius, true)
+                new Pocket(new Vector2(-cx, cy), table.CornerPocketRadius, true),
+                new Pocket(new Vector2(0f, sy), table.SidePocketRadius, false),
+                new Pocket(new Vector2(cx, cy), table.CornerPocketRadius, true),
+                new Pocket(new Vector2(cx, -cy), table.CornerPocketRadius, true),
+                new Pocket(new Vector2(0f, -sy), table.SidePocketRadius, false),
+                new Pocket(new Vector2(-cx, -cy), table.CornerPocketRadius, true)
             };
         }
     }

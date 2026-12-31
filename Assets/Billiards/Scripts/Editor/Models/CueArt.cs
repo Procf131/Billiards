@@ -41,9 +41,9 @@ namespace Billiards.EditorTools
         // low view, where the camera sees only the first third of it.
         private static readonly Part[] Parts =
         {
-            new Part(Chalk, 0.05f, 0.25f, (0f, 0f), (0.0034f, 0.0007f), (0.0055f, 0.0024f), (0.0063f, 0.0046f), (0.0064f, 0.014f)),
-            new Part(Color.Lerp(Palette.Ivory, Color.white, 0.8f), 0.75f, 0f, (0.0066f, 0.014f), (0.0067f, 0.038f)),
-            new Part(Maple, 0.62f, 0.42f, (0.0067f, 0.038f), (0.0098f, 0.36f), (0.0132f, 0.72f)),
+            new Part(Chalk, 0.05f, 0.25f, (0f, 0f), (0.0034f, 0.0007f), (0.0055f, 0.0024f), (0.0063f, 0.0046f), (0.0064f, 0.0165f)),
+            new Part(Color.Lerp(Palette.Ivory, Color.white, 0.8f), 0.75f, 0f, (0.0066f, 0.0165f), (0.0067f, 0.042f)),
+            new Part(Maple, 0.62f, 0.42f, (0.0067f, 0.042f), (0.0098f, 0.36f), (0.0132f, 0.72f)),
             new Part(Palette.Brass, 0.75f, 0f, (0.0132f, 0.72f), (0.0138f, 0.722f), (0.0138f, 0.734f), (0.0134f, 0.736f)),
             new Part(Palette.Wood, 0.75f, 0.8f, (0.0134f, 0.736f), (0.0152f, 0.98f)),
             new Part(Palette.Ivory, 0.7f, 0f, (0.0153f, 0.98f), (0.0153f, 0.985f)),
@@ -54,7 +54,7 @@ namespace Billiards.EditorTools
             new Part(Palette.Ink, 0.25f, 0f, (0.0174f, 1.419f), (0.0174f, 1.44f), (0.0145f, 1.447f), (0.007f, 1.4497f), (0f, Length))
         };
 
-        private static Color Chalk => Color.Lerp(Palette.BallColor(2), Palette.ClothLine, 0.3f) * 1.35f;
+        private static Color Chalk => Color.Lerp(Palette.BallColor(2), Palette.ClothLine, 0.2f) * 1.1f;
         private static Color Maple => Color.Lerp(Palette.Ivory, Palette.Brass, 0.5f) * 0.72f;
 
         public static void Build(MeshBuilder builder)

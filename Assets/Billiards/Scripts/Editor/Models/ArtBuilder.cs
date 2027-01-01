@@ -117,7 +117,10 @@ namespace Billiards.EditorTools
                 foreach ((string name, HandPose pose) in hands)
                 {
                     GameObject hand = ArtAssets.GetOrAddChild(root, name);
-                    ArtAssets.SetModel(hand, ArtAssets.SaveMesh($"Bridge_{name}", builder => HandArt.Build(builder, pose), true), ShadowCastingMode.On, materials.ForHand);
+                    ArtAssets.SetModel(hand, ArtAssets.SaveMesh($"Bridge_{name}", builder => HandArt.Build(builder, pose, false), true), ShadowCastingMode.On, materials.ForHand);
+                    GameObject bare = ArtAssets.GetOrAddChild(hand, BridgeHandView.BareName);
+                    ArtAssets.SetModel(bare, ArtAssets.SaveMesh($"Bridge_{name}_Bare", builder => HandArt.Build(builder, pose, true), true), ShadowCastingMode.On, materials.ForHand);
+                    bare.SetActive(false);
                     hand.SetActive(pose == HandPose.Open);
 
                     GameObject armPart = ArtAssets.GetOrAddChild(hand, BridgeHandView.ArmName);

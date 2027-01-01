@@ -49,9 +49,10 @@
                                 </ui:VisualElement>
                             </ui:VisualElement>
                             <ui:VisualElement class="option-group option-pair__item">
-                                <ui:Label text="Bridge hand in the picture" class="option-group__label" />
+                                <ui:Label text="Bridge hand" class="option-group__label" />
                                 <ui:VisualElement name="showHandOptions" class="options">
-                                    <ui:Button text="Show" class="option" />
+                                    <ui:Button text="Glove" class="option" />
+                                    <ui:Button text="Bare" class="option" />
                                     <ui:Button text="Hide" class="option" />
                                 </ui:VisualElement>
                             </ui:VisualElement>
@@ -97,6 +98,23 @@
                                     <ui:Button text="Off" class="option" />
                                     <ui:Button text="Low" class="option" />
                                     <ui:Button text="Full" class="option" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="option-pair">
+                            <ui:VisualElement class="option-group option-pair__item">
+                                <ui:Label text="White in your hand (view down the cue)" class="option-group__label" />
+                                <ui:VisualElement name="placeOptions" class="options">
+                                    <ui:Button text="Walk and place it" class="option" />
+                                    <ui:Button text="From above" class="option" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement class="option-group option-pair__item">
+                                <ui:Label text="Height when walking" class="option-group__label" />
+                                <ui:VisualElement name="eyeHeightOptions" class="options">
+                                    <ui:Button text="Low" class="option" />
+                                    <ui:Button text="Medium" class="option" />
+                                    <ui:Button text="High" class="option" />
                                 </ui:VisualElement>
                             </ui:VisualElement>
                         </ui:VisualElement>

@@ -9,7 +9,6 @@ namespace Billiards.Game
     internal sealed class ViewControl
     {
         private CameraView chosen = CameraView.TopDown;
-        private CameraView chosenForPlacing = CameraView.TopDown;
 
         public ViewRule Rule { get; set; } = ViewRule.Both;
 
@@ -29,7 +28,8 @@ namespace Billiards.Game
             }
         }
 
-        public CameraView ForPlacing => Rule == ViewRule.TopDownOnly ? CameraView.TopDown : chosenForPlacing;
+        /// <summary>Who plays down the cue takes the white in the hand and walks, unless they prefer the view from above.</summary>
+        public CameraView ForPlacing => PlayerOptions.PlaceByHand ? Current : CameraView.TopDown;
 
         public CameraView Other => Current == CameraView.TopDown ? CameraView.Sights : CameraView.TopDown;
 
@@ -47,8 +47,8 @@ namespace Billiards.Game
         /// <summary>The other view for putting down the cue ball. Returns false if the match doesn't allow it.</summary>
         public bool SwitchForPlacing()
         {
-            if (Rule == ViewRule.TopDownOnly) return false;
-            chosenForPlacing = chosenForPlacing == CameraView.TopDown ? CameraView.Sights : CameraView.TopDown;
+            if (Current == CameraView.TopDown) return false;
+            PlayerOptions.PlaceByHand = !PlayerOptions.PlaceByHand;
             return true;
         }
 

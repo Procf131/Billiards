@@ -91,10 +91,13 @@ namespace Billiards.Game
             gameObject.SetActive(false);
         }
 
-        /// <summary>The same in the low view, where the mouse pushes the ball. Returns true when it is put down.</summary>
-        public bool TickLow(TableSimulation simulation, BallInHand area, Vector2 push, bool pointerBlocked)
+        /// <summary>
+        /// The same for a player who walks around with the white: it lies where they look, as far as it may. Returns true
+        /// when it is put down.
+        /// </summary>
+        public bool TickByHand(TableSimulation simulation, BallInHand area, Vector2 lookedAt, bool pointerBlocked)
         {
-            Vector2 spot = Table.Spec.ClampToArea(TableQueries.CueBallOrSpot(simulation) + push, area, EdgeInset);
+            Vector2 spot = Table.Spec.ClampToArea(lookedAt, area, EdgeInset);
             bool isFree = simulation.IsFree(spot, BallSet.Cue);
             simulation.PlaceBall(BallSet.Cue, spot);
             ShowRing(spot, isFree);

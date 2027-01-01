@@ -219,8 +219,14 @@ namespace Billiards.Game
 
         public void SwitchView()
         {
-            if (Stage != TurnStage.PlacingCueBall) View = viewControl.Other;
-            else if (viewControl.SwitchForPlacing()) NotifyStateChanged();
+            if (Stage != TurnStage.PlacingCueBall)
+            {
+                View = viewControl.Other;
+                return;
+            }
+            if (IsWatching || !viewControl.SwitchForPlacing()) return;
+            TakeWhiteInHand();
+            NotifyStateChanged();
         }
 
         /// <summary>The player has left the cue and walks around the table to look at it.</summary>
@@ -232,10 +238,15 @@ namespace Billiards.Game
         public void ToggleWalk()
         {
             if (!IsWalking && !CanWalk) return;
+            if (Stage == TurnStage.PlacingCueBall && !IsWatching)
+            {
+                SwitchView(); // with the white in the hand, walking and looking from above are the two ways to place it
+                return;
+            }
             viewControl.IsWalking = !IsWalking;
             if (IsWalking)
             {
-                walker.Begin(TableQueries.CueBallOrSpot(session.Balls), shooter.LookDirection);
+                BeginWalk();
                 if (Stage != TurnStage.Simulating && !IsWatching) shooter.Stop(); // nobody holds the cue now
             }
             else if (Stage == TurnStage.Aiming && !IsWatching) shotInput.TakeAim(AimDirection); // as it was left
@@ -521,7 +532,11 @@ namespace Billiards.Game
             cueBallPlacement.Hide();
 
             if (stage == TurnStage.Choosing || (stage == TurnStage.PlacingCueBall && !wasAiming)) shooter.FaceTheShot();
-            if (stage == TurnStage.PlacingCueBall) cueBallPlacement.Begin();
+            if (stage == TurnStage.PlacingCueBall)
+            {
+                cueBallPlacement.Begin();
+                if (!IsWatching) TakeWhiteInHand();
+            }
             if (stage == TurnStage.PlacingCueBall) Tricks.Stop(); // they were found for the old position
             if (stage == TurnStage.Aiming)
             {
@@ -540,6 +555,7 @@ namespace Billiards.Game
                 if (Stage != TurnStage.Simulating)
                 {
                     if (Stage == TurnStage.Aiming && IsWatching) shooter.Show(); // the other player is at the table
+                    if (Stage == TurnStage.PlacingCueBall) UpdatePlacing(deltaTime);
                     return;
                 }
             }
@@ -564,6 +580,19 @@ namespace Billiards.Game
                     if (isShotOver && Match.CurrentPlayer != RemotePlayer) EndShot();
                     break;
             }
+        }
+
+        private void BeginWalk()
+        {
+            walker.Begin(TableQueries.CueBallOrSpot(session.Balls), shooter.LookDirection, PlayerOptions.EyeHeight);
+        }
+
+        // Ball in hand: down the cue the player walks around with the white, otherwise it is placed from above.
+        private void TakeWhiteInHand()
+        {
+            bool byHand = viewControl.ForPlacing == CameraView.Sights;
+            if (byHand && !IsWalking) BeginWalk();
+            viewControl.IsWalking = byHand;
         }
 
         // The keys for spin and cue angle are free as long as nobody holds the cue.
@@ -606,18 +635,20 @@ namespace Billiards.Game
 
         private void PutCueBallDown()
         {
+            if (!IsWatching) viewControl.IsWalking = false; // back to the cue
             Decide(new Decision { Kind = DecisionKind.PlaceCueBall, Position = CueBallPosition });
         }
 
         private void UpdatePlacing(float deltaTime)
         {
             if (IsWatching) return;
-            bool isLow = viewControl.ForPlacing == CameraView.Sights && !KeyBindings.IsHeld(GameAction.Peek);
-            isLooking = isLow && shotInput.TickLook(false, deltaTime);
-            Vector2 push = isLow && !isLooking ? shotInput.PushOnTable(shooter.LookDirection) : Vector2.zero;
-            bool isDone = isLow
-                ? cueBallPlacement.TickLow(session.Balls, Match.BallInHand, push, PointerBlocked)
-                : cueBallPlacement.Tick(session.Balls, Match.BallInHand, PointerBlocked, deltaTime);
+            bool isDone;
+            if (!IsWalking) isDone = cueBallPlacement.Tick(session.Balls, Match.BallInHand, PointerBlocked, deltaTime);
+            else
+            {
+                Vector2 lookedAt = walker.TryGetTarget(out Vector2 target) ? target : TableQueries.CueBallOrSpot(session.Balls);
+                isDone = cueBallPlacement.TickByHand(session.Balls, Match.BallInHand, lookedAt, PointerBlocked);
+            }
             if (isDone) PutCueBallDown();
         }
 
@@ -797,7 +828,7 @@ namespace Billiards.Game
             if (KeyBindings.WasPressed(GameAction.Walk)) ToggleWalk();
             if (KeyBindings.WasPressed(GameAction.SwitchView))
             {
-                if (IsWalking) ToggleWalk();
+                if (IsWalking && Stage != TurnStage.PlacingCueBall) ToggleWalk();
                 else SwitchView();
             }
             if (KeyBindings.WasPressed(GameAction.AimLines)) AimLinesVisible = !AimLinesVisible;

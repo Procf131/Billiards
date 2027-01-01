@@ -84,7 +84,8 @@ namespace Billiards.Presentation
             viewLabel.text = game.ShownView == CameraView.TopDown ? "Sights view" : "Top view";
             viewButton.EnableInClassList("hidden", !game.CanSwitchView || game.IsWalking);
             peekHint.EnableInClassList("hidden", game.Settings.Views != ViewRule.SightsOnly || game.IsWalking);
-            walkLabel.text = game.IsWalking ? "Back to the cue" : "Walk";
+            bool hasWhite = game.Stage == TurnStage.PlacingCueBall && !game.IsWatching;
+            walkLabel.text = !game.IsWalking ? "Walk" : hasWhite ? "From above" : "Back to the cue";
             walkButton.EnableInClassList("hidden", game.Settings.Views == ViewRule.TopDownOnly);
             walkButton.EnableInClassList("toggle--on", game.IsWalking);
 

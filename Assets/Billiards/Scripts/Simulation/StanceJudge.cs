@@ -20,7 +20,7 @@ namespace Billiards.Simulation
             switch (bridge)
             {
                 //                                   steady power  follow draw  side
-                case Bridge.Open:     return new Limits(1.00f, 0.85f, 0.85f, 1.15f, 1.05f);
+                case Bridge.Open:     return new Limits(1.00f, 0.95f, 0.85f, 1.15f, 1.05f);
                 case Bridge.HighOpen: return new Limits(0.85f, 0.75f, 1.15f, 0.70f, 1.00f);
                 case Bridge.Closed:   return new Limits(1.00f, 1.00f, 0.80f, 0.80f, 0.75f);
                 case Bridge.Rail:     return new Limits(1.00f, 0.85f, 1.05f, 0.90f, 0.90f);

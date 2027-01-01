@@ -4,21 +4,20 @@ using UnityEngine;
 namespace Billiards.Game
 {
     /// <summary>
-    /// A player who walks around the table to look at it: eyes that move, turn and bend down. They can lean in over
-    /// the rail, but not stand in the table, in the other table or in a wall. Knows no input.
+    /// A player who walks around the table to look at it: eyes that move, turn and bend down. Who bends down leans
+    /// forward, and then in over the table. Nobody stands in the table, in the other table or in a wall. Knows no input.
     /// </summary>
     internal sealed class Walker
     {
-        // Heights above the cloth, in metres. Standing, the eyes stay just below the lamp.
-        private const float Standing = 0.74f;
-        private const float BentDown = 0.1f;
+        private const float BentDown = 0.1f; // eyes above the cloth, in metres; standing is PlayerOptions.EyeHeight
         private const float Speed = 1.4f;
         private const float BendSpeed = 0.9f;
 
-        private const float LeanIn = 0.3f; // from the outer edge of the table
+        private const float MostLean = 0.34f; // forward, when bent down all the way
+        private const float Body = 0.1f; // the eyes of somebody who stands at the table are this far from its edge
         private const float MaxPitch = 80f;
-        private const float FirstPitch = 30f; // with the white close by, the rest of the table is still in view
-        private const float FieldOfView = 52f;
+        private const float FirstPitch = 16f; // ahead and a little down, as people walk
+        private const float FieldOfView = 60f; // a narrow one makes the room small and the player a giant
         private const float SearchStep = 0.05f;
         private const float FirstStep = 0.5f; // at least this far behind the white
 
@@ -27,30 +26,34 @@ namespace Billiards.Game
         private static readonly Rect SecondTable = Rect.MinMaxRect(2.5f, -1.5f, 3.9f, 0.8f);
 
         private Vector2 position;
-        private float height = Standing;
+        private float standing = 0.5f;
+        private float bent; // 0 = upright, 1 = all the way down
         private float yaw;
         private float pitch;
 
         public Vector2 Position => position;
-        public float Height => height;
+        public float Height => Mathf.Lerp(standing, BentDown, bent);
+
+        private float Lean => MostLean * bent;
 
         public CameraPose Pose => new CameraPose
         {
-            Position = TableSpace.ToWorld(position, height), Yaw = yaw, Pitch = pitch, FieldOfView = FieldOfView
+            Position = TableSpace.ToWorld(position, Height), Yaw = yaw, Pitch = pitch, FieldOfView = FieldOfView
         };
 
         private Vector2 Ahead => new Vector2(Mathf.Sin(yaw * Mathf.Deg2Rad), Mathf.Cos(yaw * Mathf.Deg2Rad));
 
         /// <summary>Takes a step back from the shot, in line with it, and looks along it.</summary>
-        public void Begin(Vector2 cueBall, Vector2 aim)
+        public void Begin(Vector2 cueBall, Vector2 aim, float eyeHeight)
         {
-            height = Standing;
+            standing = eyeHeight;
+            bent = 0f;
             position = cueBall - aim * FirstStep;
             for (float back = FirstStep; back < 2f * RoomHalfSize.x && !CanStandAt(position); back += SearchStep) position = cueBall - aim * back;
             if (!CanStandAt(position)) position = new Vector2(-RoomHalfSize.x, 0f);
 
             yaw = CameraPose.YawOf(cueBall - position);
-            pitch = Mathf.Min(FirstPitch, Mathf.Atan2(height, (cueBall - position).magnitude) * Mathf.Rad2Deg);
+            pitch = Mathf.Min(FirstPitch, Mathf.Atan2(Height, (cueBall - position).magnitude) * Mathf.Rad2Deg);
         }
 
         /// <param name="degrees">x = to the right, y = up.</param>
@@ -75,7 +78,11 @@ namespace Billiards.Game
         /// <param name="up">1 = stand up, -1 = bend down.</param>
         public void Bend(float up, float deltaTime)
         {
-            height = Mathf.Clamp(height + up * BendSpeed * deltaTime, BentDown, Standing);
+            float before = Lean;
+            bent = Mathf.Clamp01(bent - up * BendSpeed * deltaTime / (standing - BentDown));
+            Vector2 leant = position + Ahead * (Lean - before);
+            if (CanStandAt(leant)) position = leant;
+            LeaveTable(); // who stands up can't stay over it
         }
 
         /// <summary>The point on the table the player looks at, at the height of the balls. False if they look over it.</summary>
@@ -84,18 +91,36 @@ namespace Billiards.Game
             target = default;
             if (pitch < 1f) return false;
 
-            float distance = (height - Table.Spec.BallRadius) / Mathf.Tan(pitch * Mathf.Deg2Rad);
+            float distance = (Height - Table.Spec.BallRadius) / Mathf.Tan(pitch * Mathf.Deg2Rad);
             target = position + Ahead * distance;
             return Mathf.Abs(target.x) < Table.Spec.HalfLength + Table.Spec.CushionDepth
                 && Mathf.Abs(target.y) < Table.Spec.HalfWidth + Table.Spec.CushionDepth;
         }
 
-        internal static bool CanStandAt(Vector2 spot)
+        private void LeaveTable()
+        {
+            Vector2 half = TableHalf(Lean);
+            var inside = new Vector2(half.x - Mathf.Abs(position.x), half.y - Mathf.Abs(position.y));
+            if (inside.x <= 0f || inside.y <= 0f) return;
+            if (inside.x < inside.y) position.x = Mathf.Sign(position.x) * (half.x + 0.001f);
+            else position.y = Mathf.Sign(position.y) * (half.y + 0.001f);
+        }
+
+        private bool CanStandAt(Vector2 spot) => CanStandAt(spot, Lean);
+
+        /// <summary>The part of the floor plan that belongs to the table, as half of its length and width.</summary>
+        private static Vector2 TableHalf(float lean)
+        {
+            float frame = Table.Spec.CushionDepth + Table.Spec.RailWidth + Body - lean;
+            return new Vector2(Table.Spec.HalfLength + frame, Table.Spec.HalfWidth + frame);
+        }
+
+        internal static bool CanStandAt(Vector2 spot, float lean)
         {
             if (Mathf.Abs(spot.x) > RoomHalfSize.x || Mathf.Abs(spot.y) > RoomHalfSize.y) return false;
 
-            float frame = Table.Spec.CushionDepth + Table.Spec.RailWidth - LeanIn;
-            bool isOverTable = Mathf.Abs(spot.x) < Table.Spec.HalfLength + frame && Mathf.Abs(spot.y) < Table.Spec.HalfWidth + frame;
+            Vector2 table = TableHalf(lean);
+            bool isOverTable = Mathf.Abs(spot.x) < table.x && Mathf.Abs(spot.y) < table.y;
             bool hasSecondTable = Table.Spec != TableSpec.Snooker; // that one needs the whole room
             return !isOverTable && !(hasSecondTable && SecondTable.Contains(spot));
         }

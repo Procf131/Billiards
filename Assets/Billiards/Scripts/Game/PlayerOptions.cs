@@ -28,6 +28,9 @@ namespace Billiards.Game
         private const string LeftHandedKey = "Option.LeftHanded";
         private const string SensitivityKey = "Option.Sensitivity";
         private const string ShowHandKey = "Option.ShowHand";
+        private const string BareHandKey = "Option.BareHand";
+        private const string EyeHeightKey = "Option.EyeHeight";
+        private const string PlaceByHandKey = "Option.PlaceByHand";
         private const string ShakingKey = "Option.Shaking";
         private const string ShowStatsKey = "Option.ShowStats";
         private const string ShowMiscueZoneKey = "Option.ShowMiscueZone";
@@ -44,6 +47,9 @@ namespace Billiards.Game
 
         private static bool leftHanded = PlayerPrefs.GetInt(LeftHandedKey, 0) == 1;
         private static bool showHand = PlayerPrefs.GetInt(ShowHandKey, 1) == 1;
+        private static bool bareHand = PlayerPrefs.GetInt(BareHandKey, 0) == 1;
+        private static float eyeHeight = PlayerPrefs.GetFloat(EyeHeightKey, 0.5f);
+        private static bool placeByHand = PlayerPrefs.GetInt(PlaceByHandKey, 1) == 1;
         private static float shaking = PlayerPrefs.GetFloat(ShakingKey, 0.35f);
         private static bool showStats = PlayerPrefs.GetInt(ShowStatsKey, 0) == 1;
         private static bool showMiscueZone = PlayerPrefs.GetInt(ShowMiscueZoneKey, 1) == 1;
@@ -61,6 +67,42 @@ namespace Billiards.Game
             {
                 leftHanded = value;
                 PlayerPrefs.SetInt(LeftHandedKey, value ? 1 : 0);
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>The bridge hand without the glove.</summary>
+        public static bool BareHand
+        {
+            get => bareHand;
+            set
+            {
+                bareHand = value;
+                PlayerPrefs.SetInt(BareHandKey, value ? 1 : 0);
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>Of a player who walks around, in metres above the cloth. The floor is 0.8 m below it.</summary>
+        public static float EyeHeight
+        {
+            get => eyeHeight;
+            set
+            {
+                eyeHeight = value;
+                PlayerPrefs.SetFloat(EyeHeightKey, value);
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>Ball in hand, for who plays down the cue: walk around with the white and put it down, or place it from above.</summary>
+        public static bool PlaceByHand
+        {
+            get => placeByHand;
+            set
+            {
+                placeByHand = value;
+                PlayerPrefs.SetInt(PlaceByHandKey, value ? 1 : 0);
                 Changed?.Invoke();
             }
         }

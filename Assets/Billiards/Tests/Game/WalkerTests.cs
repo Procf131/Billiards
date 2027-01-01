@@ -7,6 +7,8 @@ namespace Billiards.Tests.Game
 {
     public class WalkerTests
     {
+        private const float Eyes = 0.5f;
+
         private readonly Walker walker = new Walker();
 
         [TearDown]
@@ -24,8 +26,8 @@ namespace Billiards.Tests.Game
                 for (int degrees = 0; degrees < 360; degrees += 15)
                 {
                     var aim = new Vector2(Mathf.Cos(degrees * Mathf.Deg2Rad), Mathf.Sin(degrees * Mathf.Deg2Rad));
-                    walker.Begin(new Vector2(0.3f, -0.2f), aim);
-                    Assert.That(Walker.CanStandAt(walker.Position), Is.True, $"{degrees} degrees");
+                    walker.Begin(new Vector2(0.3f, -0.2f), aim, Eyes);
+                    Assert.That(Walker.CanStandAt(walker.Position, 0f), Is.True, $"{degrees} degrees");
                 }
             }
         }
@@ -33,7 +35,7 @@ namespace Billiards.Tests.Game
         [Test]
         public void NobodyWalksThroughTheTable()
         {
-            walker.Begin(Vector2.zero, Vector2.right);
+            walker.Begin(Vector2.zero, Vector2.right, Eyes);
             for (int i = 0; i < 600; i++) walker.Move(new Vector2(0f, 1f), 0.02f);
             Assert.That(walker.Position.x, Is.LessThan(-0.5f));
         }
@@ -41,7 +43,7 @@ namespace Billiards.Tests.Game
         [Test]
         public void WalkingAroundTheTableGetsToTheOtherSide()
         {
-            walker.Begin(Vector2.zero, Vector2.up);
+            walker.Begin(Vector2.zero, Vector2.up, Eyes);
             float start = walker.Position.y;
             for (int i = 0; i < 150; i++) walker.Move(new Vector2(-1f, 0f), 0.02f); // to the left, past the corner
             for (int i = 0; i < 150; i++) walker.Move(new Vector2(0f, 1f), 0.02f);
@@ -53,8 +55,9 @@ namespace Billiards.Tests.Game
         {
             Table.Use(TableSpec.BigPool);
             var white = new Vector2(0.3f, 0.5f);
-            walker.Begin(white, Vector2.up);
-            walker.Turn(new Vector2(0f, -7f)); // at first the gaze goes over the white
+            walker.Begin(white, Vector2.up, Eyes);
+            float down = Mathf.Atan2(Eyes, (white - walker.Position).magnitude) * Mathf.Rad2Deg;
+            walker.Turn(new Vector2(0f, walker.Pose.Pitch - down));
             Assert.That(walker.TryGetTarget(out Vector2 target), Is.True);
             Assert.That(Vector2.Distance(target, white), Is.LessThan(0.1f));
             walker.Turn(new Vector2(0f, 90f));
@@ -64,11 +67,25 @@ namespace Billiards.Tests.Game
         [Test]
         public void BendingDownStopsJustAboveTheRail()
         {
-            walker.Begin(Vector2.zero, Vector2.up);
+            walker.Begin(Vector2.zero, Vector2.up, Eyes);
             walker.Bend(-1f, 10f);
             Assert.That(walker.Height, Is.InRange(0.08f, 0.15f));
             walker.Bend(1f, 10f);
-            Assert.That(walker.Height, Is.GreaterThan(0.6f));
+            Assert.That(walker.Height, Is.EqualTo(Eyes).Within(0.001f));
+        }
+
+        // The owner's complaint: the player walked into the table.
+        [Test]
+        public void OnlyWhoBendsDownGetsOverTheTable()
+        {
+            walker.Begin(Vector2.zero, Vector2.up, Eyes);
+            for (int i = 0; i < 300; i++) walker.Move(new Vector2(0f, 1f), 0.02f);
+            float edge = Table.Spec.HalfWidth + Table.Spec.CushionDepth + Table.Spec.RailWidth;
+            Assert.That(-walker.Position.y, Is.GreaterThan(edge));
+            walker.Bend(-1f, 10f);
+            Assert.That(-walker.Position.y, Is.LessThan(edge), "leans in");
+            walker.Bend(1f, 10f);
+            Assert.That(-walker.Position.y, Is.GreaterThan(edge), "stands up again");
         }
     }
 }

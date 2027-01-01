@@ -116,8 +116,9 @@ namespace Billiards.Presentation
                 Entries = new[]
                 {
                     Text("Walk", "One key to leave the cue, the same key to come back. Your aim stays as it was.", GameAction.Walk),
-                    Text("Move", "Mouse to look, these keys to walk. You can lean in over the rail.", GameAction.Follow, GameAction.SpinLeft, GameAction.Draw, GameAction.SpinRight),
-                    Text("Bend down", "To look along the cloth, from behind a ball to the pocket. Or turn the mouse wheel.", GameAction.LowerCue, GameAction.RaiseCue),
+                    Text("Move", "Mouse to look, these keys to walk. The settings have your height.", GameAction.Follow, GameAction.SpinLeft, GameAction.Draw, GameAction.SpinRight),
+                    Text("Bend down", "You lean forward over the table, to look along the cloth. Or turn the mouse wheel.", GameAction.LowerCue, GameAction.RaiseCue),
+                    Text("White in your hand", "Walk, look at a spot and click to put it down. This key changes between that and the view from above.", GameAction.SwitchView),
                     Text("Aim from there", "Look at the spot you want to hit and click: the cue points at it, and you are back behind the white.")
                 }
             },

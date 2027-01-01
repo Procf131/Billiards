@@ -13,6 +13,9 @@ namespace Billiards.Game
         /// <summary>The child of a hand that is its arm. It turns around the wrist.</summary>
         public const string ArmName = "Arm";
 
+        /// <summary>The child of a hand that shows it without the glove.</summary>
+        public const string BareName = "Bare";
+
         private const float HideAboveHeight = 0.9f; // from above it would only cover the table
         private const float MostAir = 0.03f; // no hand reaches up to a cue that runs higher than this above it
         private const float ShadowHeight = 0.0012f; // just above the cloth, so that the two don't flicker
@@ -82,6 +85,8 @@ namespace Billiards.Game
             GameObject pose = !isRest && place.IsSteep ? steepPose : poses[(int)game.Stance.Bridge];
             Show(pose);
             if (isRest) return;
+            pose.GetComponent<Renderer>().enabled = !PlayerOptions.BareHand;
+            pose.transform.Find(BareName).gameObject.SetActive(PlayerOptions.BareHand);
             PlaceShadows(place);
             pose.transform.Find(ArmName).localRotation = Quaternion.Euler(-place.Tilt, 0f, 0f); // the wrist bends, the arm stays low
         }

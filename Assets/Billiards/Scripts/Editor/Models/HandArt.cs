@@ -5,8 +5,8 @@ using UnityEngine;
 namespace Billiards.EditorTools
 {
     /// <summary>
-    /// The bridge hand in a three-finger billiard glove: thumb, index and middle finger are covered, the other
-    /// two are bare. Round shapes between the joints of a <see cref="HandPose"/> melt together into two smooth
+    /// The bridge hand, bare or in a three-finger billiard glove: thumb, index and middle finger are covered then, the
+    /// other two are not. Round shapes between the joints of a <see cref="HandPose"/> melt together into two smooth
     /// surfaces, glove and skin; seams and hems are thin cords on top.
     /// </summary>
     public sealed class HandArt
@@ -27,7 +27,10 @@ namespace Billiards.EditorTools
         private static readonly float[] ThumbShape = { 1.5f, 1.24f, 1.24f, 1.16f, 1.07f, 1.14f, 1.1f, 0.84f };
 
         /// <summary>How far along its first bone a bare finger comes out of the glove.</summary>
-        private const float HemPosition = 0.28f;
+        private const float HemPosition = 0.5f;
+
+        /// <summary>So far up the first bone the skin between two fingers reaches.</summary>
+        private const float WebShare = 0.3f;
 
         // The heads of the bones show on the back of a hand that is stretched out.
         private const float KnuckleRadius = 0.0092f;
@@ -35,24 +38,26 @@ namespace Billiards.EditorTools
 
         private readonly MeshBuilder builder;
         private readonly HandPose pose;
+        private readonly bool isBare;
 
         // Smooth curves through the joints, so that fingers bend instead of folding.
         private readonly Vector3[] thumb;
         private readonly Vector3[][] fingers;
 
-        private HandArt(MeshBuilder builder, HandPose pose)
+        private HandArt(MeshBuilder builder, HandPose pose, bool isBare = false)
         {
+            this.isBare = isBare;
             this.builder = builder;
             this.pose = pose;
             thumb = Curves.Bones(pose.Thumb, JointRounding);
             fingers = Array.ConvertAll(pose.Fingers, finger => Curves.Bones(finger, JointRounding));
         }
 
-        public static void Build(MeshBuilder builder, HandPose pose)
+        public static void Build(MeshBuilder builder, HandPose pose, bool isBare)
         {
-            var hand = new HandArt(builder, pose);
+            var hand = new HandArt(builder, pose, isBare);
             hand.AddSurfaces();
-            hand.AddHems();
+            if (!isBare) hand.AddHems();
             hand.AddNails();
         }
 
@@ -70,10 +75,13 @@ namespace Billiards.EditorTools
         {
             var bounds = new Bounds();
             bounds.SetMinMax(new Vector3(-0.15f, -0.01f, -0.17f), new Vector3(0.045f, 0.1f, 0.095f) + Vector3.up * Mathf.Max(0f, pose.Wrist.y - 0.06f));
-            builder.UseSubmesh(GloveSubmesh);
-            SurfaceMesher.Add(builder, Glove, bounds, Cell);
+            if (!isBare)
+            {
+                builder.UseSubmesh(GloveSubmesh);
+                SurfaceMesher.Add(builder, Glove, bounds, Cell);
+            }
             builder.UseSubmesh(SkinSubmesh);
-            SurfaceMesher.Add(builder, BareFingers, bounds, Cell);
+            SurfaceMesher.Add(builder, isBare ? BareHand : BareFingers, bounds, Cell);
         }
 
         // ---- Shape, as distance functions ----
@@ -91,6 +99,15 @@ namespace Billiards.EditorTools
             // Not melted into each other: where thumb and index finger touch, a crease has to remain.
             float withThumb = Melt(palm, Chain(thumb, point, ThumbShape, FingerRadius), 0.01f);
             return Mathf.Max(Mathf.Min(withThumb, withFingers) - GloveThickness, -point.y); // flat where it rests
+        }
+
+        private float BareHand(Vector3 point)
+        {
+            float palm = Palm(point);
+            float withFingers = palm;
+            for (int i = 0; i < fingers.Length; i++) withFingers = Melt(withFingers, Finger(i, point), 0.005f);
+            float withThumb = Melt(palm, Chain(thumb, point, ThumbShape, FingerRadius), 0.01f);
+            return Mathf.Max(Mathf.Min(withThumb, withFingers), -point.y);
         }
 
         private float BareFingers(Vector3 point)
@@ -126,9 +143,23 @@ namespace Billiards.EditorTools
                 palm = Melt(palm, RoundCone(point, Vector3.Lerp(pose.Wrist, finger[0], 0.15f), finger[0], 0.0175f, 0.0102f), 0.011f);
             }
             foreach (Vector3[] finger in pose.Fingers) palm = Melt(palm, (point - finger[0] - KnuckleHeight).magnitude - KnuckleRadius, 0.011f);
+            for (int i = 0; i + 1 < pose.Fingers.Length; i++) palm = Melt(palm, Web(pose.Fingers[i], pose.Fingers[i + 1], point), 0.007f);
             // The skin between thumb and index finger.
             palm = Melt(palm, RoundCone(point, Vector3.Lerp(pose.Thumb[0], pose.Thumb[1], 0.55f), pose.Fingers[0][0], 0.0105f, 0.0092f), 0.013f);
             return Melt(palm, RoundCone(point, pose.Wrist, pose.Thumb[0], 0.019f, 0.017f), 0.014f);
+        }
+
+        /// <summary>
+        /// The skin between two fingers. It reaches over a third of the first bone, so fingers look shorter than their
+        /// bones are. Without it they start at the knuckles and look like the legs of a spider.
+        /// </summary>
+        private static float Web(Vector3[] a, Vector3[] b, Vector3 point)
+        {
+            const float radius = 0.0072f;
+            Vector3 endA = Vector3.Lerp(a[0], a[1], WebShare);
+            Vector3 endB = Vector3.Lerp(b[0], b[1], WebShare);
+            float edge = RoundCone(point, endA, endB, radius, radius * 0.92f);
+            return Mathf.Min(edge, RoundCone(point, (a[0] + b[0]) * 0.5f, (endA + endB) * 0.5f, radius * 1.15f, radius));
         }
 
         private static float RadiusOf(int finger) => finger == 3 ? FingerRadius * 0.88f : FingerRadius;
@@ -178,20 +209,29 @@ namespace Billiards.EditorTools
 
         private void AddNails()
         {
-            for (int i = GlovedFingers; i < fingers.Length; i++)
+            for (int i = isBare ? 0 : GlovedFingers; i < fingers.Length; i++)
             {
                 Vector3[] joints = pose.Fingers[i];
-                AddNail(joints[3], (joints[3] - joints[2]).normalized, RadiusOf(i) * FingerShape[FingerShape.Length - 1]);
+                AddNail(joints[3], (joints[3] - joints[2]).normalized, BackOf(joints), RadiusOf(i) * FingerShape[FingerShape.Length - 1]);
             }
+            if (isBare) AddNail(pose.Thumb[3], (pose.Thumb[3] - pose.Thumb[2]).normalized, Vector3.up, FingerRadius * ThumbShape[ThumbShape.Length - 1]);
+        }
+
+        /// <summary>A finger bends towards its palm side, so its back is where the joints stick out. That side has the nail.</summary>
+        private static Vector3 BackOf(Vector3[] joints)
+        {
+            Vector3 line = (joints[3] - joints[0]).normalized;
+            Vector3 bulge = (joints[1] + joints[2]) * 0.5f - joints[0];
+            return bulge - line * Vector3.Dot(bulge, line) + Vector3.up * 0.001f; // a straight finger has its back on top
         }
 
         /// <summary>A bent oval on the back of the fingertip. Its rim lies just under the skin.</summary>
-        private void AddNail(Vector3 tip, Vector3 along, float radius)
+        private void AddNail(Vector3 tip, Vector3 along, Vector3 back, float radius)
         {
             const int cells = 8;
             const float halfLength = 0.0052f;
             const float halfAngle = 52f;
-            Vector3 right = Vector3.Cross(Vector3.up, along).normalized;
+            Vector3 right = Vector3.Cross(back, along).normalized;
             Vector3 up = Vector3.Cross(along, right);
             builder.UseSubmesh(TrimSubmesh);
             builder.AddGrid(cells + 1, cells + 1, (row, column) =>

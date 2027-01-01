@@ -11,6 +11,9 @@ namespace Billiards.Presentation
         private static readonly float[] Sensitivities = { 0.5f, 0.75f, 1f, 1.5f, 2f };
         private static readonly float[] Distances = { 0.6f, 0.8f, 1f, 1.2f, 1.4f };
         private static readonly float[] Shakings = { 0f, 0.35f, 1f };
+        private static readonly float[] EyeHeights = { 0.36f, 0.5f, 0.66f };
+        private const int BareOption = 1;
+        private const int HideHandOption = 2;
         private const int LeftOption = 1;
         private const int ShowOption = 1;
         private const int HideOption = 1;
@@ -19,6 +22,8 @@ namespace Billiards.Presentation
 
         private OptionRow hand;
         private OptionRow showHand;
+        private OptionRow placing;
+        private OptionRow eyeHeight;
         private OptionRow miscueZone;
         private OptionRow shaking;
         private OptionRow stats;
@@ -34,7 +39,9 @@ namespace Billiards.Presentation
             distanceGroup = root.Q<VisualElement>("distanceGroup");
             cameraExplanation = root.Q<Label>("cameraExplanation");
             hand = Row(root, "handOptions", PlayerOptions.LeftHanded ? LeftOption : 0);
-            showHand = Row(root, "showHandOptions", PlayerOptions.ShowHand ? 0 : HideOption);
+            showHand = Row(root, "showHandOptions", !PlayerOptions.ShowHand ? HideHandOption : PlayerOptions.BareHand ? BareOption : 0);
+            placing = Row(root, "placeOptions", PlayerOptions.PlaceByHand ? 0 : 1);
+            eyeHeight = Row(root, "eyeHeightOptions", NearestIndex(EyeHeights, PlayerOptions.EyeHeight));
             miscueZone = Row(root, "miscueZoneOptions", PlayerOptions.ShowMiscueZone ? 0 : HideOption);
             shaking = Row(root, "shakingOptions", NearestIndex(Shakings, PlayerOptions.Shaking));
             stats = Row(root, "statsOptions", PlayerOptions.ShowStats ? ShowOption : 0);
@@ -44,6 +51,8 @@ namespace Billiards.Presentation
 
             hand.Changed += ApplyHand;
             showHand.Changed += ApplyShowHand;
+            placing.Changed += ApplyPlacing;
+            eyeHeight.Changed += ApplyEyeHeight;
             miscueZone.Changed += ApplyMiscueZone;
             shaking.Changed += ApplyShaking;
             stats.Changed += ApplyStats;
@@ -57,6 +66,8 @@ namespace Billiards.Presentation
         {
             hand.Changed -= ApplyHand;
             showHand.Changed -= ApplyShowHand;
+            placing.Changed -= ApplyPlacing;
+            eyeHeight.Changed -= ApplyEyeHeight;
             miscueZone.Changed -= ApplyMiscueZone;
             shaking.Changed -= ApplyShaking;
             stats.Changed -= ApplyStats;
@@ -65,6 +76,8 @@ namespace Billiards.Presentation
             distance.Changed -= ApplyDistance;
             hand.Unbind();
             showHand.Unbind();
+            placing.Unbind();
+            eyeHeight.Unbind();
             miscueZone.Unbind();
             shaking.Unbind();
             stats.Unbind();
@@ -95,7 +108,18 @@ namespace Billiards.Presentation
 
         private void ApplyShowHand()
         {
-            PlayerOptions.ShowHand = showHand.Selected != HideOption;
+            PlayerOptions.BareHand = showHand.Selected == BareOption;
+            PlayerOptions.ShowHand = showHand.Selected != HideHandOption;
+        }
+
+        private void ApplyPlacing()
+        {
+            PlayerOptions.PlaceByHand = placing.Selected == 0;
+        }
+
+        private void ApplyEyeHeight()
+        {
+            PlayerOptions.EyeHeight = EyeHeights[eyeHeight.Selected];
         }
 
         private void ApplyShaking()

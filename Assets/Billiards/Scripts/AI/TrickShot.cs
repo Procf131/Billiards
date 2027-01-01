@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace Billiards.AI
 {
     public enum TrickKind
@@ -31,6 +33,9 @@ namespace Billiards.AI
 
         /// <summary>Cushions the potted ball touches on purpose.</summary>
         public int Banks;
+
+        /// <summary>Carom: where the cue ball has to arrive to pot the second ball. Null for everything else.</summary>
+        public Vector2? SecondContact;
 
         /// <summary>For the player, for example "Bank shot".</summary>
         public string Name;

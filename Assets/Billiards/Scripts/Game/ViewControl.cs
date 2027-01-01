@@ -4,7 +4,7 @@ namespace Billiards.Game
 {
     /// <summary>
     /// Decides what the camera shows: the player's own choice as far as the match leaves one, and the top view
-    /// whenever the table has to be seen as a whole.
+    /// for putting down the cue ball.
     /// </summary>
     internal sealed class ViewControl
     {
@@ -42,11 +42,12 @@ namespace Billiards.Game
         {
             if (stage == TurnStage.Menu) return CameraMode.Menu;
 
-            bool needsOverview = stage == TurnStage.Choosing || stage == TurnStage.PlacingCueBall;
-            if (Current == CameraView.TopDown || needsOverview || KeyBindings.IsHeld(GameAction.Peek)) return CameraMode.TopDown;
+            bool needsTop = stage == TurnStage.PlacingCueBall || KeyBindings.IsHeld(GameAction.Peek);
+            if (Current == CameraView.TopDown || needsTop) return CameraMode.TopDown;
 
-            bool isBehindCueBall = stage == TurnStage.Aiming || (stage == TurnStage.Simulating && !isCueBallStruck);
-            return isBehindCueBall ? CameraMode.Sights : CameraMode.Watch;
+            bool isRunning = stage == TurnStage.Simulating && isCueBallStruck;
+            bool isOver = stage == TurnStage.RackOver || stage == TurnStage.MatchOver;
+            return isRunning || isOver ? CameraMode.Watch : CameraMode.Sights;
         }
     }
 }

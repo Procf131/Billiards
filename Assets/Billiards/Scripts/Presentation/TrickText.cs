@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Globalization;
+using Billiards.Core;
 using Billiards.Game;
 using Billiards.Progress;
 using UnityEngine;
@@ -26,6 +28,18 @@ namespace Billiards.Presentation
             }
         }
 
+        /// <summary>For the row above the power bar, which must not grow into the middle of the screen.</summary>
+        public static string ShortNameOf(Perk perk)
+        {
+            switch (perk)
+            {
+                case Perk.MagnetPocket: return "Magnet";
+                case Perk.SecondChance: return "2nd chance";
+                case Perk.SteadyHand: return "Steady";
+                default: return NameOf(perk);
+            }
+        }
+
         public static string ExplanationOf(Perk perk)
         {
             switch (perk)
@@ -43,14 +57,14 @@ namespace Billiards.Presentation
         public static string Balance(int points, float multiplier)
         {
             string text = points + " pts";
-            return multiplier > 1f ? $"{text}  x{multiplier:0.#}" : text;
+            return multiplier > 1f ? text + "  x" + multiplier.ToString("0.#", CultureInfo.InvariantCulture) : text;
         }
 
-        /// <summary>"3: long lines", or an empty string after the last reward.</summary>
+        /// <summary>"5: free magnet", or an empty string after the last reward.</summary>
         public static string NextReward(int streak)
         {
             int next = StreakRewards.NextAfter(streak);
-            return next == 0 ? "" : $"{next}: {NameOf(StreakRewards.At(next).Value).ToLowerInvariant()}";
+            return next == 0 ? "" : $"{next}: {ShortNameOf(StreakRewards.At(next).Value).ToLowerInvariant()}";
         }
 
         public static string FreeHelp(Perk perk)
@@ -75,13 +89,14 @@ namespace Billiards.Presentation
             return second.Name == null ? best.Name : best.Name + " + " + second.Name.ToLowerInvariant();
         }
 
-        /// <summary>"Kick shot to the top middle, 50% power, a little left spin"</summary>
-        public static string Describe(SuggestedShot shot)
+        /// <summary>"the 6 to the top middle, 50% power, a little left spin"</summary>
+        public static string Describe(SuggestedShot shot, GameMode mode)
         {
-            string text = string.IsNullOrEmpty(shot.Name) ? "Trick shot" : shot.Name;
-            if (shot.PocketIndex >= 0) text += " to the " + HudText.PocketName(shot.PocketIndex);
-
-            text += $", {Mathf.RoundToInt(shot.Power01 * 100f)}% power, {DescribeSpin(shot.Strike.TipOffset)}";
+            string text = $"{Mathf.RoundToInt(shot.Power01 * 100f)}% power, {DescribeSpin(shot.Strike.TipOffset)}";
+            if (shot.PocketIndex >= 0)
+            {
+                text = $"{BallNames.Of(shot.BallId, mode)} to the {HudText.PocketName(shot.PocketIndex)}, {text}";
+            }
             return shot.Strike.Elevation > RaisedCue ? $"{text}, cue up {shot.Strike.Elevation:0}\u00B0" : text;
         }
 

@@ -7,24 +7,20 @@ namespace Billiards.Game
     /// <summary>Remembers the table and the referee before a shot, so that the shot can be taken back.</summary>
     internal sealed class ShotUndo
     {
-        private readonly BallState[] balls = new BallState[BallSet.Count];
-        private IPoolRules rules;
+        private readonly TableSimulation savedTable = new TableSimulation(PhysicsParams.Default);
+        private IPoolRules savedRules;
 
-        public void Save(TableSimulation table, IPoolRules referee)
+        public void Save(TableSimulation table, IPoolRules rules)
         {
-            for (int id = 0; id < balls.Length; id++) balls[id] = table.GetBall(id);
-            rules = referee.Clone();
+            savedTable.CopyFrom(table);
+            savedRules = rules.Clone();
         }
 
         /// <summary>Puts the balls back and returns the referee as he was.</summary>
         public IPoolRules Restore(TableSimulation table)
         {
-            foreach (BallState ball in balls)
-            {
-                if (ball.InPlay) table.PlaceBall(ball.Id, ball.Position);
-                else table.RemoveBall(ball.Id);
-            }
-            return rules;
+            table.CopyFrom(savedTable);
+            return savedRules;
         }
     }
 }

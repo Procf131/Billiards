@@ -19,7 +19,10 @@ namespace Billiards.Presentation
         // few milliseconds, which makes a crackle of different clicks. Faster games have less time for them.
         private const float HitWindowSeconds = 0.05f;
         private const int HitsPerWindow = 9;
+        private const int FewestHits = 2;
         private const float HitSpreadSeconds = 0.014f;
+
+        private const float SlowMotionPitch = 0.7f;
 
         [SerializeField] private GameController game;
         [SerializeField] private Camera view;
@@ -103,6 +106,7 @@ namespace Billiards.Presentation
 
         private void OnSimulationEvent(SimEvent simEvent)
         {
+            voices.Pitch = game.TimeFactor < 1f ? SlowMotionPitch : 1f;
             float loudness = LoudnessOf(simEvent.Speed);
             switch (simEvent.Type)
             {
@@ -145,7 +149,7 @@ namespace Billiards.Presentation
                 hitWindowStart = Time.time;
                 hitsInWindow = 0;
             }
-            if (hitsInWindow >= HitsPerWindow / CrowdFactor(game.Settings.Speed)) return;
+            if (hitsInWindow >= MaxHits()) return;
 
             // The first hit comes at once and in full, the rest crackles behind it.
             float delay = hitsInWindow == 0 ? 0f : Random.Range(0f, HitSpreadSeconds);
@@ -170,14 +174,10 @@ namespace Billiards.Presentation
             if (blend > 0.05f) voices.PlayOnTable(upper, volume * blend, position, delay);
         }
 
-        private static int CrowdFactor(GameSpeed speed)
+        // When the table runs at three times the speed, three times as many hits fall into one window.
+        private int MaxHits()
         {
-            switch (speed)
-            {
-                case GameSpeed.Fast: return 2;
-                case GameSpeed.Blitz: return 3;
-                default: return 1;
-            }
+            return Mathf.Max(FewestHits, Mathf.RoundToInt(HitsPerWindow / Mathf.Max(1f, game.TimeFactor)));
         }
 
         private static float LoudnessOf(float speed)

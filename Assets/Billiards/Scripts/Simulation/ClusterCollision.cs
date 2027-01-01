@@ -17,7 +17,7 @@ namespace Billiards.Simulation
             public int B;
 
             /// <summary>From A to B.</summary>
-            public Vector2 Normal;
+            public Vector3 Normal;
 
             /// <summary>How far the balls are pressed together, in metres. Negative while there is a gap.</summary>
             public float Squeeze;
@@ -89,13 +89,13 @@ namespace Billiards.Simulation
             ref BallState a = ref balls[contact.A];
             ref BallState b = ref balls[contact.B];
 
-            float closingSpeed = Vector2.Dot(a.Velocity - b.Velocity, contact.Normal);
+            float closingSpeed = Vector3.Dot(BallFlight.Velocity(a) - BallFlight.Velocity(b), contact.Normal);
             contact.Squeeze += closingSpeed * seconds;
             if (contact.Squeeze <= 0f) return false;
 
             float push = contact.Squeeze * (closingSpeed > 0f ? Stiffness : releaseStiffness) * seconds;
-            a.Velocity -= contact.Normal * push;
-            b.Velocity += contact.Normal * push;
+            BallFlight.Push(ref a, contact.Normal * -push);
+            BallFlight.Push(ref b, contact.Normal * push);
             contact.Impulse += push;
             return true;
         }
@@ -121,14 +121,14 @@ namespace Billiards.Simulation
             {
                 A = a,
                 B = b,
-                Normal = (balls[b].Position - balls[a].Position).normalized,
+                Normal = (BallFlight.Centre(balls[b]) - BallFlight.Centre(balls[a])).normalized,
                 Squeeze = gap > RoundingError ? -gap : 0f
             };
         }
 
         private static float Gap(in BallState a, in BallState b)
         {
-            return (a.Position - b.Position).magnitude - Table.Spec.BallDiameter;
+            return (BallFlight.Centre(a) - BallFlight.Centre(b)).magnitude - Table.Spec.BallDiameter;
         }
     }
 }

@@ -138,6 +138,16 @@ namespace Billiards.Tests.Rules
         }
 
         [Test]
+        public void JumpingOverABallIsAFoulInSnookerOnly()
+        {
+            ShotReport jump = Hit(1);
+            jump.Tricks = Trick.Jump;
+
+            AssertPenalty(new SnookerRules(0), jump, Foul.JumpShot, 4);
+            Assert.That(EightBallRacks.OpenTable().Resolve(jump).Foul, Is.EqualTo(Foul.None));
+        }
+
+        [Test]
         public void SnookerLostColourReturnsAndCostsItsValue()
         {
             var rules = new SnookerRules(0);

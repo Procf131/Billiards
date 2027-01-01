@@ -15,10 +15,6 @@ namespace Billiards.Simulation
     /// </summary>
     internal static class CushionCollision
     {
-        // The contact is this far above the ball's equator, as the sine and cosine of its angle.
-        private static float NoseSin => (Table.Spec.CushionHeight - Table.Spec.BallRadius) / Table.Spec.BallRadius;
-        private static readonly float NoseCos = Mathf.Sqrt(1f - NoseSin * NoseSin);
-
         /// <summary>
         /// Works for noses, facings and tips alike: <paramref name="normal"/> is the table direction
         /// from the contact to the ball. Returns the closing speed.
@@ -26,13 +22,14 @@ namespace Billiards.Simulation
         public static float Resolve(ref BallState ball, Vector2 normal, in PhysicsParams p)
         {
             // From the contact point into the ball: away from the cushion and slightly down.
-            Vector3 push = TableSpace.ToWorld(normal) * NoseCos + Vector3.down * NoseSin;
+            FindContact(ball, out float noseSin, out float noseCos);
+            Vector3 push = TableSpace.ToWorld(normal) * noseCos + Vector3.down * noseSin;
             Vector3 contact = -push * Table.Spec.BallRadius;
-            Vector3 velocity = TableSpace.ToWorld(ball.Velocity);
+            Vector3 velocity = BallFlight.Velocity(ball);
 
             float closingSpeed = -Vector2.Dot(ball.Velocity, normal);
             float restitution = TableSimulation.BounceFor(closingSpeed, p.CushionRestitution);
-            float bounce = (1f + restitution) * closingSpeed * NoseCos;
+            float bounce = (1f + restitution) * closingSpeed * noseCos + (1f + restitution) * ball.RiseSpeed * noseSin;
 
             // The rubbing velocity is whatever part of the contact point's velocity is not along the push.
             Vector3 slip = Vector3.ProjectOnPlane(velocity + Vector3.Cross(ball.AngularVelocity, contact), push);
@@ -40,10 +37,28 @@ namespace Billiards.Simulation
             // 2/7 of the slip is the impulse that would stop the rubbing; the rubber may grip less than that.
             Vector3 friction = Vector3.ClampMagnitude(-slip * (2f / 7f), p.CushionFriction * bounce);
 
-            // The vertical part of the impulse would make the ball hop; here the table keeps it down.
-            ball.Velocity += TableSpace.ToTable(push * bounce + friction);
+            // A ball on the cloth stays down: the push from above holds it there.
+            Vector3 impulse = push * bounce + friction;
+            if (!BallFlight.IsAirborne(ball)) impulse.y = 0f;
+            BallFlight.Push(ref ball, impulse);
             ball.AngularVelocity += Vector3.Cross(contact, friction) * BallMotion.InverseInertia;
             return closingSpeed;
+        }
+
+        /// <summary>False if a jumping ball is moving up and over the nose instead of against it.</summary>
+        public static bool Presses(in BallState ball, Vector2 normal)
+        {
+            FindContact(ball, out float noseSin, out float noseCos);
+            return ball.RiseSpeed * noseSin - Vector2.Dot(ball.Velocity, normal) * noseCos > 0f;
+        }
+
+        // The nose touches the ball this far above its equator, as the sine and cosine of the angle. For a ball
+        // that jumps the nose is lower, in the end below the equator: then the push lifts the ball over the rail.
+        private static void FindContact(in BallState ball, out float noseSin, out float noseCos)
+        {
+            float radius = Table.Spec.BallRadius;
+            noseSin = Mathf.Clamp((Table.Spec.CushionHeight - radius - ball.Height) / radius, -1f, 1f);
+            noseCos = Mathf.Sqrt(1f - noseSin * noseSin);
         }
     }
 }

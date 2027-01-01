@@ -1,5 +1,7 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using Billiards.AI;
 using Billiards.Core;
 using NUnit.Framework;
@@ -8,81 +10,94 @@ namespace Billiards.Tests.AI
 {
     public class TrickSpotterTests
     {
-        [Test]
-        public void FoundTrickWorksWhenPlayedExactly()
+        private const int Layouts = 8;
+
+        [TestCase(GameMode.EightBall, 8)]
+        [TestCase(GameMode.NineBall, 5)]
+        [TestCase(GameMode.Snooker, 6)]
+        public void MostTablesHaveATrickAndEveryTrickWorks(GameMode mode, int minTablesWithTrick)
         {
             var random = new System.Random(5);
-            int found = 0;
-            for (int i = 0; i < 15; i++)
+            int tablesWithTrick = 0;
+            var kinds = new List<TrickKind>();
+            for (int i = 0; i < Layouts; i++)
             {
-                TestTable table = TestTable.OpenEightBall();
-                table.Scatter(random);
-                TrickShot? trick = SpotBest(table);
-                if (trick == null) continue;
-
-                found++;
-                TurnResult result = table.Play(trick.Value.Shot);
-                Assert.IsTrue(result.TurnContinues, $"layout {i}: {trick.Value.Name}");
-                Assert.GreaterOrEqual(trick.Value.PowerTolerance, TrickSpotter.MinPowerTolerance);
+                TestTable table = RandomTable(mode, random);
+                IReadOnlyList<TrickShot> tricks = Spot(table);
+                if (tricks.Count > 0) tablesWithTrick++;
+                kinds.AddRange(tricks.Select(trick => trick.Kind));
+                foreach (TrickShot trick in tricks) AssertWorks(table, trick, $"{mode}, layout {i}: {trick.Name}");
             }
-            Assert.Greater(found, 7);
+            Console.WriteLine($"[{mode} tricks] on {tablesWithTrick} of {Layouts} tables, {kinds.Count} in all: "
+                + string.Join(", ", kinds.GroupBy(kind => kind).Select(group => group.Count() + " " + group.Key)));
+            Assert.GreaterOrEqual(tablesWithTrick, minTablesWithTrick);
         }
 
         [Test]
-        public void MostTricksSurviveASmallAimError()
+        public void CurvesAroundOrJumpsOverABlocker()
         {
-            // What a careful person manages with the mouse and the suggested line in front of them.
-            var person = new ComputerDifficulty { AimErrorDegrees = 0.2f, PowerErrorPercent = 5f };
-            var random = new System.Random(6);
-            int played = 0;
-            int made = 0;
-            for (int i = 0; i < 30; i++)
-            {
-                TestTable table = TestTable.OpenEightBall();
-                table.Scatter(random);
-                TrickShot? trick = SpotBest(table);
-                if (trick == null) continue;
+            // A normal cut into the corner pocket, if the 9 didn't cover half of the way to the 2.
+            TestTable table = TestTable.OnSolids().With(0, -0.028f, 0.201f).With(9, 0.267f, 0.267f).With(2, 0.62f, 0.28f);
 
-                played++;
-                if (table.Play(person.AddError(trick.Value.Shot, random)).TurnContinues) made++;
-            }
-            Console.WriteLine($"[tricks] {made} of {played} made with 0.2 degrees of error");
-            Assert.Greater(made, played * 0.7f);
+            TrickKind best = Spot(table)[0].Kind;
+
+            Assert.IsTrue(best == TrickKind.Swerve || best == TrickKind.Jump, "found " + best);
         }
 
         [Test]
-        public void SwervesAroundABlocker()
+        public void JumpsOverABallRightInTheMiddle()
         {
-            // The 2 is straight in for the corner pocket, but the 9 covers half of the way to it.
-            TestTable table = TestTable.OnSolids().With(0, 0.09f, 0f).With(9, 0.336f, 0.175f).With(2, 0.62f, 0.28f);
+            TestTable table = TestTable.OnSolids().With(0, -0.227f, 0.184f).With(9, 0.072f, 0.21f).With(2, 0.62f, 0.28f);
 
-            TrickShot? trick = SpotBest(table);
+            TrickShot best = Spot(table)[0];
 
-            Assert.AreEqual(TrickKind.Swerve, trick?.Kind);
-            Assert.IsTrue(table.Play(trick.Value.Shot).TurnContinues);
+            Assert.AreEqual(TrickKind.Jump, best.Kind);
+            AssertWorks(table, best, "jump");
         }
 
         [Test]
-        public void FindsNothingWhenEveryPocketIsOutOfReach()
+        public void FindsNothingWhenTheCueBallIsBoxedIn()
         {
-            // The cue ball is boxed in by seven balls of the other player.
-            TestTable table = TestTable.OnSolids().With(0, 0f, 0f);
+            TestTable table = TestTable.OnSolids().With(0, 0f, 0f).With(2, 0.5f, 0f);
             for (int i = 0; i < 7; i++)
             {
                 double angle = i * 2.0 * Math.PI / 7.0;
                 table.With(9 + i, 0.07f * (float)Math.Cos(angle), 0.07f * (float)Math.Sin(angle));
             }
-            table.With(2, 0.5f, 0f);
 
-            Assert.IsNull(SpotBest(table));
+            Assert.IsEmpty(Spot(table).Where(trick => trick.Kind != TrickKind.Jump));
         }
 
-        private static TrickShot? SpotBest(TestTable table)
+        private static void AssertWorks(TestTable table, TrickShot trick, string where)
+        {
+            Assert.GreaterOrEqual(trick.PowerTolerance, TrickSpotter.MinPowerTolerance, where);
+            Assert.GreaterOrEqual(trick.AimTolerance, TrickSpotter.MinAimTolerance, where);
+            Assert.That(trick.Stars, Is.InRange(1, 3), where);
+            Assert.Greater(trick.Points, 0, where);
+
+            TurnResult result = table.Copy().Play(trick.Shot);
+            Assert.IsTrue(result.TurnContinues || result.Winner == result.Shooter, where);
+        }
+
+        private static TestTable RandomTable(GameMode mode, System.Random random)
+        {
+            TestTable table;
+            switch (mode)
+            {
+                case GameMode.EightBall: table = TestTable.OnSolids(2, 3, 9, 10, 11); break;
+                case GameMode.NineBall: table = TestTable.NineBallWithout(1, 2, 3); break;
+                default: table = TestTable.NewSnookerAfterBreak(); break;
+            }
+            table.Scatter(random);
+            return table;
+        }
+
+        private static IReadOnlyList<TrickShot> Spot(TestTable table)
         {
             var spotter = new TrickSpotter(table.LookAt());
             IEnumerator search = spotter.Search();
             while (search.MoveNext()) { }
-            return spotter.Found.Count > 0 ? spotter.Found[0] : (TrickShot?)null;
+            return spotter.Found;
         }
     }
 }

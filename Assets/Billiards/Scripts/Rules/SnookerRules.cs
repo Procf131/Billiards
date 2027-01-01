@@ -11,8 +11,8 @@ namespace Billiards.Rules
     ///   The colour after the last red is still free, then the colours follow in order of value and stay down.
     /// Points: red 1, yellow 2, green 3, brown 4, blue 5, pink 6, black 7. Several reds in one shot all count.
     ///   A scoring shot keeps the turn. There is no cushion rule: just touching the ball on is enough.
-    /// Fouls: scratch, a ball off the table, the cue ball hit twice, nothing hit, a ball hit first or dropped that
-    ///   is not on. They score nothing for the shooter and give the opponent the value of the ball on or of the
+    /// Fouls: scratch, a ball off the table, the cue ball hit twice, jumping over a ball on the way to the first
+    ///   one, nothing hit, a ball hit first or dropped that is not on. They score nothing for the shooter and give the opponent the value of the ball on or of the
     ///   highest ball involved, at least 4. After a red, a foul before any colour was hit costs 7. Colours that
     ///   dropped or flew off return, reds don't. If the cue ball is gone it is played from the D. The opponent may
     ///   make the offender play again.
@@ -24,8 +24,7 @@ namespace Billiards.Rules
     ///   can be copied for the computer to think ahead, and nobody can steer this one).
     ///
     /// Left out: "foul and a miss" with balls put back and its warnings, giving up a frame, stalemate, moving a
-    ///   touching ball (push stroke), hitting two balls at the same moment. Jumping over a ball is a foul in the
-    ///   real rules, but a ShotReport doesn't tell what the cue ball flew over, so here it is allowed.
+    ///   touching ball (push stroke), hitting two balls at the same moment.
     /// </summary>
     public sealed class SnookerRules : IPoolRules
     {
@@ -114,6 +113,7 @@ namespace Billiards.Rules
         {
             Foul strokeFoul = FoulJudge.JudgeStroke(report);
             if (strokeFoul != Foul.None) return strokeFoul;
+            if ((report.Tricks & Trick.Jump) != 0) return Foul.JumpShot;
 
             if (played < 0) return Foul.NoContact;
             if (!IsLegalFirstContact(played)) return Foul.WrongBallFirst;

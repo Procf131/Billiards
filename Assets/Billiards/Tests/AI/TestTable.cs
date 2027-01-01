@@ -127,7 +127,18 @@ namespace Billiards.Tests.AI
         /// <summary>The same rules and balls, but with throw, squirt and the limits of a bridge hand.</summary>
         public TestTable MadeRealistic()
         {
-            var copy = new TestTable(Rules, true);
+            return CopyTo(true);
+        }
+
+        /// <summary>For trying several shots from the same position.</summary>
+        public TestTable Copy()
+        {
+            return CopyTo(realistic);
+        }
+
+        private TestTable CopyTo(bool asRealistic)
+        {
+            var copy = new TestTable(Rules.Clone(), asRealistic);
             foreach (BallState ball in Balls())
             {
                 if (ball.InPlay) copy.simulation.PlaceBall(ball.Id, ball.Position);
@@ -188,16 +199,11 @@ namespace Billiards.Tests.AI
         public TurnResult Play(ShotCandidate shot)
         {
             simulation.PlaceBall(BallSet.Cue, shot.CuePosition);
-            simulation.Strike(new CueStrike
-            {
-                Direction = shot.Direction,
-                Speed = SpeedForPower(shot.Power01),
-                TipOffset = shot.TipOffset,
-                Elevation = shot.StrikeElevation
-            });
+            CueStrike strike = LookAt().StrikeFor(shot);
+            simulation.Strike(strike);
 
             var recorder = new ShotRecorder();
-            recorder.Begin(shot.Call);
+            recorder.Begin(shot.Call, strike);
             var events = new List<SimEvent>();
             for (int i = 0; simulation.AnyMoving; i++)
             {

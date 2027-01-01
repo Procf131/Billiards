@@ -70,13 +70,13 @@ namespace Billiards.Presentation
             else if (CanPause()) game.Paused = true;
         }
 
-        // The other stages already have a panel open, and a charging shot uses Escape to cancel.
+        // The menu and the results already have a panel open, and a charging shot uses Escape to cancel.
         private bool CanPause()
         {
-            bool inPlay = game.Stage == TurnStage.PlacingCueBall
-                || game.Stage == TurnStage.Aiming
-                || game.Stage == TurnStage.Simulating;
-            return inPlay && !game.IsCharging;
+            bool hasPanel = game.Stage == TurnStage.Menu
+                || game.Stage == TurnStage.RackOver
+                || game.Stage == TurnStage.MatchOver;
+            return !hasPanel && !game.IsCharging;
         }
 
         private void Resume()

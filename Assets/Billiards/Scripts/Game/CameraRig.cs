@@ -10,7 +10,6 @@ namespace Billiards.Game
         private const float KickMinPower = 0.5f; // softer shots do not kick the camera at all
         private const float ClothGuideHeight = 0.003f;
         private const float ReferenceScreenHeight = 1080f;
-        private const float CueFollowRate = 8f; // the cue may jump over a ball, the camera should not
 
         [SerializeField] private Camera view;
 
@@ -23,10 +22,8 @@ namespace Billiards.Game
         [SerializeField, Range(20f, 90f)] private float sightsFieldOfView = 40f;
         [SerializeField] private SightsFraming sights = new SightsFraming();
 
-        [Header("Watching the shot in Sights")]
-        [SerializeField, Range(20f, 90f)] private float watchFieldOfView = 45f;
-        [Tooltip("How steeply the raised camera looks down, in degrees. Steeper if it would end up behind a wall.")]
-        [SerializeField, Range(10f, 85f)] private float watchPitch = 25f;
+        [Header("While the balls run")]
+        [SerializeField] private ShotFraming shots = new ShotFraming();
         [Tooltip("Where the camera may be, as half of the room's length and width, in metres.")]
         [SerializeField] private Vector2 roomHalfSize = new Vector2(4.4f, 2.55f);
 
@@ -52,11 +49,9 @@ namespace Billiards.Game
         private CameraMode mode = CameraMode.Menu;
         private CameraPose current;
         private CameraPose blendStart;
-        private float watchYaw;
         private float blend = 1f;
         private float blendDuration = 1f;
         private Vector2 kick;
-        private float shownCueElevation;
         private bool roomHidden;
 
         private CameraPose TopDownPose => framing.Fit(0f, 90f, topDownFieldOfView, view.aspect);
@@ -64,6 +59,12 @@ namespace Billiards.Game
 
         /// <summary>True once the camera hangs still above the table, so screen points can be mapped to it.</summary>
         public bool IsTopDownReady => mode == CameraMode.TopDown && blend >= 1f;
+
+        /// <summary>How quickly the camera moves between two places. 1 = normal.</summary>
+        public float Pace { get; set; } = 1f;
+
+        /// <summary>Behind the cue ball, or on the way there.</summary>
+        public bool IsLow => mode == CameraMode.Sights;
 
         /// <summary>1 when looking straight down, 0 in all lower views, in between only while blending.</summary>
         public float FromAbove => Mathf.InverseLerp(0.9f, 1f, -Forward.y);
@@ -75,14 +76,20 @@ namespace Billiards.Game
         /// </summary>
         public float GuideHeight => Mathf.Lerp(ClothGuideHeight, Table.Spec.BallRadius, FromAbove);
 
-        public void Tick(CameraMode newMode, Vector2 cueBall, Vector2 aimDirection, float cueElevation, float deltaTime)
+        /// <summary>How much of the cue to show, 0..1. It fades when it would cover the picture.</summary>
+        public float CueVisibility(float cueElevation)
         {
-            shownCueElevation = Mathf.Lerp(shownCueElevation, cueElevation, 1f - Mathf.Exp(-CueFollowRate * deltaTime));
-            if (newMode != mode) StartBlend(newMode, aimDirection);
+            return mode == CameraMode.Sights ? sights.CueVisibility(cueElevation) : 1f;
+        }
+
+        public void Tick(CameraMode newMode, CameraSubject subject, float deltaTime)
+        {
+            if (newMode != mode) StartBlend(newMode, subject);
+            if (mode == CameraMode.Watch) shots.Track(subject.CueBall, subject.Action, subject.BallTime);
 
             kick *= Mathf.Exp(-kickDamping * deltaTime);
-            blend = Mathf.MoveTowards(blend, 1f, deltaTime / blendDuration);
-            current = TargetPose(cueBall, aimDirection);
+            blend = Mathf.MoveTowards(blend, 1f, deltaTime * Pace / blendDuration);
+            current = TargetPose(subject);
             if (blend < 1f) current = CameraPose.Lerp(blendStart, current, Mathf.SmoothStep(0f, 1f, blend));
             Apply(current);
             HideRoomFromAbove();
@@ -93,9 +100,22 @@ namespace Billiards.Game
             kick = direction * (kickStrength * Mathf.InverseLerp(KickMinPower, 1f, power01));
         }
 
+        /// <summary>Changes the height of the low view for good.</summary>
         public void TiltSights(float degrees)
         {
             if (mode == CameraMode.Sights) sights.Tilt(degrees); // not blindly while peeking from above
+        }
+
+        /// <summary>Turns the low view away from the aim, for looking only.</summary>
+        public void LookAround(Vector2 degrees)
+        {
+            if (mode == CameraMode.Sights) sights.LookAround(degrees);
+        }
+
+        /// <summary>Lets the low view swing back to the aim.</summary>
+        public void StopLooking(float deltaTime)
+        {
+            sights.SwingBack(deltaTime);
         }
 
         /// <summary>
@@ -136,46 +156,30 @@ namespace Billiards.Game
             Apply(TopDownPose);
         }
 
-        private void StartBlend(CameraMode newMode, Vector2 aimDirection)
+        private void StartBlend(CameraMode newMode, CameraSubject subject)
         {
             bool involvesTopDown = mode == CameraMode.TopDown || newMode == CameraMode.TopDown;
             blendDuration = involvesTopDown ? switchDuration : liftDuration;
             blendStart = current;
             blend = 0f;
             mode = newMode;
-
-            // Fixed for the whole shot, seen from the shooter's side.
-            if (mode == CameraMode.Watch) watchYaw = CameraPose.YawOf(aimDirection);
+            if (mode == CameraMode.Watch) shots.Begin(current, subject.CueBall, subject.LookDirection);
         }
 
-        private CameraPose TargetPose(Vector2 cueBall, Vector2 aimDirection)
+        private CameraPose TargetPose(CameraSubject subject)
         {
             switch (mode)
             {
-                case CameraMode.Sights: return sights.Behind(cueBall, aimDirection, shownCueElevation, sightsFieldOfView);
-                case CameraMode.Watch: return WatchPose();
-                case CameraMode.Menu: return menu.At(Time.unscaledTime);
-                default: return TopDownPose;
+                case CameraMode.Sights:
+                    return sights.Around(subject.CueBall, subject.LookDirection, sightsFieldOfView, roomHalfSize);
+                case CameraMode.Watch:
+                    ShotCamera choice = PlayerOptions.ShotCamera;
+                    return choice == ShotCamera.Above ? TopDownPose : shots.Pose(choice, framing, view.aspect, roomHalfSize);
+                case CameraMode.Menu:
+                    return menu.At(Time.unscaledTime);
+                default:
+                    return TopDownPose;
             }
-        }
-
-        // The big table needs more distance than the room has on its long side, so the camera goes higher there.
-        private CameraPose WatchPose()
-        {
-            const float step = 1f;
-            float pitch = watchPitch;
-            CameraPose pose = framing.Fit(watchYaw, pitch, watchFieldOfView, view.aspect);
-            while (!IsInRoom(pose.Position) && pitch < 85f)
-            {
-                pitch += step;
-                pose = framing.Fit(watchYaw, pitch, watchFieldOfView, view.aspect);
-            }
-            return pose;
-        }
-
-        private bool IsInRoom(Vector3 position)
-        {
-            return Mathf.Abs(position.x) <= roomHalfSize.x && Mathf.Abs(position.z) <= roomHalfSize.y;
         }
 
         private void Apply(CameraPose pose)

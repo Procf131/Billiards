@@ -87,6 +87,7 @@ namespace Billiards.AI
 
             foreach (ShotCandidate shot in ShotsToTry(pots))
             {
+                if (shot.RisksDoubleHit) continue;
                 IEnumerator play = simulator.Play(shot);
                 while (play.MoveNext()) yield return null;
                 KeepIfBest(simulator.Shot);

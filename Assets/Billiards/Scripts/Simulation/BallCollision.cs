@@ -4,7 +4,8 @@ using UnityEngine;
 namespace Billiards.Simulation
 {
     /// <summary>
-    /// Two equal balls. The push goes along the line of centres; that alone decides relaxed play.
+    /// Two equal balls. The push goes along the line of centres; that alone decides relaxed play. If one of them
+    /// jumps, that line is tilted, so a ball that clips another one's top is thrown up by it.
     /// With BallFriction the surfaces also rub: a cut or side spin then "throws" the object ball a few degrees
     /// off that line. It is off by default, because the aim guide would no longer show where the ball goes.
     /// </summary>
@@ -17,28 +18,27 @@ namespace Billiards.Simulation
         /// <summary>Returns the closing speed along the line of centres.</summary>
         public static float Resolve(ref BallState a, ref BallState b, in PhysicsParams p)
         {
-            Vector2 normal = (b.Position - a.Position).normalized;
-            float closingSpeed = Vector2.Dot(a.Velocity - b.Velocity, normal);
+            Vector3 normal = (BallFlight.Centre(b) - BallFlight.Centre(a)).normalized;
+            float closingSpeed = Vector3.Dot(BallFlight.Velocity(a) - BallFlight.Velocity(b), normal);
 
             // Equal masses share the change of relative speed, half each.
             float restitution = TableSimulation.BounceFor(closingSpeed, p.BallRestitution);
             float push = 0.5f * (1f + restitution) * closingSpeed;
-            a.Velocity -= normal * push;
-            b.Velocity += normal * push;
+            BallFlight.Push(ref a, normal * -push);
+            BallFlight.Push(ref b, normal * push);
 
             if (p.BallFriction > 0f) Rub(ref a, ref b, normal, push, p);
             return closingSpeed;
         }
 
         /// <summary>Friction while the balls are pressed together with the given push (from a to b).</summary>
-        public static void Rub(ref BallState a, ref BallState b, Vector2 normal, float push, in PhysicsParams p)
+        public static void Rub(ref BallState a, ref BallState b, Vector3 normal, float push, in PhysicsParams p)
         {
             // How fast the surface of a slides over the surface of b where they touch.
-            Vector3 towardsB = TableSpace.ToWorld(normal);
-            Vector3 contact = towardsB * Table.Spec.BallRadius;
+            Vector3 contact = normal * Table.Spec.BallRadius;
             Vector3 slip = TableSpace.ToWorld(a.Velocity - b.Velocity)
                 + Vector3.Cross(a.AngularVelocity + b.AngularVelocity, contact);
-            slip = Vector3.ProjectOnPlane(slip, towardsB);
+            slip = Vector3.ProjectOnPlane(slip, normal);
             float slipSpeed = slip.magnitude;
             if (slipSpeed == 0f) return;
 

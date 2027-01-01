@@ -63,6 +63,12 @@ namespace Billiards.Game
             raisedBy = Mathf.Clamp(raisedBy + degrees, 0f, Mathf.Max(0f, MaxElevation - Stance.MinElevation));
         }
 
+        /// <summary>Raises the cue so far that the strike gets this angle.</summary>
+        public void RaiseTo(float strikeElevation)
+        {
+            raisedBy = Mathf.Max(0f, strikeElevation - Stance.MinElevation);
+        }
+
         /// <summary>Works out what is possible from here. Call after every change of position, direction or bridge.</summary>
         public void Judge(TableSimulation table, bool realistic, bool rightHanded)
         {

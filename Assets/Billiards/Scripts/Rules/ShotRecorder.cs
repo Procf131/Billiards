@@ -12,20 +12,26 @@ namespace Billiards.Rules
     {
         private readonly HashSet<int> objectBallsToCushion = new HashSet<int>();
         private readonly HashSet<int> objectBallsAcrossHeadString = new HashSet<int>();
+        private readonly List<SimEvent> events = new List<SimEvent>();
+        private CueStrike strike;
         private bool cueBallCrossedHeadString;
         private ShotReport report = new ShotReport();
 
-        public void Begin(ShotCall call)
+        /// <param name="strike">The stroke about to be played. Without it, swerve and thin cuts go unrecognised.</param>
+        public void Begin(ShotCall call, CueStrike strike = default)
         {
             // A new report instead of clearing the old one, because the caller may still hold on to it.
             report = new ShotReport { Call = call };
             objectBallsToCushion.Clear();
             objectBallsAcrossHeadString.Clear();
+            events.Clear();
+            this.strike = strike;
             cueBallCrossedHeadString = false;
         }
 
         public void Record(SimEvent simEvent)
         {
+            events.Add(simEvent);
             switch (simEvent.Type)
             {
                 case SimEventType.BallHitBall:
@@ -57,6 +63,7 @@ namespace Billiards.Rules
             // A ball that crossed and then dropped is left out: the break rule adds dropped balls separately.
             report.ObjectBallsPastHeadString =
                 objectBallsAcrossHeadString.Count(id => !report.Pocketed.Contains(id));
+            report.Tricks = TrickFinder.Find(events, strike, report);
             return report;
         }
 

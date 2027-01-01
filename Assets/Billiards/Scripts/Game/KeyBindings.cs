@@ -9,6 +9,9 @@ namespace Billiards.Game
         /// <summary>Escape is not in KeyMap: it always means back.</summary>
         public static bool CancelShot => Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
 
+        /// <summary>Fixed like Escape: Enter always means yes.</summary>
+        public static bool Accept => Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame;
+
         /// <summary>+1 = next pocket clockwise, -1 = previous, 0 = no key pressed.</summary>
         public static int PocketStep =>
             (WasPressed(GameAction.NextPocket) ? 1 : 0) - (WasPressed(GameAction.PreviousPocket) ? 1 : 0);

@@ -35,7 +35,6 @@ namespace Billiards.AI
         private readonly TableSimulation simulation;
         private readonly ShotRecorder recorder = new ShotRecorder();
         private readonly List<SimEvent> events = new List<SimEvent>(64);
-        private readonly List<SimEvent> history = new List<SimEvent>(256);
         private bool cueBallTouched;
         private int practiceContact;
 
@@ -54,23 +53,15 @@ namespace Billiards.AI
         /// <summary>Did the called ball drop in the called pocket? From <see cref="TryCall"/>.</summary>
         public bool MadeCall { get; private set; }
 
+        /// <summary>From <see cref="TryCall"/>: did the called ball get hit at all?</summary>
+        public bool ReachedCalledBall { get; private set; }
+
         /// <summary>
-        /// How close the called ball came to its pocket in <see cref="TryCall"/>, in metres. Positive when it
-        /// passed with the pocket on its left. Two of these tell where to aim. MaxValue if it never got on its way.
+        /// By how much a ball passed its goal, in metres; positive when the goal was on its left. Two of these tell
+        /// where to aim. In <see cref="TryCall"/> that is the called ball and its pocket, or as long as the called
+        /// ball isn't reached, the cue ball and its second contact. MaxValue if there was nothing to measure.
         /// </summary>
         public float Miss { get; private set; }
-
-        /// <summary>Everything that happened in the last shot from <see cref="Play"/>, in time order.</summary>
-        public IReadOnlyList<SimEvent> History => history;
-
-        /// <summary>The last shot in the language of the physics.</summary>
-        public CueStrike Stroke => new CueStrike
-        {
-            Direction = Shot.Direction,
-            Speed = situation.SpeedForPower(Shot.Power01),
-            TipOffset = Shot.TipOffset,
-            Elevation = Shot.StrikeElevation
-        };
 
         /// <summary>What happened in the last finished shot.</summary>
         public ShotReport Report { get; private set; }
@@ -78,8 +69,9 @@ namespace Billiards.AI
         /// <summary>Balls at the end of the last finished shot, indexed by ball id.</summary>
         public BallState[] Balls { get; } = new BallState[BallSet.Count];
 
-        /// <summary>Plays the shot in short slices, so the caller can stop for this frame after any MoveNext.</summary>
-        public IEnumerator Play(ShotCandidate shot)
+        /// <summary>Plays the shot in short slices, so that the work can be stopped after any MoveNext.</summary>
+        /// <param name="untilRest">False saves time by not waiting for balls that only creep.</param>
+        public IEnumerator Play(ShotCandidate shot, bool untilRest = false)
         {
             Shot = shot;
             if (shot.IsPot)
@@ -89,17 +81,15 @@ namespace Billiards.AI
             }
 
             StartShot();
-            recorder.Begin(shot.Call);
+            recorder.Begin(shot.Call, situation.StrikeFor(Shot));
             cueBallTouched = false;
-            history.Clear();
             bool foul = false;
             for (float time = 0f; time < MaxShotSeconds && !foul; time += SliceSeconds)
             {
                 events.Clear();
                 simulation.Advance(SliceSeconds, events);
-                history.AddRange(events);
                 foul = RecordUntilFoul(shot.Call);
-                if (!foul && IsSettled()) break;
+                if (!foul && (untilRest ? !simulation.AnyMoving : IsSettled())) break;
                 yield return null;
             }
 
@@ -124,57 +114,82 @@ namespace Billiards.AI
         }
 
         /// <summary>
-        /// Shorter version for trying out many aims: only finds out whether the called ball drops where it was
-        /// called, or by how much it misses, and stops as soon as that is known.
+        /// Shorter version for trying out many aims of a trick: only finds out whether the called ball drops where
+        /// it was called, or by how much it misses, and stops as soon as that is known.
         /// </summary>
-        /// <param name="banks">Cushions the called ball has to touch first. Before that it can't be near its goal.</param>
-        public IEnumerator TryCall(ShotCandidate shot, int banks)
+        public IEnumerator TryCall(TrickShot trick)
         {
-            Shot = shot;
+            ShotCall call = trick.Shot.Call;
+            Shot = trick.Shot;
             MadeCall = false;
+            ReachedCalledBall = false;
             Miss = float.MaxValue;
             StartShot();
-            recorder.Begin(shot.Call);
+            recorder.Begin(call, situation.StrikeFor(Shot));
             cueBallTouched = false;
 
-            Vector2 mouth = ShotGeometry.MouthCenter(Table.Geometry.Pockets[shot.Call.PocketIndex]);
-            Vector2 before = simulation.GetBall(shot.Call.BallId).Position;
+            // Until the called ball has touched its banks it can't be near its goal.
+            int banksToGo = trick.Banks;
+            Vector2 mouth = ShotGeometry.MouthCenter(Table.Geometry.Pockets[call.PocketIndex]);
+            Vector2 before = simulation.GetBall(call.BallId).Position;
+            Vector2 cueBefore = Shot.CuePosition;
             for (float time = 0f; time < MaxTrialSeconds; time += SliceSeconds)
             {
                 events.Clear();
                 simulation.Advance(SliceSeconds, events);
-                if (RecordUntilFoul(shot.Call)) yield break;
+                if (RecordUntilFoul(call)) yield break;
 
-                BallState ball = simulation.GetBall(shot.Call.BallId);
+                BallState ball = simulation.GetBall(call.BallId);
                 if (!ball.InPlay)
                 {
                     MadeCall = events.Exists(e => e.Type == SimEventType.BallPocketed
-                        && e.BallId == ball.Id && e.OtherId == shot.Call.PocketIndex);
+                        && e.BallId == ball.Id && e.OtherId == call.PocketIndex);
                     yield break;
                 }
 
-                if (banks > 0) banks -= events.FindAll(e => e.Type == SimEventType.BallHitCushion && e.BallId == ball.Id).Count;
-                else MeasureMiss(before, ball.Position, mouth);
-                before = ball.Position;
+                Vector2 cueBall = simulation.GetBall(BallSet.Cue).Position;
+                bool isPastIt = false;
+                if (ball.Position != before)
+                {
+                    if (!ReachedCalledBall) Miss = float.MaxValue; // from now on the called ball is measured
+                    ReachedCalledBall = true;
+                    if (banksToGo > 0) banksToGo -= CushionHitsOf(ball.Id);
+                    else isPastIt = MeasureMiss(before, ball.Position, mouth);
+                }
+                else if (trick.SecondContact.HasValue && cueBallTouched && !ReachedCalledBall)
+                {
+                    isPastIt = MeasureMiss(cueBefore, cueBall, trick.SecondContact.Value);
+                }
 
-                bool isPastIt = Vector2.Distance(ball.Position, mouth) > Mathf.Abs(Miss) + PastTargetDistance;
+                before = ball.Position;
+                cueBefore = cueBall;
                 if (isPastIt || IsSettled()) yield break;
                 yield return null;
             }
         }
 
-        /// <summary>Keeps the closest pass of a ball that moved from one point to the other.</summary>
-        private void MeasureMiss(Vector2 from, Vector2 to, Vector2 goal)
+        private int CushionHitsOf(int ballId)
+        {
+            return events.FindAll(e => e.Type == SimEventType.BallHitCushion && e.BallId == ballId).Count;
+        }
+
+        /// <summary>
+        /// Keeps the closest pass of a ball that moved from one point to the other. Returns true once it is so far
+        /// past its goal that it won't come back.
+        /// </summary>
+        private bool MeasureMiss(Vector2 from, Vector2 to, Vector2 goal)
         {
             Vector2 path = to - from;
-            if (path.sqrMagnitude < 1e-8f) return;
+            if (path.sqrMagnitude < 1e-8f) return false;
 
             float along = Mathf.Clamp01(Vector2.Dot(goal - from, path) / path.sqrMagnitude);
             Vector2 toGoal = goal - (from + path * along);
-            if (toGoal.magnitude >= Mathf.Abs(Miss)) return;
-
-            bool isOnTheLeft = path.x * toGoal.y - path.y * toGoal.x > 0f;
-            Miss = isOnTheLeft ? toGoal.magnitude : -toGoal.magnitude;
+            if (toGoal.magnitude < Mathf.Abs(Miss))
+            {
+                bool isOnTheLeft = path.x * toGoal.y - path.y * toGoal.x > 0f;
+                Miss = isOnTheLeft ? toGoal.magnitude : -toGoal.magnitude;
+            }
+            return Vector2.Distance(to, goal) > Mathf.Abs(Miss) + PastTargetDistance;
         }
 
         /// <summary>
@@ -242,9 +257,8 @@ namespace Billiards.AI
 
                 BallState cueBall = simulation.GetBall(BallSet.Cue);
                 if (!cueBall.InPlay) yield break;
-                if (cushionsToGo <= 0) MeasureMiss(before, cueBall.Position, ghost);
+                if (cushionsToGo <= 0 && MeasureMiss(before, cueBall.Position, ghost)) yield break;
                 before = cueBall.Position;
-                if (Vector2.Distance(before, ghost) > Mathf.Abs(Miss) + PastTargetDistance) yield break;
                 if (i % ContactSlicesPerYield == 0) yield return null;
             }
         }
@@ -258,7 +272,7 @@ namespace Billiards.AI
                 else simulation.RemoveBall(id);
             }
             simulation.PlaceBall(BallSet.Cue, Shot.CuePosition);
-            simulation.Strike(Stroke);
+            simulation.Strike(situation.StrikeFor(Shot));
         }
 
         /// <summary>Returns true as soon as the shot is certainly a foul: the rest of it no longer matters.</summary>

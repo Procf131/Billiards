@@ -72,20 +72,14 @@ namespace Billiards.Game
 
         private void Restart(TableSimulation table, CueStrike shot)
         {
-            for (int id = 0; id < BallSet.Count; id++)
-            {
-                BallState ball = table.GetBall(id);
-                startPositions[id] = ball.Position;
-                if (ball.InPlay) copy.PlaceBall(id, ball.Position);
-                else copy.RemoveBall(id);
-            }
+            copy.CopyFrom(table);
+            for (int id = 0; id < BallSet.Count; id++) startPositions[id] = table.GetBall(id).Position;
 
             Clear();
             CueBall.Add(startPositions[BallSet.Cue]);
             ObjectBallId = -1;
             strike = shot;
             played = 0f;
-            copy.Parameters = table.Parameters;
             copy.Strike(shot);
         }
 

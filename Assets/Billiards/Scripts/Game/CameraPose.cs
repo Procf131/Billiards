@@ -26,6 +26,19 @@ namespace Billiards.Game
             };
         }
 
+        public static CameraPose LookingAt(Vector3 position, Vector3 target, float fieldOfView)
+        {
+            Vector3 toTarget = target - position;
+            float onGround = Mathf.Sqrt(toTarget.x * toTarget.x + toTarget.z * toTarget.z);
+            return new CameraPose
+            {
+                Position = position,
+                Yaw = Mathf.Atan2(toTarget.x, toTarget.z) * Mathf.Rad2Deg,
+                Pitch = Mathf.Atan2(-toTarget.y, onGround) * Mathf.Rad2Deg,
+                FieldOfView = fieldOfView
+            };
+        }
+
         /// <summary>Yaw that looks along a direction on the table.</summary>
         public static float YawOf(Vector2 direction)
         {

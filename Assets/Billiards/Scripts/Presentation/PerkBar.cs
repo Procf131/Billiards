@@ -13,11 +13,13 @@ namespace Billiards.Presentation
     public sealed class PerkBar : MonoBehaviour
     {
         private const string SeenPrefix = "SeenPerk.";
+        private const string BoughtClass = "perk--bought";
         private static readonly Perk[] Perks = (Perk[])Enum.GetValues(typeof(Perk));
 
         [SerializeField] private UIDocument document;
         [SerializeField] private GameController game;
         [SerializeField] private ToastView toast;
+        [SerializeField] private SoundPlayer sounds;
 
         private readonly Button[] buttons = new Button[Perks.Length];
         private VisualElement row;
@@ -42,26 +44,23 @@ namespace Billiards.Presentation
         private void Refresh()
         {
             bool canShop = game.Stage == TurnStage.Aiming || game.Stage == TurnStage.PlacingCueBall;
-            bool isVisible = game.Perks != null && canShop && !game.IsComputerTurn;
+            int player = game.Match.CurrentPlayer;
+            bool isVisible = game.Perks != null && canShop && !game.IsComputerTurn
+                && !game.Perks.IsActive(player, Perk.TrickPlay); // then the trick card is in this place
             row.EnableInClassList("hidden", !isVisible);
             if (!isVisible) return;
 
-            int player = game.Match.CurrentPlayer;
             for (int i = 0; i < Perks.Length; i++) RefreshButton(buttons[i], Perks[i], player);
         }
 
         private void RefreshButton(Button button, Perk perk, int player)
         {
             bool isBought = game.Perks.IsActive(player, perk);
-            bool isOffered = isBought || (DoesSomething(perk) && game.Perks.CanBuy(player, perk));
+            bool isOffered = isBought || game.Perks.CanBuy(player, perk);
             button.EnableInClassList("hidden", !isOffered);
-            button.EnableInClassList("perk--bought", isBought);
+            if (isBought && !button.ClassListContains(BoughtClass)) sounds.PlayPerk();
+            button.EnableInClassList(BoughtClass, isBought);
             if (isOffered && !isBought) IntroduceOnce(perk);
-        }
-
-        private bool DoesSomething(Perk perk)
-        {
-            return perk != Perk.SteadyHand || game.Settings.RealisticCue;
         }
 
         private void IntroduceOnce(Perk perk)
@@ -84,7 +83,7 @@ namespace Billiards.Presentation
             button.RegisterCallback<PointerEnterEvent>(evt => Explain(perk));
 
             button.Add(MakeLabel("", "key", KeyCaps.NameFor(PerkKeys.ActionOf(perk))));
-            button.Add(MakeLabel(TrickText.NameOf(perk), "perk__name", null));
+            button.Add(MakeLabel(TrickText.ShortNameOf(perk), "perk__name", null));
             button.Add(MakeLabel(PerkBank.PriceOf(perk).ToString(), "perk__price", null));
             return button;
         }

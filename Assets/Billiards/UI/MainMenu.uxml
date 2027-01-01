@@ -14,6 +14,7 @@
                         <ui:Button text="8-ball" tooltip="Clear your solids or stripes, then sink the eight." class="option" />
                         <ui:Button text="9-ball" tooltip="Always hit the lowest ball first. Whoever sinks the nine wins." class="option" />
                         <ui:Button text="Snooker" tooltip="Red, colour, red, colour on the big table. Most points win the frame." class="option" />
+                        <ui:Button text="Challenge" tooltip="Alone against the table: trick shots to solve, from easy to crazy." class="option option--small" />
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement class="option-group">
@@ -26,7 +27,7 @@
                         <ui:Button text="Custom" tooltip="Your own mix. Set views, lines and cueing under House rules." class="option option--third" />
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement class="option-pair">
+                <ui:VisualElement name="opponentRow" class="option-pair">
                     <ui:VisualElement class="option-group option-pair__item">
                         <ui:Label text="Opponent" class="option-group__label" />
                         <ui:VisualElement name="opponentOptions" class="options">
@@ -41,6 +42,14 @@
                             <ui:Button text="3" tooltip="First to win 3 racks or frames." class="option" />
                             <ui:Button text="5" tooltip="First to win 5 racks or frames." class="option" />
                         </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="option-group">
+                    <ui:Label text="Speed" class="option-group__label" />
+                    <ui:VisualElement name="speedOptions" class="options">
+                        <ui:Button text="Normal" tooltip="Balls roll as long as they do in real life." class="option" />
+                        <ui:Button text="Fast" tooltip="Balls come to rest about twice as fast." class="option" />
+                        <ui:Button text="Blitz" tooltip="Hardly any waiting between two shots." class="option" />
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:Label name="menuExplanation" class="explanation" />
@@ -107,6 +116,13 @@
                 <ui:Label text="Back" class="action__label" picking-mode="Ignore" />
                 <ui:Label text="Esc" class="key key--on-accent" picking-mode="Ignore" />
             </ui:Button>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="trickGuide" class="panel guide hidden">
+            <ui:Label text="Trick points" class="card__title" />
+            <ui:Label text="Every pot earns points, difficult ones earn more. Points buy help for your next shot:" class="card__text" />
+            <ui:VisualElement name="trickGuideList" />
+            <ui:Label text="Good shots in a row: each one is worth more than the last. The third brings long lines for free, the fifth a magnet pocket, the seventh a trick play." class="card__text guide__streaks" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

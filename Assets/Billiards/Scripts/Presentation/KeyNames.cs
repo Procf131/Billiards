@@ -14,6 +14,7 @@ namespace Billiards.Presentation
             {
                 case GameAction.SwitchView: return "Switch view";
                 case GameAction.Peek: return "Look from above (hold)";
+                case GameAction.Look: return "Look around (hold)";
                 case GameAction.FineAim: return "Fine aim (hold)";
                 case GameAction.AimLines: return "Aim lines on or off";
                 case GameAction.Follow: return "Spin: follow";

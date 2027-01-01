@@ -12,6 +12,7 @@ namespace Billiards.Presentation
         [SerializeField] private GameController game;
         [SerializeField] private SettingsPanel settings;
         [SerializeField] private RecordsPanel records;
+        [SerializeField] private ChallengeMenu challenges;
 
         private VisualElement menu;
         private Dialog dialog;
@@ -21,6 +22,8 @@ namespace Billiards.Presentation
         private VisualElement houseRulesCard;
         private VisualElement callGroup;
         private VisualElement customGroup;
+        private VisualElement opponentRow;
+        private VisualElement trickGuide;
         private Label menuExplanation;
         private Label houseRulesExplanation;
         private Label houseRulesSummary;
@@ -71,6 +74,9 @@ namespace Billiards.Presentation
             houseRulesExplanation = menu.Q<Label>("houseRulesExplanation");
             callGroup = menu.Q<VisualElement>("callGroup");
             customGroup = menu.Q<VisualElement>("customGroup");
+            opponentRow = menu.Q<VisualElement>("opponentRow");
+            trickGuide = menu.Q<VisualElement>("trickGuide");
+            TrickGuide.Build(menu.Q<VisualElement>("trickGuideList"));
         }
 
         private void BindButtons()
@@ -124,14 +130,20 @@ namespace Billiards.Presentation
         private void RefreshOptions()
         {
             MatchSettings settingsSoFar = options.ToSettings();
+            bool isChallenge = settingsSoFar.Mode == GameMode.Challenge;
+            opponentRow.SetEnabled(!isChallenge);
+            startButton.text = isChallenge ? "Choose a challenge" : "Start";
             callGroup.SetEnabled(settingsSoFar.Mode == GameMode.EightBall);
             customGroup.EnableInClassList("hidden", options.Style != PlayStyle.Custom);
             houseRulesSummary.text = MenuText.HouseRules(settingsSoFar);
+            trickGuide.EnableInClassList("invisible", !settingsSoFar.TrickPoints);
         }
 
         private void StartMatch()
         {
-            game.StartMatch(options.ToSettings());
+            MatchSettings settingsNow = options.ToSettings();
+            if (settingsNow.Mode == GameMode.Challenge) challenges.Open(settingsNow, startButton);
+            else game.StartMatch(settingsNow);
         }
 
         private void OpenSettings()
@@ -160,6 +172,7 @@ namespace Billiards.Presentation
         {
             menuCard.EnableInClassList("hidden", isVisible);
             houseRulesCard.EnableInClassList("hidden", !isVisible);
+            trickGuide.EnableInClassList("hidden", !isVisible);
         }
 
         // Escape, sent by UI Toolkit to the focused button.

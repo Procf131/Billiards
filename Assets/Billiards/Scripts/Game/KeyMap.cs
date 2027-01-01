@@ -10,6 +10,7 @@ namespace Billiards.Game
     {
         SwitchView,
         Peek,
+        Look,
         FineAim,
         AimLines,
         Follow,
@@ -28,6 +29,8 @@ namespace Billiards.Game
         Perk1,
         Perk2,
         Perk3,
+        Perk4,
+        Perk5,
         Mute
     }
 
@@ -40,6 +43,7 @@ namespace Billiards.Game
         {
             { GameAction.SwitchView, Key.V },
             { GameAction.Peek, Key.Tab },
+            { GameAction.Look, Key.LeftAlt },
             { GameAction.FineAim, Key.LeftShift },
             { GameAction.AimLines, Key.G },
             { GameAction.Follow, Key.W },
@@ -58,6 +62,8 @@ namespace Billiards.Game
             { GameAction.Perk1, Key.Digit1 },
             { GameAction.Perk2, Key.Digit2 },
             { GameAction.Perk3, Key.Digit3 },
+            { GameAction.Perk4, Key.Digit4 },
+            { GameAction.Perk5, Key.Digit5 },
             { GameAction.Mute, Key.M }
         };
 

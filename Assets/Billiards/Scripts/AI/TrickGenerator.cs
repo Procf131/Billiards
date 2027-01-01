@@ -16,9 +16,23 @@ namespace Billiards.AI
         // Slow enough that the ball has time to curve before it gets there. Tried out in the simulation: this gets
         // around any ball that doesn't sit right in the middle of the way.
         private const float SwerveSpeed = 2.2f;
-        private const float SwerveElevation = 42f;
+        private static readonly float[] SwerveElevations = { 42f, 30f };
+        private static readonly float[] SwerveAimOffs = { 8f, 13f, 18f };
         private static readonly Vector2 SwerveTip = new Vector2(0.7f, -0.3f);
-        private static readonly float[] SwerveAngles = { 8f, -8f, 13f, -13f };
+
+        // The blocker has to leave part of the way open, as a share of the ball diameter.
+        private const float MinOpenShare = 0.35f;
+
+        // Cue angle and speed of short, medium and long jumps. Steeper goes higher, but not as hard.
+        private static readonly (float Angle, float Speed)[] Jumps = { (45f, 3.1f), (36f, 3.8f), (29f, 4.8f) };
+
+        // What the slate gives back of the downward push, and what is left of the forward speed.
+        private const float JumpRise = 0.6f;
+        private const float JumpForward = 0.7f;
+        private const float Gravity = 9.81f;
+
+        private const float MinBankDistance = 3.5f; // in ball diameters
+        private const float MinBankTurn = 30f;
 
         // A direct pot only counts as a trick if it is very thin or very long.
         private const float ThinCutDegrees = 60f;
@@ -76,13 +90,24 @@ namespace Billiards.AI
             foreach (int[] route in Mirror.Routes)
             {
                 if (!Mirror.TryTrace(route, balls[ball].Position, mouth, corners)) continue;
-                if (!AreLaterLegsClear(ball)) continue;
+                if (!AreLaterLegsClear(ball) || !LooksLikeABank(pocket.Center)) continue;
 
                 float opening = ShotGeometry.PocketOpening(mouth - corners[corners.Count - 2], pocket);
                 Vector2 image = Mirror.ImageOfTarget(route, mouth);
                 if (!ShotGeometry.TryAim(balls, cue, ball, image, opening, out PotLine line)) continue;
                 yield return NewTrick(TrickKind.Bank, line, line.ToleranceDegrees, ball, pocketIndex, route.Length);
             }
+        }
+
+        /// <summary>A ball that brushes a cushion, or bounces right at the pocket, impresses nobody.</summary>
+        private bool LooksLikeABank(Vector2 pocket)
+        {
+            for (int i = 1; i + 1 < corners.Count; i++)
+            {
+                if (Vector2.Distance(corners[i], pocket) < MinBankDistance * Table.Spec.BallDiameter) return false;
+                if (Vector2.Angle(corners[i] - corners[i - 1], corners[i + 1] - corners[i]) < MinBankTurn) return false;
+            }
+            return true;
         }
 
         /// <summary>Cue ball off one or two cushions: from behind the last one, its image plays a direct pot.</summary>
@@ -153,7 +178,10 @@ namespace Billiards.AI
                 Vector2 flight = centre + (centre - contact);
                 if (!ShotGeometry.TryAim(balls, cue, first, flight, Table.Spec.BallRadius, out PotLine start, second)) continue;
                 if (Vector2.Dot(start.Direction, last.Direction) <= 0f) continue;
-                yield return NewTrick(TrickKind.Carom, start, last.ToleranceDegrees / start.Leverage, second, pocketIndex);
+
+                TrickShot trick = NewTrick(TrickKind.Carom, start, last.ToleranceDegrees / start.Leverage, second, pocketIndex);
+                trick.SecondContact = centre + toSecond;
+                yield return trick;
             }
         }
 
@@ -169,7 +197,8 @@ namespace Billiards.AI
 
             int blocker = OnlyBlocker(balls[ball].Position, ball);
             if (blocker < 0 || !ShotGeometry.TryFindPot(balls, cue, ball, pocketIndex, out line, blocker)) yield break;
-            foreach (float angle in SwerveAngles) yield return Swerve(line, angle);
+            foreach (TrickShot trick in Swerves(line, blocker)) yield return trick;
+            foreach (TrickShot trick in JumpsOver(line, blocker)) yield return trick;
         }
 
         private static bool IsHardByItself(PotLine line)
@@ -179,19 +208,54 @@ namespace Billiards.AI
         }
 
         /// <summary>
-        /// Side spin with the butt up makes the cue ball curve towards the side that was hit. How far to aim off
-        /// is hard to calculate, so several angles are offered; close to the right one the practice strokes find it.
+        /// Side spin with the butt up makes the cue ball curve towards the side that was hit. Goes around the
+        /// blocker on the side where less of it is in the way. How far to aim off is hard to calculate, but from
+        /// close to the right angle the practice strokes find it.
         /// </summary>
-        private TrickShot Swerve(PotLine line, float angle)
+        private IEnumerable<TrickShot> Swerves(PotLine line, int blocker)
         {
-            line.Direction = ShotGeometry.Rotate(line.Direction, angle);
-            TrickShot trick = NewTrick(TrickKind.Swerve, line, line.ToleranceDegrees * 0.6f, line.Ball, line.Pocket);
-            trick.Shot.Power01 = situation.PowerForSpeed(SwerveSpeed);
-            trick.Shot.RaisedBy = SwerveElevation;
+            Vector2 toBlocker = balls[blocker].Position - cue;
+            float offset = line.Direction.x * toBlocker.y - line.Direction.y * toBlocker.x; // positive = left of the line
+            if (Mathf.Abs(offset) < MinOpenShare * Table.Spec.BallDiameter) yield break;
 
-            // Aimed to the left (positive angle) it has to curve back to the right, and the other way round.
-            trick.Shot.TipOffset = new Vector2(Mathf.Sign(angle) * SwerveTip.x, SwerveTip.y);
-            return trick;
+            // Aimed to the left it has to curve back to the right, and the other way round.
+            float side = offset > 0f ? -1f : 1f;
+            Vector2 straight = line.Direction;
+            foreach (float elevation in SwerveElevations)
+            {
+                foreach (float aimOff in SwerveAimOffs)
+                {
+                    line.Direction = ShotGeometry.Rotate(straight, side * aimOff);
+                    TrickShot trick = NewTrick(TrickKind.Swerve, line, line.ToleranceDegrees * 0.6f, line.Ball, line.Pocket);
+                    trick.Shot.Power01 = situation.PowerForSpeed(SwerveSpeed);
+                    trick.Shot.RaisedBy = elevation;
+                    trick.Shot.TipOffset = new Vector2(side * SwerveTip.x, SwerveTip.y);
+                    yield return trick;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Hit from above, the cue ball bounces off the slate. Only offers jumps that are high enough over the
+        /// blocker and back down before the target: the path of a thrown stone decides both.
+        /// </summary>
+        private IEnumerable<TrickShot> JumpsOver(PotLine line, int blocker)
+        {
+            float toBlocker = Vector2.Dot(balls[blocker].Position - cue, line.Direction);
+            foreach ((float angle, float speed) in Jumps)
+            {
+                float rise = JumpRise * speed * Mathf.Sin(angle * Mathf.Deg2Rad);
+                float forward = JumpForward * speed * Mathf.Cos(angle * Mathf.Deg2Rad);
+                float seconds = toBlocker / forward;
+                float heightOverBlocker = rise * seconds - 0.5f * Gravity * seconds * seconds;
+                float landing = forward * 2f * rise / Gravity;
+                if (heightOverBlocker < Table.Spec.BallDiameter || landing > line.CueDistance) continue;
+
+                TrickShot trick = NewTrick(TrickKind.Jump, line, line.ToleranceDegrees, line.Ball, line.Pocket);
+                trick.Shot.Power01 = situation.PowerForSpeed(speed);
+                trick.Shot.RaisedBy = angle;
+                yield return trick;
+            }
         }
 
         /// <summary>The ball without which the way would be clear, or -1 if there are several.</summary>

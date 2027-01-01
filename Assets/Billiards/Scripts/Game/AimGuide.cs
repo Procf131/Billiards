@@ -44,6 +44,11 @@ namespace Billiards.Game
             suggestionGuide.Draw(look.AccentWidthInPixels, color, color);
         }
 
+        public void HideSuggestion()
+        {
+            suggestionGuide.Hide();
+        }
+
         public void Hide()
         {
             shortGuide.Hide();

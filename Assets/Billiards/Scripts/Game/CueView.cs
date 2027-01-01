@@ -9,6 +9,8 @@ namespace Billiards.Game
     /// </summary>
     public sealed class CueView : MonoBehaviour
     {
+        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+
         // CueStrike.TipOffset of length 1 is half the ball radius off centre.
         private static float MaxTipOffset => Table.Spec.BallRadius * 0.5f;
 
@@ -24,12 +26,39 @@ namespace Billiards.Game
         [Tooltip("How fast the butt comes down again after clearing a ball, in degrees per second. Up is instant.")]
         [SerializeField, Min(1f)] private float lowerSpeed = 90f;
 
+        [Header("When it covers the picture")]
+        [Tooltip("See-through copy of the cue's material. Without one the cue simply disappears.")]
+        [SerializeField] private Material fadedMaterial;
+        [SerializeField, Range(0f, 1f)] private float fadedOpacity = 0.15f;
+
+        private Renderer body;
+        private Material solidMaterial;
+        private MaterialPropertyBlock fade;
+
         private Vector2 cueBall;
         private Vector2 direction;
         private Vector2 spin;
         private float elevation;
         private float strikeStartGap;
         private float strikeTime;
+
+        private void Awake()
+        {
+            body = GetComponentInChildren<Renderer>();
+            solidMaterial = body.sharedMaterial;
+            fade = new MaterialPropertyBlock();
+        }
+
+        /// <param name="visibility">1 = solid, 0 = faded as far as it goes.</param>
+        public void SetVisibility(float visibility)
+        {
+            bool isSolid = visibility >= 0.99f;
+            body.enabled = isSolid || fadedMaterial != null;
+            body.sharedMaterial = isSolid || fadedMaterial == null ? solidMaterial : fadedMaterial;
+
+            fade.SetColor(BaseColor, new Color(1f, 1f, 1f, Mathf.Lerp(fadedOpacity, 1f, visibility)));
+            body.SetPropertyBlock(isSolid ? null : fade);
+        }
 
         /// <param name="cueElevation">Angle to show. Strike.Elevation only holds the part that affects the ball.</param>
         public void Aim(Vector2 cueBallPosition, CueStrike strike, float cueElevation, float power01)

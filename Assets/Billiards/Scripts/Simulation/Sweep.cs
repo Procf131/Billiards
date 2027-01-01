@@ -18,13 +18,28 @@ namespace Billiards.Simulation
         {
             time = 0f;
             float closing = -Vector2.Dot(offset, velocity);
-            if (closing <= MinClosingSpeed * radius) return false;
+            if (!(closing > MinClosingSpeed * radius)) return false; // written so that NaN meets nothing
 
             // Solves |offset + velocity * time| = radius. Written with the miss distance (cross product)
             // instead of the textbook b^2 - 4ac because that stays precise over long distances.
             float speedSqr = velocity.sqrMagnitude;
             float miss = offset.x * velocity.y - offset.y * velocity.x;
             float discriminant = radius * radius * speedSqr - miss * miss;
+            if (discriminant <= 0f) return false;
+
+            time = Mathf.Max(0f, (closing - Mathf.Sqrt(discriminant)) / speedSqr);
+            return true;
+        }
+
+        /// <summary>The same in three dimensions, for balls that jump.</summary>
+        public static bool ToSphere(Vector3 offset, Vector3 velocity, float radius, out float time)
+        {
+            time = 0f;
+            float closing = -Vector3.Dot(offset, velocity);
+            if (!(closing > MinClosingSpeed * radius)) return false; // written so that NaN meets nothing
+
+            float speedSqr = velocity.sqrMagnitude;
+            float discriminant = radius * radius * speedSqr - Vector3.Cross(offset, velocity).sqrMagnitude;
             if (discriminant <= 0f) return false;
 
             time = Mathf.Max(0f, (closing - Mathf.Sqrt(discriminant)) / speedSqr);

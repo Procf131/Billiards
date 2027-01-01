@@ -11,7 +11,7 @@ namespace Billiards.Simulation
         // In degrees: full power up to the first angle, the least from the second one on.
         private const float FreeSwing = 10f;
         private const float Steep = 50f;
-        private const float PowerWhenSteep = 0.45f;
+        private const float PowerWhenSteep = 0.6f; // leaves enough for a jump over a whole ball
 
         // The cue is never quite level. Up to here that is only for the eye, above it something is in the way.
         private const float HarmlessElevation = 8f;

@@ -148,6 +148,51 @@ namespace Billiards.Tests.Simulation
             Assert.That(raised.MaxDraw, Is.EqualTo(level.MaxDraw));
         }
 
+        // The owner's complaint: a ball right behind the cue ball must take the draw away, in relaxed play too.
+        [TestCase(0.07f, false)]
+        [TestCase(0.085f, false)]
+        [TestCase(0.085f, true)]
+        public void DrawOverACloseBall_BecomesAHop(float distance, bool isRealistic)
+        {
+            float back = DrawBack(distance, isRealistic, 2.5f, out float hop);
+
+            Assert.That(back, Is.LessThan(0.02f));
+            Assert.That(hop, Is.InRange(0.005f, 0.06f));
+        }
+
+        [Test]
+        public void DrawWithRoomBehind_StillWorks()
+        {
+            Assert.That(DrawBack(0.25f, false, 2.5f, out _), Is.GreaterThan(0.2f));
+        }
+
+        /// <summary>Plays as much draw as the stance allows at a ball 30 cm ahead. Returns how far the cue ball comes back.</summary>
+        private float DrawBack(float ballBehind, bool isRealistic, float speed, out float highestHop)
+        {
+            table = new TestTable(isRealistic ? PhysicsParams.Realistic : PhysicsParams.Default);
+            table.Simulation.PlaceBall(BallSet.Cue, Vector2.zero);
+            table.Simulation.PlaceBall(5, Vector2.left * ballBehind);
+            table.Simulation.PlaceBall(1, Vector2.right * (0.3f + Table.Spec.BallDiameter));
+
+            Stance stance = StanceJudge.Judge(table.Simulation, Vector2.right, Bridge.Open, true, isRealistic);
+            var tip = new Vector2(0f, -Mathf.Min(1f, stance.MaxDraw));
+            stance = StanceJudge.Judge(table.Simulation, Vector2.right, Bridge.Open, true, isRealistic, tip);
+            table.Strike(Vector2.right, speed, tip, stance.MinElevation);
+
+            float top = 0f;
+            table.RunUntil(() =>
+            {
+                top = Mathf.Max(top, table.Cue.Height);
+                return table.Events.Exists(e => e.Type == SimEventType.BallHitBall);
+            });
+            highestHop = top;
+
+            float contactX = table.Cue.Position.x;
+            table.Simulation.RemoveBall(1);
+            table.RunFor(0.8f);
+            return contactX - table.Cue.Position.x;
+        }
+
         // The swerve in the owner's reference video: hand on the rail, tip as low and right as it goes, about 20 degrees.
         [Test]
         public void SwerveFromTheRail_IsPossible()

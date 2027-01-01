@@ -29,8 +29,13 @@ namespace Billiards.Simulation
         private const float EasyElevation = 6f;
         private const float MaxElevation = 60f;
         private const float RaisedSteadiness = 0.4f;
-        private const float RaisedPower = 0.4f;
-        private const float RaisedDraw = 0.5f;
+        private const float RaisedPower = 0.6f;
+
+        // With a ball or rail in the way the tip can't get low any more. Degrees: full draw up to the first angle,
+        // next to none from the second one on.
+        private const float FullDrawElevation = 8f;
+        private const float NoDrawElevation = 30f;
+        private const float LastBitOfDraw = 0.05f;
 
         // Metres from the outer table edge to the bridge hand.
         private const float StrongSideReach = 0.75f;
@@ -65,7 +70,7 @@ namespace Billiards.Simulation
         }
 
         /// <param name="wanted">Bridge the player picked. The result may hold another one if that is impossible here.</param>
-        /// <param name="limitsApply">False = only the angle that clears balls and rail matters (relaxed play).</param>
+        /// <param name="limitsApply">False = only what is in the way matters: the angle that clears it and the draw it leaves (relaxed play).</param>
         /// <param name="tipOffset">CueStrike.TipOffset. A low tip needs a steeper cue to clear what is behind it.</param>
         /// <param name="raisedTo">Degrees the player raises the cue to by choice. Costs power and steadiness.</param>
         public static Stance Judge(TableSimulation table, Vector2 aimDirection, Bridge wanted, bool rightHanded,
@@ -84,13 +89,15 @@ namespace Billiards.Simulation
             stance.BallInTheWay = overBall > Mathf.Max(overRail, LevelCue) ? ball : -1;
             if (stance.BallInTheWay >= 0 && overBall > EasyElevation) stance.Problems |= StanceProblem.OverBall;
             if (overRail > EasyElevation) stance.Problems |= StanceProblem.OverRail;
-            if (!limitsApply) return stance;
 
             // The limits must not depend on the tip: a lower limit would move the tip, which would move the limit.
             float forced = Mathf.Max(
                 CueClearance.AngleOverRail(cueBall, aim, 0f),
                 CueClearance.AngleOverBalls(table, aim, Vector2.zero, out _));
-            ApplyLimits(ref stance, cueBall, aim, rightHanded, forced, raisedTo);
+            if (limitsApply) ApplyLimits(ref stance, cueBall, aim, rightHanded, forced, raisedTo);
+
+            // Raising the butt by choice still lets the tip get low. Something in the way does not, in any mode.
+            stance.MaxDraw *= Mathf.Lerp(1f, LastBitOfDraw, Mathf.InverseLerp(FullDrawElevation, NoDrawElevation, forced));
             return stance;
         }
 
@@ -113,11 +120,8 @@ namespace Billiards.Simulation
                 * Mathf.Lerp(1f, StretchedSteadiness, stretched);
             stance.MaxPower = limits.Power * Mathf.Lerp(1f, RaisedPower, raised);
             stance.MaxFollow = limits.Follow;
+            stance.MaxDraw = limits.Draw;
             stance.MaxSide = limits.Side;
-
-            // Raising the butt by choice still lets the tip get low. Something in the way does not.
-            float inTheWay = Mathf.InverseLerp(EasyElevation, MaxElevation, forcedElevation);
-            stance.MaxDraw = limits.Draw * Mathf.Lerp(1f, RaisedDraw, inTheWay);
         }
 
         // --- Bridges ---

@@ -38,7 +38,6 @@ namespace Billiards.Presentation
         {
             return game.Paused
                 || game.Stage == TurnStage.Menu
-                || game.Stage == TurnStage.Choosing
                 || game.Stage == TurnStage.RackOver
                 || game.Stage == TurnStage.MatchOver;
         }

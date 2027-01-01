@@ -4,6 +4,7 @@ using Billiards.Core;
 using Billiards.Game;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UIElements;
 
 namespace Billiards.EditorTools
@@ -70,6 +71,23 @@ namespace Billiards.EditorTools
         public static Material LineMaterial()
         {
             return LoadOrCreate($"{SettingsFolder}/Lines.mat", () => new Material(Shader.Find("Sprites/Default")));
+        }
+
+        /// <summary>The cue's own look, but see-through: for views in which the cue would cover everything.</summary>
+        public static Material FadedCue()
+        {
+            return LoadOrCreate($"{SettingsFolder}/FadedCue.mat", () =>
+            {
+                var material = new Material(Load<Material>($"{ArtFolder}/Materials/Cue.mat"));
+                material.SetFloat("_Surface", 1f); // transparent
+                material.SetFloat("_ZWrite", 0f);
+                material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+                material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+                material.SetOverrideTag("RenderType", "Transparent");
+                material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                material.renderQueue = (int)RenderQueue.Transparent;
+                return material;
+            });
         }
 
         public static VisualTreeAsset Hud()

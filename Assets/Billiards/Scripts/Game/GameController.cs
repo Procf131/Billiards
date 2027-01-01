@@ -16,6 +16,7 @@ namespace Billiards.Game
     public sealed class GameController : MonoBehaviour
     {
         private const int ComputerPlayer = 1;
+        private const int PerkCount = 5;
 
         [SerializeField] private PhysicsConfig physics;
         [SerializeField] private CameraRig cameraRig;
@@ -38,6 +39,7 @@ namespace Billiards.Game
         private Shooter shooter;
         private ShotRunner shotRunner;
         private bool paused;
+        private bool isLooking;
 
         public event Action StateChanged;
         public event Action<TurnResult> TurnResolved;
@@ -52,6 +54,9 @@ namespace Billiards.Game
 
         /// <summary>What the last shot earned. Raised after TurnResolved, only in matches with trick points.</summary>
         public event Action<int, IReadOnlyList<TrickAward>> TricksScored;
+
+        /// <summary>A trick shot from the cards has just worked. Time for a big banner.</summary>
+        public event Action<SuggestedShot> TrickSucceeded;
 
         /// <summary>The shooter won help with a streak. It is active for their next shot.</summary>
         public event Action<Perk> PerkWon;
@@ -73,6 +78,9 @@ namespace Billiards.Game
         /// <summary>The computer has to choose, place or shoot.</summary>
         public bool IsComputerTurn => Settings.ComputerPlaysPlayer2 && IsShooterActing && Match.CurrentPlayer == ComputerPlayer;
 
+        /// <summary>How fast the balls run right now: 1 = real time, less in slow motion.</summary>
+        public float TimeFactor => Stage == TurnStage.Simulating ? shotRunner.TimeFactor : 1f;
+
         // --- The stroke being prepared ---
 
         public ShotCall Call => shooter.Call;
@@ -92,11 +100,21 @@ namespace Billiards.Game
         /// <summary>Angle of the cue in degrees: what the stance needs plus what the player adds.</summary>
         public float CueElevation => shooter.Elevation;
 
+        /// <summary>1 = solid, 0 = faded, because it would cover the picture.</summary>
+        public float CueVisibility => cameraRig.CueVisibility(shooter.Elevation);
+
         /// <summary>0 = this tip position is safe, 1 = the tip will slip, in between it depends on the moment of release.</summary>
         public float MiscueRisk => shooter.MiscueRisk;
 
-        /// <summary>The shot that was found for the player who bought that help, or null.</summary>
-        public SuggestedShot? Suggestion => shooter.Suggestion;
+        /// <summary>The cue ball is held up so close that the tip can hit it twice. DoubleHitBall does it; -1 = a cushion.</summary>
+        public bool RisksDoubleHit => shooter.RisksDoubleHit;
+        public int DoubleHitBall => shooter.DoubleHitBall;
+
+        /// <summary>Cards with trick shots for the player who bought that help.</summary>
+        public TrickPlay Tricks => shooter.Tricks;
+
+        /// <summary>The trick on the top card or ready to be played, or null.</summary>
+        public SuggestedShot? Suggestion => Tricks.Current;
 
         /// <summary>CueStrike.TipOffset, limited to what the stance allows. Zero after each shot.</summary>
         public Vector2 Spin
@@ -185,12 +203,25 @@ namespace Billiards.Game
             }
 
             shotInput.SetCursorLocked(ShouldLockCursor());
-            callMarker.Show(Stage == TurnStage.Aiming || Stage == TurnStage.Simulating ? Call.PocketIndex : -1);
-            ballViews.Tick(session.Balls, deltaTime);
+            MarkPockets();
+            ballViews.Tick(session.Balls, deltaTime * TimeFactor);
 
             // Last, because in Sights the camera follows the aim of this frame.
             CameraMode mode = viewControl.ModeFor(Stage, !shotRunner.IsWaitingForTip);
-            cameraRig.Tick(mode, CueBallPosition, shooter.LookDirection, shooter.Elevation, deltaTime);
+            var subject = new CameraSubject
+            {
+                CueBall = Stage == TurnStage.Simulating ? CueBallPosition : TableQueries.CueBallOrSpot(session.Balls),
+                LookDirection = shooter.LookDirection,
+                Action = TableQueries.CentreOfAction(session.Balls),
+                BallTime = deltaTime * TimeFactor
+            };
+            cameraRig.Tick(mode, subject, deltaTime);
+        }
+
+        private void MarkPockets()
+        {
+            bool isShot = Stage == TurnStage.Aiming || Stage == TurnStage.Simulating;
+            callMarker.Show(isShot ? Call.PocketIndex : -1, isShot && session.Has(Perk.MagnetPocket));
         }
 
         // --- Match flow ---
@@ -210,6 +241,7 @@ namespace Billiards.Game
         {
             Paused = false;
             viewControl.Rule = settings.Views;
+            cameraRig.Pace = ShotClock.CameraPace(settings.Speed);
             int firstBreaker = useFixedSeed ? 0 : UnityEngine.Random.Range(0, 2);
             session = new MatchSession(settings, physics.ParametersFor(settings.RealisticCue), firstBreaker);
             RackUp();
@@ -268,11 +300,13 @@ namespace Billiards.Game
             shooter.Stop();
             cueBallPlacement.Hide();
 
+            if (stage == TurnStage.Choosing) shooter.FaceTheShot();
             if (stage == TurnStage.PlacingCueBall) cueBallPlacement.Begin();
+            if (stage == TurnStage.PlacingCueBall) Tricks.Stop(); // they were found for the old position
             if (stage == TurnStage.Aiming)
             {
                 shooter.BeginAiming();
-                if (session.Has(Perk.TrickPlay)) AskForTrickShot();
+                if (session.Has(Perk.TrickPlay) && TrickSpotter != null) Tricks.Search(TrickSpotter);
             }
             NotifyStateChanged();
         }
@@ -282,6 +316,9 @@ namespace Billiards.Game
             session.Balls.Parameters = Physics; // tunable while the game runs
             switch (Stage)
             {
+                case TurnStage.Choosing:
+                    isLooking = shotInput.TickLook(true, deltaTime);
+                    break;
                 case TurnStage.PlacingCueBall:
                     UpdatePlacing(deltaTime);
                     break;
@@ -289,7 +326,9 @@ namespace Billiards.Game
                     UpdateAiming(deltaTime);
                     break;
                 case TurnStage.Simulating:
-                    if (shotRunner.Tick(deltaTime)) EndShot();
+                    bool isHurried = shotInput.IsHurrying(PointerBlocked);
+                    bool isGreatMoment = Tricks.IsAboutToDrop(session.Balls);
+                    if (shotRunner.Tick(Settings.Speed, isHurried, isGreatMoment, deltaTime)) EndShot();
                     break;
             }
         }
@@ -376,7 +415,7 @@ namespace Billiards.Game
 
         private void Play(PlayedShot shot)
         {
-            session.BeginShot();
+            session.BeginShot(shot.Call);
             EnterStage(TurnStage.Simulating); // hides the cue, so the runner has to come after it
             shotRunner.Begin(session.Balls, shot);
         }
@@ -390,7 +429,8 @@ namespace Billiards.Game
 
         private void EndShot()
         {
-            ShotVerdict verdict = session.EndShot(shotRunner.Finish(), shotRunner.Strike, shotRunner.Events);
+            ShotReport report = shotRunner.Finish();
+            ShotVerdict verdict = session.EndShot(report);
             if (verdict.IsUndone)
             {
                 SecondChanceUsed?.Invoke();
@@ -400,6 +440,8 @@ namespace Billiards.Game
             }
 
             TurnResolved?.Invoke(verdict.Result);
+            SuggestedShot? trick = Tricks.Succeeded(report, verdict.Result);
+            if (trick.HasValue) TrickSucceeded?.Invoke(trick.Value);
             if (verdict.Awards.Count > 0) TricksScored?.Invoke(verdict.Earnings.Points, verdict.Awards);
             if (verdict.Earnings.FreePerk.HasValue) PerkWon?.Invoke(verdict.Earnings.FreePerk.Value);
             BeginTurn();
@@ -414,28 +456,21 @@ namespace Billiards.Game
             if (perk == Perk.TrickPlay && TrickSpotter == null) return false;
             if (Perks == null || !Perks.Buy(Match.CurrentPlayer, perk)) return false;
 
-            if (perk == Perk.TrickPlay && Stage == TurnStage.Aiming) AskForTrickShot();
+            if (perk == Perk.TrickPlay && Stage == TurnStage.Aiming) Tricks.Search(TrickSpotter);
             NotifyStateChanged();
             return true;
         }
 
+        // One key per perk, in the order of the enum. The key of a trick that is already bought brings the cards back.
         private void ReadPerkKeys()
         {
-            if (KeyBindings.WasPressed(GameAction.Perk1)) BuyPerk(Perk.LongLines);
-            if (KeyBindings.WasPressed(GameAction.Perk2)) BuyPerk(Perk.TrickPlay);
-            if (KeyBindings.WasPressed(GameAction.Perk3)) BuyPerk(Perk.SteadyHand);
-        }
-
-        private void AskForTrickShot()
-        {
-            int askedAt = ShotNumber;
-            Vector2 cueBall = CueBallPosition;
-            TrickSpotter?.FindTrickShots(shot =>
+            for (int i = 0; i < PerkCount; i++)
             {
-                // The answer can take a while. It is worthless once the shot was played or the cue ball moved.
-                bool isCurrent = Stage == TurnStage.Aiming && ShotNumber == askedAt && CueBallPosition == cueBall;
-                if (isCurrent && !Suggestion.HasValue) shooter.Suggest(shot);
-            });
+                if (!KeyBindings.WasPressed(GameAction.Perk1 + i)) continue;
+                var perk = (Perk)i;
+                if (perk == Perk.TrickPlay && session.Has(perk)) Tricks.Reopen();
+                else BuyPerk(perk);
+            }
         }
 
         // --- View ---
@@ -449,7 +484,9 @@ namespace Billiards.Game
 
         private bool ShouldLockCursor()
         {
-            return View == CameraView.Sights && Stage == TurnStage.Aiming && !paused && !PointerBlocked && !IsComputerTurn;
+            if (View != CameraView.Sights || paused) return false;
+            if (Stage == TurnStage.Choosing) return isLooking; // otherwise the mouse is needed for the buttons
+            return Stage == TurnStage.Aiming && !PointerBlocked && !IsComputerTurn;
         }
 
         // --- For the computer opponent ---

@@ -1,5 +1,7 @@
 using System.IO;
+using System.Linq;
 using Billiards.AI;
+using Billiards.Core;
 using Billiards.Game;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -86,6 +88,8 @@ namespace Billiards.EditorTools
 
             GameObject cue = GameAssets.SpawnArt("Cue");
             cue.transform.SetParent(root.transform);
+            var cueView = cue.AddComponent<CueView>();
+            Wiring.Set(cueView, "fadedMaterial", GameAssets.FadedCue());
 
             var game = root.AddComponent<GameController>();
             Wiring.Set(game, "physics", GameAssets.Physics());
@@ -93,12 +97,23 @@ namespace Billiards.EditorTools
             Wiring.Set(game, "shotInput", input);
             Wiring.Set(game, "cueBallPlacement", placement);
             Wiring.Set(game, "ballViews", balls);
-            Wiring.Set(game, "cueView", cue.AddComponent<CueView>());
+            Wiring.Set(game, "cueView", cueView);
             Wiring.Set(game, "aimGuide", aimGuide);
             Wiring.Set(game, "callMarker", callMarker);
 
             Wiring.Set(Child<ComputerPlayer>(root, "Computer Player"), "controller", game);
+            BuildHand(game, cue.transform);
             return game;
+        }
+
+        private static void BuildHand(GameController game, Transform cue)
+        {
+            GameObject hand = GameAssets.SpawnArt("BridgeHand");
+            hand.transform.SetParent(game.transform);
+            var view = hand.AddComponent<BridgeHandView>();
+            Wiring.Set(view, "game", game);
+            Wiring.Set(view, "cue", cue);
+            Wiring.SetArray(view, "poses", System.Enum.GetNames(typeof(Bridge)).Select(pose => hand.transform.Find(pose).gameObject).ToArray());
         }
 
         private static T Child<T>(GameObject parent, string name) where T : Component

@@ -22,11 +22,11 @@ namespace Billiards.EditorTools
             document.panelSettings = GameAssets.Panel();
             document.visualTreeAsset = GameAssets.Hud();
 
+            SoundPlayer sounds = SoundSceneBuilder.Build(game, Camera.main);
             BuildMatchScreens(hud, document, game);
-            BuildMenus(hud, document, game);
+            BuildTrickHelp(hud, document, game, sounds, BuildMenus(hud, document, game, sounds));
 
-            var buttonSounds = Add<ButtonSounds>(hud, document);
-            Wiring.Set(buttonSounds, "sounds", SoundSceneBuilder.Build(game, Camera.main));
+            Wiring.Set(Add<ButtonSounds>(hud, document), "sounds", sounds);
         }
 
         private static void BuildMatchScreens(GameObject hud, UIDocument document, GameController game)
@@ -36,13 +36,26 @@ namespace Billiards.EditorTools
             Add<ShotControls>(hud, document, game);
             Add<SpinControl>(hud, document, game);
             Add<BridgePicker>(hud, document, game);
-            Wiring.Set(Add<TrickBanner>(hud, document, game), "view", Camera.main);
             Add<ChoicePanel>(hud, document, game);
             Add<HudPointer>(hud, document, game);
             Add<KeyCaps>(hud, document);
         }
 
-        private static void BuildMenus(GameObject hud, UIDocument document, GameController game)
+        private static void BuildTrickHelp(
+            GameObject hud, UIDocument document, GameController game, SoundPlayer sounds, ToastView toast)
+        {
+            Add<TrickCard>(hud, document, game);
+
+            var perks = Add<PerkBar>(hud, document, game);
+            Wiring.Set(perks, "toast", toast);
+            Wiring.Set(perks, "sounds", sounds);
+
+            var banner = Add<TrickBanner>(hud, document, game);
+            Wiring.Set(banner, "view", Camera.main);
+            Wiring.Set(banner, "sounds", sounds);
+        }
+
+        private static ToastView BuildMenus(GameObject hud, UIDocument document, GameController game, SoundPlayer sounds)
         {
             var keeper = hud.AddComponent<RecordKeeper>();
             Wiring.Set(keeper, "game", game);
@@ -51,12 +64,28 @@ namespace Billiards.EditorTools
             Wiring.Set(records, "keeper", keeper);
 
             var toast = Add<ToastView>(hud, document, game);
-            Wiring.Set(Add<PerkBar>(hud, document, game), "toast", toast);
             SettingsPanel settings = BuildSettings(hud, document, toast);
             Wiring.Set(Add<PauseMenu>(hud, document, game), "settings", settings);
             var menu = Add<MainMenu>(hud, document, game);
             Wiring.Set(menu, "settings", settings);
             Wiring.Set(menu, "records", records);
+            Wiring.Set(menu, "challenges", BuildChallenges(hud, document, game, sounds));
+            return toast;
+        }
+
+        private static ChallengeMenu BuildChallenges(
+            GameObject hud, UIDocument document, GameController game, SoundPlayer sounds)
+        {
+            var keeper = hud.AddComponent<ChallengeKeeper>();
+            Wiring.Set(keeper, "game", game);
+            var menu = Add<ChallengeMenu>(hud, document, game);
+            Wiring.Set(menu, "keeper", keeper);
+
+            var challengeHud = Add<ChallengeHud>(hud, document, game);
+            Wiring.Set(challengeHud, "keeper", keeper);
+            Wiring.Set(challengeHud, "menu", menu);
+            Wiring.Set(challengeHud, "sounds", sounds);
+            return menu;
         }
 
         private static SettingsPanel BuildSettings(GameObject hud, UIDocument document, ToastView toast)

@@ -29,7 +29,13 @@ namespace Billiards.EditorTools
         {
             Directory.CreateDirectory(Folder);
             Written.Clear();
+            WriteAll();
+            DeleteOthers();
+            AssetDatabase.Refresh(); // one import for all files, and SoundImportSettings decides how
+        }
 
+        private static void WriteAll()
+        {
             BuildStrengths("ball_hit", SoundRecipes.BallHit);
             BuildStrengths("cue_strike", SoundRecipes.CueStrike);
             BuildStrengths("cushion", SoundRecipes.Cushion);
@@ -48,7 +54,6 @@ namespace Billiards.EditorTools
             Build("streak", SoundRecipes.Streak());
             Build("roll_loop", SoundRecipes.RollLoop());
             Build("room_tone_loop", SoundRecipes.RoomToneLoop());
-            DeleteOthers();
         }
 
         private static void BuildStrengths(string name, Func<float, Random, float[]> recipe)
@@ -69,8 +74,6 @@ namespace Billiards.EditorTools
         {
             string path = $"{Folder}/{name}.wav";
             File.WriteAllBytes(path, WavFile.Encode(samples, Synth.SampleRate));
-            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
-            ConfigureImport((AudioImporter)AssetImporter.GetAtPath(path));
             Written.Add(path);
         }
 
@@ -82,18 +85,6 @@ namespace Billiards.EditorTools
                 string path = file.Replace('\\', '/');
                 if (!Written.Contains(path)) AssetDatabase.DeleteAsset(path);
             }
-        }
-
-        // Uncompressed: compression would smear the sharp attacks and could open the seams of the loops.
-        // All sounds together are about 5 MB.
-        private static void ConfigureImport(AudioImporter importer)
-        {
-            AudioImporterSampleSettings settings = importer.defaultSampleSettings;
-            settings.loadType = AudioClipLoadType.DecompressOnLoad;
-            settings.compressionFormat = AudioCompressionFormat.PCM;
-            settings.preloadAudioData = true;
-            importer.defaultSampleSettings = settings;
-            importer.SaveAndReimport();
         }
     }
 }

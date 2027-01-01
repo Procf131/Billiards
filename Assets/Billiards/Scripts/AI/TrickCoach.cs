@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Concurrent;
 using Billiards.Core;
 using Billiards.Game;
 using UnityEngine;
@@ -12,12 +13,12 @@ namespace Billiards.AI
     /// </summary>
     internal sealed class TrickCoach : ITrickSpotter
     {
-        private const float MillisecondsPerFrame = 6f;
         private const float MaxSeconds = 1.5f;
 
         private readonly GameController controller;
         private readonly MonoBehaviour host;
         private Coroutine search;
+        private BackgroundWork working;
 
         public TrickCoach(GameController controller, MonoBehaviour host)
         {
@@ -28,6 +29,7 @@ namespace Billiards.AI
         public void FindTrickShots(Action<SuggestedShot> found)
         {
             if (search != null) host.StopCoroutine(search);
+            working?.Stop();
             search = host.StartCoroutine(Search(found));
         }
 
@@ -36,21 +38,28 @@ namespace Billiards.AI
             var balls = new BallState[BallSet.Count];
             for (int id = 0; id < balls.Length; id++) balls[id] = controller.GetBall(id);
 
-            var spotter = new TrickSpotter(ComputerPlayer.LookAt(controller, balls, false));
-            IEnumerator work = spotter.Search();
-            bool isWorking = true;
-            int reported = 0;
-            for (float elapsed = 0f; isWorking && elapsed < MaxSeconds; elapsed += Time.deltaTime)
+            // The search runs on another core and hands over finished tricks through a queue made for that.
+            Situation situation = ComputerPlayer.LookAt(controller, balls, false);
+            var spotter = new TrickSpotter(situation);
+            var results = new ConcurrentQueue<TrickShot>();
+            int passedOn = 0;
+            working = new BackgroundWork(spotter.Search(), () =>
             {
-                isWorking = FrameBudget.Run(work, MillisecondsPerFrame);
+                while (passedOn < spotter.Found.Count) results.Enqueue(spotter.Found[passedOn++]);
+            });
 
-                // One by one as they turn up, so that the player doesn't have to wait for all of them.
-                while (reported < spotter.Found.Count) found(ToSuggestion(spotter.Found[reported++]));
+            BackgroundWork mine = working;
+            for (float elapsed = 0f; !mine.IsDone && elapsed < MaxSeconds; elapsed += Time.deltaTime)
+            {
                 yield return null;
+                while (results.TryDequeue(out TrickShot trick)) found(ToSuggestion(situation, trick));
             }
+            mine.Stop();
+            while (results.TryDequeue(out TrickShot trick)) found(ToSuggestion(situation, trick));
+            if (mine.Error != null) Debug.LogException(mine.Error, host);
         }
 
-        private SuggestedShot ToSuggestion(TrickShot trick)
+        private static SuggestedShot ToSuggestion(Situation situation, TrickShot trick)
         {
             ShotCandidate shot = trick.Shot;
             return new SuggestedShot
@@ -60,13 +69,7 @@ namespace Billiards.AI
                 PocketIndex = shot.Call.PocketIndex,
                 Stars = trick.Stars,
                 Points = trick.Points,
-                Strike = new CueStrike
-                {
-                    Direction = shot.Direction,
-                    Speed = controller.SpeedForPower(shot.Power01),
-                    TipOffset = shot.TipOffset,
-                    Elevation = shot.StrikeElevation
-                },
+                Strike = situation.StrikeFor(shot),
                 Call = shot.Call,
                 Power01 = shot.Power01,
                 PowerTolerance = trick.PowerTolerance,

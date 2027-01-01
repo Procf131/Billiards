@@ -50,7 +50,8 @@ namespace Billiards.Presentation
         private void Refresh()
         {
             bool matchOver = game.Stage == TurnStage.MatchOver;
-            if (!matchOver && game.Stage != TurnStage.RackOver)
+            bool isOver = matchOver || game.Stage == TurnStage.RackOver;
+            if (!isOver || game.Settings.Mode == GameMode.Challenge) // ChallengeHud shows its own result
             {
                 dialog.Close();
                 return;

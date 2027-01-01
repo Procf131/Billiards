@@ -14,7 +14,7 @@ namespace Billiards.Simulation
 
         public static bool IsMoving(in BallState ball)
         {
-            return ball.Velocity.sqrMagnitude != 0f || ball.AngularVelocity.sqrMagnitude != 0f;
+            return ball.Velocity.sqrMagnitude != 0f || ball.AngularVelocity.sqrMagnitude != 0f || BallFlight.IsAirborne(ball);
         }
 
         /// <summary>Skids until the contact point stops slipping, then rolls for the rest of the step.</summary>
@@ -36,6 +36,14 @@ namespace Billiards.Simulation
         {
             Vector3 w = ball.AngularVelocity;
             return ball.Velocity + new Vector2(w.z, -w.x) * Table.Spec.BallRadius;
+        }
+
+        /// <summary>A short hard press against the cloth: skids at once by at most this much speed.</summary>
+        public static void Rub(ref BallState ball, float maxSpeedChange)
+        {
+            Vector2 slip = SlipVelocity(ball);
+            float slipSpeed = slip.magnitude;
+            if (slipSpeed > 0f) Skid(ref ball, slip / slipSpeed, Mathf.Min(slipSpeed * 2f / 7f, maxSpeedChange));
         }
 
         private static void Skid(ref BallState ball, Vector2 slipDirection, float speedChange)

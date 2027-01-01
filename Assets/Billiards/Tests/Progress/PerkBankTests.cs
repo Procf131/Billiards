@@ -193,6 +193,15 @@ namespace Billiards.Tests.Progress
         }
 
         [Test]
+        public void RewardTableAgreesWithWhatIsWon()
+        {
+            for (int streak = 1; streak <= 9; streak++)
+            {
+                Assert.That(Pot(0).FreePerk, Is.EqualTo(PerkBank.RewardAt(streak)), "streak " + streak);
+            }
+        }
+
+        [Test]
         public void WonPerkIsActiveForTheNextShotAndCostsNothing()
         {
             Pot(0);

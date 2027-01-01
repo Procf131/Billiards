@@ -7,7 +7,10 @@ namespace Billiards.Core
     {
         EightBall,
         NineBall,
-        Snooker
+        Snooker,
+
+        /// <summary>One player, a fixed layout and a goal. The level is MatchSettings.Level.</summary>
+        Challenge
     }
 
     /// <summary>8-ball: for which shots the player has to name the pocket.</summary>
@@ -94,6 +97,9 @@ namespace Billiards.Core
 
         public GameSpeed Speed;
 
+        /// <summary>Challenge mode only: which level, counted from 0.</summary>
+        public int Level;
+
         /// <summary>Racks (frames in snooker) needed to win the match.</summary>
         public int RaceTo;
 
@@ -143,6 +149,9 @@ namespace Billiards.Core
 
         /// <summary>Snooker without reds: the colours in order of value.</summary>
         Colours,
+
+        /// <summary>Solving a challenge level.</summary>
+        Challenge,
         RackOver
     }
 
@@ -178,7 +187,10 @@ namespace Billiards.Core
         DoubleHit,
 
         /// <summary>A ball left the table.</summary>
-        BallOffTable
+        BallOffTable,
+
+        /// <summary>Snooker: the cue ball flew over a ball before it hit one.</summary>
+        JumpShot
     }
 
     /// <summary>Why the rack ended. The first two are wins by the shooter, the rest are losses.</summary>
@@ -193,7 +205,11 @@ namespace Billiards.Core
         ThreeFouls,
 
         /// <summary>Snooker: more points when the last ball was gone. The winner need not be the shooter.</summary>
-        MorePoints
+        MorePoints,
+
+        /// <summary>Challenge: every target ball is down within the allowed shots.</summary>
+        ChallengeSolved,
+        ChallengeFailed
     }
 
     /// <summary>Options the rules sometimes give the current player before the next shot.</summary>
@@ -243,6 +259,23 @@ namespace Billiards.Core
         public static ShotCall None => new ShotCall { BallId = -1, PocketIndex = -1 };
     }
 
+    /// <summary>What was special about a shot. Several can apply.</summary>
+    [System.Flags]
+    public enum Trick
+    {
+        None = 0,
+        LongPot = 1,
+        ThinCut = 2,
+        RailRunner = 4,
+        Combination = 8,
+        Carom = 16,
+        Bank = 32,
+        DoubleBank = 64,
+        Kick = 128,
+        Jump = 256,
+        Swerve = 512
+    }
+
     /// <summary>What physically happened in one shot, without any judgement about rules.</summary>
     public sealed class ShotReport
     {
@@ -280,6 +313,11 @@ namespace Billiards.Core
         public readonly List<int> OffTable = new List<int>();
 
         public bool DoubleHit;
+
+        /// <summary>
+        /// Recognised by ShotRecorder. Jump, kick and swerve describe the stroke, the others how a ball was potted.
+        /// </summary>
+        public Trick Tricks;
 
         /// <summary>Pocket the ball fell into, or -1.</summary>
         public int PocketOf(int ballId)
@@ -332,6 +370,10 @@ namespace Billiards.Core
         /// from it. Always -1 in pool.
         /// </summary>
         public int TouchingBall;
+
+        /// <summary>Challenge: shots still allowed, and the stars earned once it is solved (1-3).</summary>
+        public int ShotsLeft;
+        public int Stars;
 
         /// <summary>Bit n is set when ball n is off the table for good, or not part of this game at all.</summary>
         public int PocketedMask;

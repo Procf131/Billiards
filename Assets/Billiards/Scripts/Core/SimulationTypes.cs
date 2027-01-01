@@ -118,6 +118,9 @@ namespace Billiards.Core
         /// <summary>A jumping ball came down on the cloth. Speed is the vertical impact speed.</summary>
         BallLanded,
 
+        /// <summary>A ball in the air flew over another one (OtherId) without touching it.</summary>
+        BallPassedOver,
+
         /// <summary>A ball flew over the rail. It is out of play.</summary>
         BallOffTable,
 
@@ -134,7 +137,7 @@ namespace Billiards.Core
         public SimEventType Type;
         public int BallId;
 
-        /// <summary>Second ball for BallHitBall, pocket index for BallPocketed, otherwise -1.</summary>
+        /// <summary>Second ball for BallHitBall and BallPassedOver, pocket index for BallPocketed, otherwise -1.</summary>
         public int OtherId;
 
         /// <summary>Contact point (pocket centre for BallPocketed) in table space.</summary>

@@ -48,7 +48,12 @@ namespace Billiards.Presentation
             MatchSnapshot match = game.Match;
             MatchSettings settings = game.Settings;
             modeName = MenuText.ModeName(settings);
-            for (int player = 0; player < players.Length; player++) ShowPlayer(player, match, settings);
+            bool isChallenge = settings.Mode == GameMode.Challenge; // has panels of its own, see ChallengeHud
+            for (int player = 0; player < players.Length; player++)
+            {
+                players[player].SetVisible(!isChallenge);
+                if (!isChallenge) ShowPlayer(player, match, settings);
+            }
 
             bool isNineBall = settings.Mode == GameMode.NineBall;
             nineBallRow.SetVisible(isNineBall);

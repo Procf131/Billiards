@@ -21,8 +21,11 @@ namespace Billiards.AI
         public const float MinAimTolerance = 0.05f;
         public const float MinPowerTolerance = 0.03f;
 
+        private const float MinCaromTolerance = 0.12f;
+
         private const float MaxCorrection = 3f;
-        private const int MaxAttempts = 6;
+        private const float FirstCorrection = 0.15f;
+        private const int MaxAttempts = 8;
 
         // Steps to both sides, small at first because most windows are small.
         private static readonly float[] AimSteps = { 0.05f, 0.12f, 0.25f, 0.4f, 0.6f };
@@ -40,7 +43,7 @@ namespace Billiards.AI
         // Results of the last ZeroIn and MeasureWindow; iterators can't return values.
         private bool isReachable;
         private bool isSolved;
-        private ShotCandidate solved;
+        private TrickShot solved;
         private float windowCentre;
         private float windowHalf;
 
@@ -63,7 +66,7 @@ namespace Billiards.AI
             {
                 for (int pocket = 0; pocket < Table.Geometry.Pockets.Length; pocket++)
                 {
-                    ideas.AddRange(generator.For(ball, pocket).Where(idea => idea.AimTolerance >= MinAimTolerance));
+                    ideas.AddRange(generator.For(ball, pocket).Where(IsWorthTrying));
                     yield return null;
                 }
             }
@@ -89,6 +92,12 @@ namespace Billiards.AI
                 IEnumerator trial = TryIdea(idea);
                 while (trial.MoveNext()) yield return null;
             }
+        }
+
+        /// <summary>Caroms hardly ever work out when the estimate is already tight; the others often do.</summary>
+        private static bool IsWorthTrying(TrickShot idea)
+        {
+            return idea.AimTolerance >= (idea.Kind == TrickKind.Carom ? MinCaromTolerance : MinAimTolerance);
         }
 
         // Spectacular beats safe, but something that hardly ever works isn't worth the time to try it out.
@@ -120,85 +129,86 @@ namespace Billiards.AI
         private IEnumerator TryIdea(TrickShot idea)
         {
             int before = found.Count;
+            float speed = situation.SpeedForPower(idea.Shot.Power01);
             foreach (float factor in SpeedFactors)
             {
-                ShotCandidate shot = idea.Shot;
-                shot.Power01 = situation.PowerForSpeed(situation.SpeedForPower(shot.Power01) * factor);
-                idea.Shot = hand.TakeStance(shot);
-
+                idea.Shot.Power01 = situation.PowerForSpeed(speed * factor);
                 IEnumerator trial = TryAtThisSpeed(idea);
                 while (trial.MoveNext()) yield return null;
                 if (found.Count > before || !isReachable) yield break;
-                idea.Shot = shot;
             }
         }
 
-        private IEnumerator TryAtThisSpeed(TrickShot idea)
+        private IEnumerator TryAtThisSpeed(TrickShot trick)
         {
-            IEnumerator aiming = ZeroIn(idea);
+            trick.Shot = hand.TakeStance(trick.Shot);
+            if (trick.Shot.RisksDoubleHit) yield break;
+
+            IEnumerator aiming = ZeroIn(trick);
             while (aiming.MoveNext()) yield return null;
             if (!isSolved) yield break;
-            ShotCandidate shot = solved;
+            trick = solved;
 
-            IEnumerator measuring = MeasureWindow(idea.Banks, power => WithPower(shot, power), PowerSteps);
+            IEnumerator measuring = MeasureWindow(trick, WithPower, PowerSteps);
             while (measuring.MoveNext()) yield return null;
             if (windowHalf < MinPowerTolerance) yield break;
-            idea.PowerTolerance = windowHalf;
-            shot = WithPower(shot, windowCentre);
+            trick = WithPower(trick, windowCentre);
+            trick.PowerTolerance = windowHalf;
 
-            measuring = MeasureWindow(idea.Banks, degrees => Turned(shot, degrees), AimSteps);
+            measuring = MeasureWindow(trick, Turned, AimSteps);
             while (measuring.MoveNext()) yield return null;
             if (windowHalf < MinAimTolerance) yield break;
-            idea.AimTolerance = windowHalf;
-            idea.Shot = Turned(shot, windowCentre);
+            trick = Turned(trick, windowCentre);
+            trick.AimTolerance = windowHalf;
 
-            IEnumerator play = simulator.Play(idea.Shot);
+            IEnumerator play = simulator.Play(trick.Shot, true);
             while (play.MoveNext()) yield return null;
-            AddIfRewarded(idea);
+            AddIfRewarded(trick);
         }
 
         /// <summary>
         /// Like zeroing in a gun: fire, fire again a little to the side, and work out from the two misses where to
         /// aim. Starts with the practice strokes, which already send the first ball the right way.
         /// </summary>
-        private IEnumerator ZeroIn(TrickShot idea)
+        private IEnumerator ZeroIn(TrickShot trick)
         {
             isSolved = false;
-            IEnumerator practice = simulator.Practise(idea.Shot);
+            IEnumerator practice = simulator.Practise(trick.Shot);
             while (practice.MoveNext()) yield return null;
             isReachable = simulator.AimIsGood;
             if (!isReachable) yield break;
-            ShotCandidate shot = simulator.Shot;
+            trick.Shot = simulator.Shot;
 
-            float lastMiss = float.MaxValue;
-            float turn = 0.15f;
+            float turn = 0f;
+            float lastMiss = 0f;
+            bool lastReached = false;
             for (int i = 0; i < MaxAttempts; i++)
             {
-                IEnumerator attempt = simulator.TryCall(shot, idea.Banks);
+                IEnumerator attempt = simulator.TryCall(trick);
                 while (attempt.MoveNext()) yield return null;
                 if (simulator.MadeCall)
                 {
                     isSolved = true;
-                    solved = shot;
+                    solved = trick;
                     yield break;
                 }
+                if (simulator.Miss == float.MaxValue) yield break; // nothing got near its goal
 
-                float miss = simulator.Miss;
-                if (miss == float.MaxValue) yield break; // the ball was never touched
-                if (i > 0)
-                {
-                    float change = miss - lastMiss;
-                    if (Mathf.Abs(change) < 0.0005f) yield break;
-                    turn *= -miss / change;
-                    if (Mathf.Abs(turn) > MaxCorrection) yield break;
-                }
-                lastMiss = miss;
-                shot = Turned(shot, turn);
+                // Two misses only compare if they measure the same ball.
+                bool canCompare = i > 0 && simulator.ReachedCalledBall == lastReached;
+                float change = simulator.Miss - lastMiss;
+                if (canCompare && Mathf.Abs(change) < 0.0005f) yield break;
+                turn = canCompare ? -simulator.Miss * turn / change : FirstCorrection;
+                if (Mathf.Abs(turn) > MaxCorrection) yield break;
+
+                lastMiss = simulator.Miss;
+                lastReached = simulator.ReachedCalledBall;
+                trick = Turned(trick, turn);
             }
         }
 
         /// <summary>Walks away from a shot that works, to both sides, until it stops working.</summary>
-        private IEnumerator MeasureWindow(int banks, Func<float, ShotCandidate> vary, float[] steps)
+        private IEnumerator MeasureWindow(TrickShot trick, Func<TrickShot, float, TrickShot> vary, float[] steps)
         {
             float low = 0f;
             float high = 0f;
@@ -206,7 +216,7 @@ namespace Billiards.AI
             {
                 foreach (float step in steps)
                 {
-                    IEnumerator attempt = simulator.TryCall(vary(side * step), banks);
+                    IEnumerator attempt = simulator.TryCall(vary(trick, side * step));
                     while (attempt.MoveNext()) yield return null;
                     if (!simulator.MadeCall) break;
                     if (side < 0) low = -step;
@@ -220,7 +230,7 @@ namespace Billiards.AI
         private void AddIfRewarded(TrickShot trick)
         {
             TurnResult result = situation.Rules.Clone().Resolve(simulator.Report);
-            List<TrickAward> awards = TrickScorer.Score(simulator.History, simulator.Stroke, simulator.Report, result);
+            List<TrickAward> awards = TrickScorer.Score(simulator.Report, result);
             if (awards.Count == 0) return; // not legal, or nothing special after all
 
             // Named after what it earns most for, so that the card and the banner afterwards agree.
@@ -237,16 +247,16 @@ namespace Billiards.AI
             return isForgiving ? 1 : isTouchy ? 3 : 2;
         }
 
-        private static ShotCandidate Turned(ShotCandidate shot, float degrees)
+        private static TrickShot Turned(TrickShot trick, float degrees)
         {
-            shot.Direction = ShotGeometry.Rotate(shot.Direction, degrees);
-            return shot;
+            trick.Shot.Direction = ShotGeometry.Rotate(trick.Shot.Direction, degrees);
+            return trick;
         }
 
-        private static ShotCandidate WithPower(ShotCandidate shot, float change)
+        private static TrickShot WithPower(TrickShot trick, float change)
         {
-            shot.Power01 = Mathf.Clamp(shot.Power01 + change, 0.01f, shot.Stance.MaxPower);
-            return shot;
+            trick.Shot.Power01 = Mathf.Clamp(trick.Shot.Power01 + change, 0.01f, trick.Shot.Stance.MaxPower);
+            return trick;
         }
     }
 }

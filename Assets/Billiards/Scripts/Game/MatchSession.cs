@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using Billiards.Core;
 using Billiards.Progress;
 using Billiards.Rules;
@@ -13,6 +12,8 @@ namespace Billiards.Game
     /// </summary>
     internal sealed class MatchSession
     {
+        private const float MagnetScale = 1.6f;
+
         private readonly PhysicsParams physics;
         private readonly MatchScore score;
         private readonly ShotUndo undo = new ShotUndo();
@@ -82,19 +83,20 @@ namespace Billiards.Game
         }
 
         /// <summary>Call before the cue ball is struck.</summary>
-        public void BeginShot()
+        public void BeginShot(ShotCall call)
         {
             ShotNumber++;
             undo.Save(Balls, Rules);
+            if (Has(Perk.MagnetPocket)) Balls.HelpPocket(call.PocketIndex, MagnetScale); // without a call every pocket helps
         }
 
         /// <summary>Lets the referee judge a finished shot and carries out what he says, unless a second chance takes it back.</summary>
-        public ShotVerdict EndShot(ShotReport report, CueStrike strike, IReadOnlyList<SimEvent> events)
+        public ShotVerdict EndShot(ShotReport report)
         {
             var verdict = new ShotVerdict { Result = Rules.Resolve(report), Awards = Array.Empty<TrickAward>() };
             if (Perks != null)
             {
-                verdict.Awards = TrickScorer.Score(events, strike, report, verdict.Result);
+                verdict.Awards = TrickScorer.Score(report, verdict.Result);
                 verdict.Earnings = Perks.EndShot(verdict.Result, report.Call, verdict.Awards);
             }
 

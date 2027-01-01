@@ -52,6 +52,11 @@ namespace Billiards.Presentation
             AddPainted(trickRow, streakMeter);
         }
 
+        public void SetVisible(bool isVisible)
+        {
+            root.EnableInClassList("hidden", !isVisible);
+        }
+
         public void ShowTurn(string playerName, bool isActive)
         {
             nameLabel.text = playerName;

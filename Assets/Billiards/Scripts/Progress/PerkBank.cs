@@ -81,6 +81,12 @@ namespace Billiards.Progress
             return Prices[(int)perk];
         }
 
+        /// <summary>The perk a player wins with this many successful shots in a row, if any.</summary>
+        public static Perk? RewardAt(int streak)
+        {
+            return StreakRewards.TryGetValue(streak, out Perk reward) ? reward : (Perk?)null;
+        }
+
         /// <summary>False for help that would do nothing in this match.</summary>
         public bool IsOffered(Perk perk)
         {
@@ -149,11 +155,8 @@ namespace Billiards.Progress
             earnings.Points = Mathf.RoundToInt(WorthOf(awards, earnings.TricksCountDouble) * MultiplierOf(shooter));
             points[shooter] += earnings.Points;
             streaks[shooter]++;
-            if (StreakRewards.TryGetValue(streaks[shooter], out Perk reward))
-            {
-                active[shooter].Add(reward);
-                earnings.FreePerk = reward;
-            }
+            earnings.FreePerk = RewardAt(streaks[shooter]);
+            if (earnings.FreePerk.HasValue) active[shooter].Add(earnings.FreePerk.Value);
             return earnings;
         }
 

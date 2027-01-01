@@ -48,6 +48,7 @@ namespace Billiards.AI
             shot.TipOffset.y = Mathf.Clamp(shot.TipOffset.y, -stance.MaxDraw, stance.MaxFollow);
             shot.TipOffset = Vector2.ClampMagnitude(shot.TipOffset, 1f); // further out the tip slips off
             shot.ErrorScale = ErrorScale(stance, cueAngle);
+            shot.RisksDoubleHit = CueImpact.RisksDoubleHit(table, situation.StrikeFor(shot));
             return shot;
         }
 

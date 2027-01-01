@@ -18,6 +18,7 @@ namespace Billiards.Game
         private const float PreviewPower = 0.45f;
 
         private readonly ShotInput input;
+        private readonly CameraRig cameraRig;
         private readonly CueView cueView;
         private readonly AimGuide aimGuide;
         private readonly CallControls callControls;
@@ -26,6 +27,7 @@ namespace Billiards.Game
         private readonly PocketCall pocketCall = new PocketCall();
         private readonly StrokeSetup stroke = new StrokeSetup();
         private readonly CueSway sway = new CueSway();
+        private readonly TrickPlay tricks = new TrickPlay();
 
         // Each player decides for their own turns.
         private readonly bool[] linesHidden = new bool[2];
@@ -36,10 +38,12 @@ namespace Billiards.Game
         public Shooter(ShotInput input, CameraRig cameraRig, CueView cueView, AimGuide aimGuide, Func<float, float> speedForPower)
         {
             this.input = input;
+            this.cameraRig = cameraRig;
             this.cueView = cueView;
             this.aimGuide = aimGuide;
             this.speedForPower = speedForPower;
             callControls = new CallControls(pocketCall, cameraRig);
+            tricks.Changed += ShowTrick;
             isLegalTarget = ballId => Call.PushOut || match.Rules.IsLegalFirstContact(ballId);
         }
 
@@ -56,8 +60,12 @@ namespace Billiards.Game
         /// <summary>Where the camera looks. It stays calm while the cue sways.</summary>
         public Vector2 LookDirection { get; private set; } = Vector2.right;
 
-        /// <summary>A shot somebody recommends, or null.</summary>
-        public SuggestedShot? Suggestion { get; private set; }
+        /// <summary>Offers of trick shots for the player who bought that help.</summary>
+        public TrickPlay Tricks => tricks;
+
+        /// <summary>The cue ball is held up so close that the tip can hit it twice, and the ball that does it (-1 = a cushion).</summary>
+        public bool RisksDoubleHit { get; private set; }
+        public int DoubleHitBall { get; private set; } = -1;
 
         /// <summary>0 = this tip position is safe, 1 = the tip will slip, in between it depends on the moment of release.</summary>
         public float MiscueRisk
@@ -121,6 +129,7 @@ namespace Billiards.Game
         public void BeginTurn(MatchSession session)
         {
             match = session;
+            tricks.Stop(); // not earlier: the trick has to be known until its shot was judged
             pocketCall.BeginTurn(match.Snapshot, match.Settings.Calls);
             stroke.Reset();
             stroke.Bridge = bridges[Player];
@@ -128,9 +137,15 @@ namespace Billiards.Game
 
         public void BeginAiming()
         {
+            FaceTheShot();
+            input.BeginAiming(stroke.Direction);
+        }
+
+        /// <summary>Turns towards a sensible target, for aiming or just for looking at the table.</summary>
+        public void FaceTheShot()
+        {
             AimAt(TableQueries.DirectionToNearestLegalBall(match.Balls, match.Rules));
             LookDirection = stroke.Direction;
-            input.BeginAiming(stroke.Direction);
         }
 
         /// <summary>Puts cue and lines away. The call stays, because the pocket is marked until the shot is over.</summary>
@@ -140,7 +155,8 @@ namespace Billiards.Game
             stroke.TipWander = Vector2.zero;
             sway.Reset();
             input.StopCharging();
-            Suggestion = null;
+            RisksDoubleHit = false;
+            DoubleHitBall = -1;
             cueView.Hide();
             aimGuide.Hide();
         }
@@ -155,12 +171,30 @@ namespace Billiards.Game
         /// <summary>Reads mouse and keys. Returns true on the frame the player releases a shot.</summary>
         public bool Read(CameraView view, bool pointerBlocked, float deltaTime)
         {
+            tricks.Tick(deltaTime);
+            if (tricks.Stage == TrickStage.Choosing)
+            {
+                ReadCards(pointerBlocked);
+                return false;
+            }
+
             if (!input.IsCharging) ReadCall(view, pointerBlocked); // while charging, RMB cancels instead
             ReadCueKeys(deltaTime);
             if (!pocketCall.IsMissing || !input.IsStartingShot(pointerBlocked)) return ReadAim(view, pointerBlocked, deltaTime);
 
             Refused?.Invoke(ShotRefusal.PocketNotCalled);
             return false;
+        }
+
+        // While the cards are open, mouse and pocket keys belong to them.
+        private void ReadCards(bool pointerBlocked)
+        {
+            int step = KeyBindings.PocketStep - input.WheelStep;
+            if (step != 0) tricks.Flip(step);
+
+            bool isClicked = input.IsStartingShot(pointerBlocked);
+            if (isClicked || KeyBindings.Accept) tricks.Accept();
+            else if (input.IsCancelling(pointerBlocked)) tricks.Dismiss();
         }
 
         private void ReadCall(CameraView view, bool pointerBlocked)
@@ -185,14 +219,16 @@ namespace Billiards.Game
 
         private bool ReadAim(CameraView view, bool pointerBlocked, float deltaTime)
         {
-            bool isReleased = input.Tick(CueBall, view, pointerBlocked, out float power);
+            bool isLooking = input.TickLook(false, deltaTime);
+            float power = 0f;
+            bool isReleased = !isLooking && input.Tick(CueBall, view, pointerBlocked, out power);
             stroke.NeverSlips = match.Has(Perk.SteadyHand);
             if (input.IsPulling) sway.Tick(stroke.NeverSlips ? 1f : stroke.Stance.Steadiness, deltaTime);
             else if (!isReleased) sway.Reset(); // a released shot goes exactly where the cue was last seen
             stroke.TipWander = sway.TipWander;
 
             LookDirection = input.Direction;
-            AimAt(sway.Apply(input.Direction));
+            AimAt(tricks.Snap(sway.Apply(input.Direction)));
             stroke.Power = isReleased ? power : input.Power01;
             return isReleased;
         }
@@ -213,12 +249,33 @@ namespace Billiards.Game
             Changed?.Invoke();
         }
 
-        /// <summary>Shows a recommended shot next to the player's own lines, and calls its pocket if a call is needed.</summary>
-        public void Suggest(SuggestedShot shot)
+        // Every card turns the cue to its line. An accepted one also sets everything the player would have to set.
+        private void ShowTrick()
         {
-            Suggestion = shot;
-            if (pocketCall.IsMissing) pocketCall.Set(new ShotCall { PocketIndex = shot.PocketIndex }); // can still be changed
+            if (tricks.Current.HasValue)
+            {
+                SuggestedShot trick = tricks.Current.Value;
+                AimAt(trick.Strike.Direction);
+                LookDirection = stroke.Direction;
+                input.TakeAim(stroke.Direction);
+                if (tricks.Stage == TrickStage.Ready) SetUpTrick(trick);
+            }
+            else aimGuide.HideSuggestion();
             Changed?.Invoke();
+        }
+
+        private void SetUpTrick(SuggestedShot trick)
+        {
+            pocketCall.Set(new ShotCall { PocketIndex = trick.PocketIndex }); // dropped if nothing has to be called
+            stroke.RaiseTo(trick.Strike.Elevation);
+            foreach (Bridge bridge in Enum.GetValues(typeof(Bridge)))
+            {
+                if (!stroke.Stance.IsAvailable(bridge)) continue;
+                stroke.Bridge = bridge;
+                JudgeStance();
+                stroke.Tip = trick.Strike.TipOffset;
+                if (stroke.Tip == trick.Strike.TipOffset) return; // this hand gets the tip there
+            }
         }
 
         /// <summary>False, and the players are told, if something is missing before a shot may be played.</summary>
@@ -233,22 +290,27 @@ namespace Billiards.Game
 
         public PlayedShot ToShot()
         {
-            return new PlayedShot
+            return tricks.Play(new PlayedShot
             {
                 Strike = stroke.ToStrike(speedForPower(stroke.Power)),
                 Call = Call,
                 Power01 = stroke.Power,
                 CueElevation = stroke.Elevation
-            };
+            });
         }
 
         public void Show()
         {
             cueView.Aim(CueBall, stroke.ToStrike(0f), stroke.Elevation, stroke.Power);
+            cueView.SetVisibility(cameraRig.CueVisibility(stroke.Elevation));
 
             float power = stroke.Power > 0f ? stroke.Power : Mathf.Min(PreviewPower, stroke.Stance.MaxPower);
             aimGuide.Show(match.Balls, stroke.ToStrike(speedForPower(power)), ShownAid, isLegalTarget);
-            if (Suggestion.HasValue) aimGuide.ShowSuggestion(match.Balls, Suggestion.Value.Strike);
+            if (tricks.Current.HasValue) aimGuide.ShowSuggestion(match.Balls, tricks.Current.Value.Strike);
+
+            CueStrike strike = stroke.ToStrike(speedForPower(power));
+            RisksDoubleHit = CueImpact.RisksDoubleHit(match.Balls, strike);
+            DoubleHitBall = RisksDoubleHit ? AimPredictor.Predict(match.Balls, strike.Direction).BallId : -1;
         }
 
         private void AimAt(Vector2 direction)

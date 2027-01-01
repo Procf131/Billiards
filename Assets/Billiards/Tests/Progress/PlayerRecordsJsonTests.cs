@@ -60,5 +60,24 @@ namespace Billiards.Tests.Progress
 
             Assert.That(records.Of(2, GameMode.NineBall).MatchesPlayed, Is.EqualTo(0));
         }
+
+        [Test]
+        public void ChallengeStarsSurviveToo()
+        {
+            var records = new ChallengeRecords();
+            records.Add(1, 2);
+
+            Assert.That(ChallengeRecords.FromJson(records.ToJson()).StarsOf(1), Is.EqualTo(2));
+        }
+
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("not json")]
+        [TestCase("{\"Stars\":null}")]
+        [TestCase("{\"Stars\":\"text\"}")]
+        public void MissingOrBrokenChallengeTextStartsOver(string json)
+        {
+            Assert.That(ChallengeRecords.FromJson(json).TotalStars, Is.EqualTo(0));
+        }
     }
 }

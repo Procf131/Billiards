@@ -22,6 +22,9 @@ namespace Billiards.Presentation
         private readonly float masterVolume;
         private int next;
 
+        /// <summary>For sounds on the table. Lower in slow motion.</summary>
+        public float Pitch { get; set; } = 1f;
+
         public SoundVoices(GameObject owner, Camera view, float masterVolume)
         {
             this.view = view;
@@ -37,7 +40,7 @@ namespace Billiards.Presentation
         public void PlayOnTable(AudioClip clip, float volume, Vector2 position, float delay = 0f)
         {
             AudioSource source = Next(clip, volume);
-            source.pitch = Random.Range(1f - PitchVariation, 1f + PitchVariation);
+            source.pitch = Pitch * Random.Range(1f - PitchVariation, 1f + PitchVariation);
             source.panStereo = PanAt(position);
             source.bypassReverbZones = false;
             source.PlayScheduled(AudioSettings.dspTime + delay);

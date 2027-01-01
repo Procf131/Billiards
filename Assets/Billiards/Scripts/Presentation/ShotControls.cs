@@ -62,9 +62,10 @@ namespace Billiards.Presentation
 
         private void Refresh()
         {
-            bool inMenu = game.Stage == TurnStage.Menu;
-            bottomBar.EnableInClassList("hidden", inMenu);
-            if (inMenu) return;
+            // While a player has to choose, the question stands in the same place.
+            bool isHidden = game.Stage == TurnStage.Menu || game.Stage == TurnStage.Choosing;
+            bottomBar.EnableInClassList("hidden", isHidden);
+            if (isHidden) return;
 
             RefreshViews();
             RefreshCalls();

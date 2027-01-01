@@ -19,12 +19,20 @@ namespace Billiards.Simulation
         /// <summary>Softer contacts neither bounce nor raise events.</summary>
         private const float SoftHitSpeed = 0.01f;
 
+        /// <summary>Landings slower than this come from hops too small to see or hear.</summary>
+        private const float SoftLanding = 0.1f;
+
         // Reached only when balls are wedged together, for example two in one pocket jaw. The balls then
         // stand still for the rest of the step instead of moving into each other.
         private const int MaxHitsPerStep = 256;
 
         private readonly BallState[] balls = new BallState[BallSet.Count];
         private readonly ClusterCollision cluster = new ClusterCollision();
+
+        // Bit b of entry a: ball a has touched ball b since it last rolled on the cloth.
+        private readonly int[] touchedInFlight = new int[BallSet.Count];
+        private FollowThrough cue;
+        private PocketHelp pocketHelp;
         private double pendingSeconds;
         private bool cueBallHasNotHitYet;
 
@@ -72,27 +80,49 @@ namespace Billiards.Simulation
         /// </summary>
         public bool IsFree(Vector2 position, int ignoreBallId = -1)
         {
-            if (Mathf.Abs(position.x) > Table.Spec.HalfLength - Table.Spec.BallRadius) return false;
-            if (Mathf.Abs(position.y) > Table.Spec.HalfWidth - Table.Spec.BallRadius) return false;
-
-            foreach (Pocket pocket in Table.Geometry.Pockets)
-            {
-                if (IsWithin(position, pocket.Center, pocket.Radius + Table.Spec.BallRadius)) return false;
-            }
+            if (!TableArea.HasRoomForABall(position)) return false;
 
             foreach (BallState ball in balls)
             {
                 if (!ball.InPlay || ball.Id == ignoreBallId) continue;
-                if (IsWithin(position, ball.Position, Table.Spec.BallDiameter)) return false;
+                if (TableArea.IsWithin(position, ball.Position, Table.Spec.BallDiameter)) return false;
             }
             return true;
+        }
+
+        /// <summary>
+        /// Makes this table an exact copy of another one, moving balls included. Keep a spare table to save
+        /// a position and copy it back later.
+        /// </summary>
+        public void CopyFrom(TableSimulation other)
+        {
+            other.balls.CopyTo(balls, 0);
+            other.touchedInFlight.CopyTo(touchedInFlight, 0);
+            Parameters = other.Parameters;
+            cue = other.cue;
+            pocketHelp = other.pocketHelp;
+            pendingSeconds = other.pendingSeconds;
+            cueBallHasNotHitYet = other.cueBallHasNotHitYet;
+        }
+
+        /// <summary>
+        /// For the next shot only: this pocket (-1 = all) pulls in object balls that pass close by, as if its hole
+        /// were larger by the given scale (1.6 is generous). Ends when all balls rest. Never helps the cue ball.
+        /// </summary>
+        public void HelpPocket(int pocket, float scale)
+        {
+            pocketHelp = new PocketHelp(pocket, scale);
         }
 
         /// <summary>Hits the cue ball.</summary>
         public void Strike(CueStrike strike)
         {
-            CueImpact.Strike(ref balls[BallSet.Cue], strike, Parameters);
+            bool isFrozen = CueImpact.IsFrozenToBallAhead(this, strike.Direction);
+            cue = CueImpact.Strike(ref balls[BallSet.Cue], strike, Parameters);
             cueBallHasNotHitYet = true;
+
+            // WPA rule 3.7 allows a normal stroke through a ball that touches the cue ball.
+            if (isFrozen) cue = default;
         }
 
         /// <summary>Runs as many whole steps as fit in the elapsed time and appends what happened, in time order.</summary>
@@ -102,7 +132,10 @@ namespace Billiards.Simulation
             while (pendingSeconds >= StepSeconds)
             {
                 pendingSeconds -= StepSeconds;
-                if (AnyMoving) Step(events);
+                if (!AnyMoving) continue;
+
+                Step(events);
+                if (!AnyMoving) pocketHelp = default;
             }
         }
 
@@ -117,9 +150,18 @@ namespace Billiards.Simulation
             PhysicsParams parameters = Parameters;
             for (int id = 0; id < balls.Length; id++)
             {
-                if (balls[id].InPlay && BallMotion.IsMoving(balls[id]))
-                    BallMotion.ApplyCloth(ref balls[id], parameters, StepSeconds);
+                if (!balls[id].InPlay || !BallMotion.IsMoving(balls[id])) continue;
+
+                if (pocketHelp.IsActive && id != BallSet.Cue) pocketHelp.Pull(ref balls[id]);
+                if (BallFlight.IsAirborne(balls[id]))
+                {
+                    balls[id].RiseSpeed -= parameters.Gravity * StepSeconds;
+                    continue;
+                }
+                BallMotion.ApplyCloth(ref balls[id], parameters, StepSeconds);
+                touchedInFlight[id] = 0;
             }
+            if (cue.IsMoving) cue.Brake(StepSeconds);
 
             MoveFromHitToHit(parameters, events);
             RescueLostBalls(events);
@@ -142,6 +184,7 @@ namespace Billiards.Simulation
         private Hit FindNextHit(float withinSeconds)
         {
             var earliest = new Hit { Kind = HitKind.None, Time = withinSeconds };
+            if (cue.IsMoving) cue.Check(balls[BallSet.Cue], ref earliest);
             for (int a = 0; a < balls.Length; a++)
             {
                 if (!Travels(a)) continue;
@@ -159,22 +202,37 @@ namespace Billiards.Simulation
 
         private bool Travels(int id)
         {
-            return balls[id].InPlay && balls[id].Velocity.sqrMagnitude > 0f;
+            return balls[id].InPlay && (balls[id].Velocity.sqrMagnitude > 0f || BallFlight.IsAirborne(balls[id]));
         }
 
         private void MoveBalls(float seconds, List<SimEvent> events)
         {
+            if (cue.IsMoving) cue.Move(seconds);
             for (int id = 0; id < balls.Length; id++)
             {
                 if (!Travels(id)) continue;
+                if (balls[id].Height > 0f) ReportBallsBelow(id, seconds, events);
 
                 ref BallState ball = ref balls[id];
                 bool wasBehindLine = ball.Position.x < Table.Spec.HeadStringX;
                 ball.Position += ball.Velocity * seconds;
+                if (ball.RiseSpeed != 0f) ball.Height = Mathf.Max(0f, ball.Height + ball.RiseSpeed * seconds);
 
                 bool isBehindLine = ball.Position.x < Table.Spec.HeadStringX;
                 if (isBehindLine != wasBehindLine)
                     Report(SimEventType.BallCrossedHeadString, id, -1, ball.Position, ball.Velocity.magnitude, events);
+            }
+        }
+
+        private void ReportBallsBelow(int id, float withinSeconds, List<SimEvent> events)
+        {
+            BallState flying = balls[id];
+            for (int other = 0; other < balls.Length; other++)
+            {
+                bool hasTouched = (touchedInFlight[id] & (1 << other)) != 0;
+                if (other == id || hasTouched || !balls[other].InPlay) continue;
+                if (BallFlight.PassesOver(flying, balls[other], withinSeconds))
+                    Report(SimEventType.BallPassedOver, id, other, flying.Position, flying.Velocity.magnitude, events);
             }
         }
 
@@ -190,6 +248,13 @@ namespace Billiards.Simulation
                     break;
                 case HitKind.Pocket:
                     Drop(hit.BallId, hit.OtherId, events);
+                    break;
+                case HitKind.Cloth:
+                    Land(hit.BallId, parameters, events);
+                    break;
+                case HitKind.CueTip:
+                    float speed = cue.HitAgain(ref balls[BallSet.Cue]);
+                    Report(SimEventType.CueHitAgain, BallSet.Cue, -1, cue.TipPosition, speed, events);
                     break;
             }
         }
@@ -215,6 +280,9 @@ namespace Billiards.Simulation
 
         private void ReportBallHit(int idA, int idB, float speed, List<SimEvent> events)
         {
+            touchedInFlight[idA] |= 1 << idB;
+            touchedInFlight[idB] |= 1 << idA;
+
             // The referee needs the cue ball's first contact however soft it is. Pairs are found
             // lower id first, so the cue ball (0) is always idA.
             bool isFirstContact = idA == BallSet.Cue && cueBallHasNotHitYet;
@@ -225,14 +293,37 @@ namespace Billiards.Simulation
             Report(SimEventType.BallHitBall, idA, idB, contact, speed, events);
         }
 
-        private void HitCushion(int ballId, Vector2 normal, in PhysicsParams parameters, List<SimEvent> events)
+        private void HitCushion(int ballId, Vector2 normal, PhysicsParams parameters, List<SimEvent> events)
         {
             ref BallState ball = ref balls[ballId];
+            if (ballId != BallSet.Cue && pocketHelp.IsNear(ball.Position, out _)) parameters.CushionRestitution = 0f;
             float speed = CushionCollision.Resolve(ref ball, normal, parameters);
             if (speed < SoftHitSpeed) return;
 
             Vector2 contact = ball.Position - normal * Table.Spec.BallRadius;
             Report(SimEventType.BallHitCushion, ballId, -1, contact, speed, events);
+        }
+
+        private void Land(int ballId, in PhysicsParams parameters, List<SimEvent> events)
+        {
+            ref BallState ball = ref balls[ballId];
+            if (TableArea.IsPastTheNose(ball.Position))
+            {
+                LeaveTable(ballId, events);
+                return;
+            }
+
+            float downSpeed = -ball.RiseSpeed;
+            BallFlight.Bounce(ref ball, downSpeed, parameters);
+            if (downSpeed > SoftLanding)
+                Report(SimEventType.BallLanded, ballId, -1, ball.Position, downSpeed, events);
+        }
+
+        private void LeaveTable(int ballId, List<SimEvent> events)
+        {
+            BallState ball = balls[ballId];
+            RemoveBall(ballId);
+            Report(SimEventType.BallOffTable, ballId, -1, ball.Position, ball.Velocity.magnitude, events);
         }
 
         private void Drop(int ballId, int pocketIndex, List<SimEvent> events)
@@ -243,25 +334,22 @@ namespace Billiards.Simulation
             Report(SimEventType.BallPocketed, ballId, pocketIndex, pocketCenter, speed, events);
         }
 
-        // Should never trigger, but a lost ball would leave the match stuck, so it counts as pocketed.
+        // A jumping ball can fly over the rail. A ball on the cloth never gets there, but a lost one would leave
+        // the match stuck, so it counts as pocketed.
         private void RescueLostBalls(List<SimEvent> events)
         {
             for (int id = 0; id < balls.Length; id++)
             {
-                if (!balls[id].InPlay || IsSane(balls[id])) continue;
+                if (!balls[id].InPlay || TableArea.IsSane(balls[id])) continue;
 
+                if (balls[id].Height > 0f)
+                {
+                    LeaveTable(id, events);
+                    continue;
+                }
                 balls[id].Velocity = Vector2.zero;
-                Drop(id, NearestPocket(balls[id].Position), events);
+                Drop(id, TableArea.NearestPocket(balls[id].Position), events);
             }
-        }
-
-        // Every comparison with NaN is false, so broken numbers count as lost too.
-        private static bool IsSane(in BallState ball)
-        {
-            return Mathf.Abs(ball.Position.x) <= Table.Spec.HalfLength + Table.Spec.CushionDepth
-                && Mathf.Abs(ball.Position.y) <= Table.Spec.HalfWidth + Table.Spec.CushionDepth
-                && ball.Velocity.sqrMagnitude < float.MaxValue
-                && ball.AngularVelocity.sqrMagnitude < float.MaxValue;
         }
 
         private static void Report(SimEventType type, int ballId, int otherId, Vector2 position, float speed,
@@ -275,23 +363,6 @@ namespace Billiards.Simulation
                 Position = position,
                 Speed = speed
             });
-        }
-
-        private static int NearestPocket(Vector2 position)
-        {
-            Pocket[] pockets = Table.Geometry.Pockets;
-            int nearest = 0;
-            for (int i = 1; i < pockets.Length; i++)
-            {
-                float distance = (pockets[i].Center - position).sqrMagnitude;
-                if (distance < (pockets[nearest].Center - position).sqrMagnitude) nearest = i;
-            }
-            return nearest;
-        }
-
-        private static bool IsWithin(Vector2 a, Vector2 b, float distance)
-        {
-            return (a - b).sqrMagnitude <= distance * distance;
         }
     }
 }

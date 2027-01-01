@@ -31,6 +31,7 @@
 
     --danger: #D9503F;
     --on-danger: #FFEBCB;
+    --success: #3E9B5F;
 
     /* Text without a panel lies directly on the picture, so it is light in every theme. */
     --text-on-picture: #FFEBCB;

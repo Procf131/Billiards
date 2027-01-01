@@ -2,20 +2,14 @@ using Billiards.Progress;
 
 namespace Billiards.Presentation
 {
-    /// <summary>Which help comes for free after how many good shots in a row.</summary>
+    /// <summary>Which help comes for free after how many good shots in a row, as the streak meter needs it.</summary>
     public static class StreakRewards
     {
         public const int Longest = 7;
 
         public static Perk? At(int streak)
         {
-            switch (streak)
-            {
-                case 3: return Perk.LongLines;
-                case 5: return Perk.MagnetPocket;
-                case 7: return Perk.TrickPlay;
-                default: return null;
-            }
+            return PerkBank.RewardAt(streak);
         }
 
         /// <summary>The streak that brings the next reward, or 0 when there is none left.</summary>

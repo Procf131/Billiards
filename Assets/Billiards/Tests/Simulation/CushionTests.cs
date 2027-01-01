@@ -12,7 +12,7 @@ namespace Billiards.Tests.Simulation
         public void RollingBall_KeepsAboutHalfItsSpeed_OnceItRollsAgain(float speed)
         {
             var table = new TestTable();
-            var nearRail = new Vector2(Table.Spec.HalfLength - Table.Spec.BallRadius - 0.01f, 0f);
+            var nearRail = new Vector2(Table.Spec.HalfLength - Table.Spec.BallRadius - 0.1f, 0f);
             table.Shoot(nearRail, Vector2.right, speed, new Vector2(0f, 0.8f));
             table.RunUntilFirst(SimEventType.BallHitCushion);
             table.RunUntil(() => TestTable.Slip(table.Cue).magnitude < 1e-3f);

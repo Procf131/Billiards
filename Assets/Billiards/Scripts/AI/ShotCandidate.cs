@@ -18,6 +18,9 @@ namespace Billiards.AI
         /// <summary>Angle for CueStrike.Elevation. Follows from the stance, see <see cref="BridgeHand"/>.</summary>
         public float StrikeElevation;
         public Stance Stance;
+
+        /// <summary>The next ball is so close that the cue might touch the cue ball twice, which is a foul.</summary>
+        public bool RisksDoubleHit;
         public ShotCall Call;
 
         /// <summary>The geometry behind a direct pot. Empty for every other shot.</summary>

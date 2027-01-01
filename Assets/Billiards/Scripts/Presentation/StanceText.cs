@@ -10,17 +10,19 @@ namespace Billiards.Presentation
         /// <summary>The most important problem, or an empty string.</summary>
         public static string Describe(StanceProblem problems, int ballInTheWay, GameMode mode)
         {
-            if ((problems & StanceProblem.OverBall) != 0) return "Cue raised over " + NameOf(ballInTheWay, mode);
+            if ((problems & StanceProblem.OverBall) != 0) return "Cue raised over " + BallNames.Of(ballInTheWay, mode);
             if ((problems & StanceProblem.LongReach) != 0) return "Out of reach, use the rest";
             if ((problems & StanceProblem.WrongHand) != 0) return "Awkward side for your hand";
             if ((problems & StanceProblem.OverRail) != 0) return "Cue raised over the rail";
             return "";
         }
 
-        private static string NameOf(int ballId, GameMode mode)
+        /// <summary>Before a stroke at something so close that the cue would touch the cue ball twice.</summary>
+        /// <param name="closeBall">-1 for a cushion.</param>
+        public static string DoubleHitWarning(int closeBall, GameMode mode)
         {
-            if (ballId <= 0) return "a ball";
-            return mode == GameMode.Snooker ? SnookerText.NameOf(ballId) : "the " + ballId;
+            string obstacle = closeBall < 0 ? "the cushion" : BallNames.Of(closeBall, mode);
+            return $"Double hit: too close to {obstacle}. Raise the cue, aim past it or play softly";
         }
     }
 }

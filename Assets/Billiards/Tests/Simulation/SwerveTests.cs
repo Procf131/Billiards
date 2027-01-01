@@ -93,7 +93,7 @@ namespace Billiards.Tests.Simulation
 
         private static bool IsContact(SimEvent simEvent)
         {
-            return simEvent.Type != SimEventType.BallCrossedHeadString;
+            return simEvent.Type == SimEventType.BallHitBall || simEvent.Type == SimEventType.BallHitCushion;
         }
     }
 }

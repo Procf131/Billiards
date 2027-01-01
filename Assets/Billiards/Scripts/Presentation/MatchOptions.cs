@@ -20,6 +20,7 @@ namespace Billiards.Presentation
         private readonly OptionRow style;
         private readonly OptionRow opponent;
         private readonly OptionRow race;
+        private readonly OptionRow speed;
         private readonly OptionRow calls;
         private readonly OptionRow trickPoints;
         private readonly OptionRow views;
@@ -33,13 +34,14 @@ namespace Billiards.Presentation
             style = Row(menu, "styleOptions", 0);
             opponent = Row(menu, "opponentOptions", 0);
             race = Row(menu, "raceOptions", 0);
+            speed = Row(menu, "speedOptions", 0);
             calls = Row(menu, "callOptions", (int)CallRule.EveryShot);
             trickPoints = Row(menu, "trickOptions", 0);
             views = Row(menu, "viewOptions", 0);
             aimAid = Row(menu, "aimAidOptions", (int)AimAid.Short);
             cueing = Row(menu, "cueingOptions", 0);
 
-            all = new[] { mode, style, opponent, race, calls, trickPoints, views, aimAid, cueing };
+            all = new[] { mode, style, opponent, race, speed, calls, trickPoints, views, aimAid, cueing };
             foreach (OptionRow row in all) row.Changed += OnChanged;
         }
 
@@ -62,6 +64,7 @@ namespace Billiards.Presentation
                 AimAid = (AimAid)aimAid.Selected,
                 RealisticCue = cueing.Selected == RealisticOption,
                 TrickPoints = trickPoints.Selected == OnOption,
+                Speed = (GameSpeed)speed.Selected,
                 RaceTo = RaceLengths[race.Selected]
             };
             settings.Apply(Style);

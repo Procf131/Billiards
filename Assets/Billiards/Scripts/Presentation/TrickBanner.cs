@@ -18,14 +18,15 @@ namespace Billiards.Presentation
         [SerializeField] private UIDocument document;
         [SerializeField] private GameController game;
         [SerializeField] private Camera view;
+        [SerializeField] private SoundPlayer sounds;
 
-        private readonly int[] lastStreaks = new int[2];
         private VisualElement banner;
         private Label headline;
         private Label details;
         private IVisualElementScheduledItem hideTimer;
         private string earnedHeadline;
         private string earnedDetails;
+        private string plannedTrick;
 
         private void OnEnable()
         {
@@ -35,6 +36,9 @@ namespace Billiards.Presentation
             hideTimer = banner.schedule.Execute(() => banner.RemoveFromClassList("banner--visible"));
             hideTimer.Pause();
             game.TricksScored += OnTricksScored;
+            game.TrickSucceeded += OnTrickSucceeded;
+            game.PerkWon += OnPerkWon;
+            game.SecondChanceUsed += OnSecondChanceUsed;
             game.StateChanged += OnStateChanged;
         }
 
@@ -42,6 +46,9 @@ namespace Billiards.Presentation
         {
             hideTimer.Pause();
             game.TricksScored -= OnTricksScored;
+            game.TrickSucceeded -= OnTrickSucceeded;
+            game.PerkWon -= OnPerkWon;
+            game.SecondChanceUsed -= OnSecondChanceUsed;
             game.StateChanged -= OnStateChanged;
         }
 
@@ -52,31 +59,38 @@ namespace Billiards.Presentation
             earnedDetails = $"+{points} points";
         }
 
-        // Waits for the StateChanged after the shot, to tell about trick and streak in one go.
-        private void OnStateChanged()
+        // A trick from the cards that worked. Its name is the headline, whatever else the shot was worth.
+        private void OnTrickSucceeded(SuggestedShot trick)
         {
-            if (game.Perks == null) return;
-
-            int milestone = FindMilestone();
-            if (earnedHeadline == null && milestone == 0) return;
-
-            string reward = milestone == 0 ? null : TrickText.FreeHelp(StreakRewards.At(milestone).Value);
-            if (earnedHeadline == null) Show(milestone + " in a row", reward);
-            else Show(earnedHeadline, reward == null ? earnedDetails : earnedDetails + ", " + reward);
-            earnedHeadline = null;
+            plannedTrick = trick.Name + "!";
         }
 
-        /// <summary>A streak that just reached a reward, or 0.</summary>
-        private int FindMilestone()
+        private void OnPerkWon(Perk perk)
         {
-            int milestone = 0;
-            for (int player = 0; player < lastStreaks.Length; player++)
-            {
-                int streak = game.Perks.StreakOf(player);
-                if (streak > lastStreaks[player] && StreakRewards.At(streak).HasValue) milestone = streak;
-                lastStreaks[player] = streak;
-            }
-            return milestone;
+            string streak = game.Perks.StreakOf(game.Match.CurrentPlayer) + " in a row";
+            earnedDetails = earnedHeadline == null
+                ? TrickText.FreeHelp(perk)
+                : $"{earnedDetails}, {streak}! {TrickText.FreeHelp(perk)}";
+            earnedHeadline ??= streak;
+            sounds.PlayStreak();
+        }
+
+        private void OnSecondChanceUsed()
+        {
+            earnedHeadline = "Second chance";
+            earnedDetails = "That never happened. Try again!";
+            sounds.PlayPerk();
+        }
+
+        // One shot can earn several things. The StateChanged after it tells about all of them in one go.
+        private void OnStateChanged()
+        {
+            if (earnedHeadline == null && plannedTrick == null) return;
+
+            Show(plannedTrick ?? earnedHeadline, earnedDetails);
+            earnedHeadline = null;
+            earnedDetails = "";
+            plannedTrick = null;
         }
 
         private void Show(string title, string text)

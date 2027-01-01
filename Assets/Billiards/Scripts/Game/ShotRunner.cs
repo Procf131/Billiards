@@ -10,15 +10,19 @@ namespace Billiards.Game
     /// <summary>Plays one released shot: cue forward, impact, then the simulation until everything rests.</summary>
     internal sealed class ShotRunner
     {
+        private const float MaxSlice = 0.05f; // seconds; the simulation refuses to catch up on much more at once
+
         private readonly CueView cueView;
         private readonly BallViews ballViews;
         private readonly CameraRig cameraRig;
         private readonly ShotRecorder recorder = new ShotRecorder();
+        private readonly ShotClock clock = new ShotClock();
         private readonly List<SimEvent> newEvents = new List<SimEvent>();
-        private readonly List<SimEvent> events = new List<SimEvent>();
 
         private TableSimulation simulation;
+        private CueStrike strike;
         private float power;
+        private bool hasHit;
 
         public ShotRunner(CueView cueView, BallViews ballViews, CameraRig cameraRig)
         {
@@ -35,27 +39,31 @@ namespace Billiards.Game
         /// <summary>True until the tip reaches the cue ball, so that cue, ball and sound agree on the moment of impact.</summary>
         public bool IsWaitingForTip { get; private set; }
 
-        /// <summary>The stroke, and everything that has happened since.</summary>
-        public CueStrike Strike { get; private set; }
-        public IReadOnlyList<SimEvent> Events => events;
+        /// <summary>How fast the balls run, 1 = real time.</summary>
+        public float TimeFactor => clock.Factor;
 
         public void Begin(TableSimulation table, PlayedShot shot)
         {
             simulation = table;
-            Strike = shot.Strike;
+            strike = shot.Strike;
             power = shot.Power01;
-            events.Clear();
-            recorder.Begin(shot.Call);
+            hasHit = false;
+            clock.Reset();
+            recorder.Begin(shot.Call, shot.Strike);
             IsWaitingForTip = true;
             cueView.Aim(table.GetBall(BallSet.Cue).Position, shot.Strike, shot.CueElevation, shot.Power01);
         }
 
         /// <summary>Returns true when the shot is over.</summary>
-        public bool Tick(float deltaTime)
+        /// <param name="isHurried">A player wants to see the end of it.</param>
+        /// <param name="isGreatMoment">Worth slow motion.</param>
+        public bool Tick(GameSpeed speed, bool isHurried, bool isGreatMoment, float deltaTime)
         {
+            if (!IsWaitingForTip) clock.Tick(speed, hasHit, FastestBall(), isHurried, isGreatMoment, deltaTime);
+
             // The cue keeps moving after the impact, so it is ticked during the whole shot.
             if (cueView.TickStrike(deltaTime)) StrikeCueBall();
-            else if (!IsWaitingForTip) AdvanceSimulation(deltaTime);
+            else if (!IsWaitingForTip) AdvanceSimulation(deltaTime * clock.Factor);
 
             // Waiting for the drop lets the players see a scratch before the cue ball is back in hand.
             return !IsWaitingForTip && !simulation.AnyMoving && !ballViews.AnyDropping;
@@ -70,22 +78,34 @@ namespace Billiards.Game
             return report;
         }
 
+        private float FastestBall()
+        {
+            float fastest = 0f;
+            for (int id = 0; id < BallSet.Count; id++)
+            {
+                BallState ball = simulation.GetBall(id);
+                if (ball.InPlay) fastest = Mathf.Max(fastest, ball.Velocity.magnitude);
+            }
+            return fastest;
+        }
+
         private void StrikeCueBall()
         {
             IsWaitingForTip = false;
-            simulation.Strike(Strike);
-            cameraRig.Kick(Strike.Direction, power);
-            CueStruck?.Invoke(power, CueImpact.IsMiscue(Strike));
+            simulation.Strike(strike);
+            cameraRig.Kick(strike.Direction, power);
+            CueStruck?.Invoke(power, CueImpact.IsMiscue(strike));
         }
 
-        private void AdvanceSimulation(float deltaTime)
+        private void AdvanceSimulation(float time)
         {
             newEvents.Clear();
-            simulation.Advance(deltaTime, newEvents);
+            for (; time > 0f; time -= MaxSlice) simulation.Advance(Mathf.Min(time, MaxSlice), newEvents);
+
             foreach (SimEvent simEvent in newEvents)
             {
-                events.Add(simEvent);
                 recorder.Record(simEvent);
+                hasHit |= simEvent.Type == SimEventType.BallHitBall || simEvent.Type == SimEventType.BallHitCushion;
                 if (simEvent.Type == SimEventType.BallPocketed) ballViews.Drop(simEvent.BallId, simEvent.Position);
                 SimulationEvent?.Invoke(simEvent);
             }

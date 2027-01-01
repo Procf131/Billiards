@@ -44,10 +44,33 @@ namespace Billiards.Game
         /// <summary>A sensible direction to start aiming in: the nearest legal ball that nothing blocks, if there is one.</summary>
         public static Vector2 DirectionToNearestLegalBall(TableSimulation simulation, IPoolRules rules)
         {
-            Vector2 cueBall = simulation.GetBall(BallSet.Cue).Position;
+            Vector2 cueBall = CueBallOrSpot(simulation);
             int ball = NearestLegalBall(simulation, rules, cueBall, true);
             if (ball < 0) ball = NearestLegalBall(simulation, rules, cueBall, false);
             return ball < 0 ? Vector2.right : (simulation.GetBall(ball).Position - cueBall).normalized;
+        }
+
+        /// <summary>The cue ball, or while it is off the table the spot it will be played from.</summary>
+        public static Vector2 CueBallOrSpot(TableSimulation simulation)
+        {
+            BallState cueBall = simulation.GetBall(BallSet.Cue);
+            return cueBall.InPlay ? cueBall.Position : Table.Spec.CueSpot;
+        }
+
+        /// <summary>Middle of the moving balls, fast ones counting more. The cue ball if nothing moves.</summary>
+        public static Vector2 CentreOfAction(TableSimulation simulation)
+        {
+            Vector2 sum = Vector2.zero;
+            float weight = 0f;
+            for (int id = 0; id < BallSet.Count; id++)
+            {
+                BallState ball = simulation.GetBall(id);
+                if (!ball.InPlay) continue;
+                float speed = ball.Velocity.magnitude;
+                sum += ball.Position * speed;
+                weight += speed;
+            }
+            return weight > 0f ? sum / weight : simulation.GetBall(BallSet.Cue).Position;
         }
 
         private static int NearestLegalBall(TableSimulation simulation, IPoolRules rules, Vector2 point, bool onlyReachable)

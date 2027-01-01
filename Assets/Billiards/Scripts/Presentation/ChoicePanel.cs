@@ -1,68 +1,58 @@
-using System;
 using Billiards.Core;
 using Billiards.Game;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace Billiards.Presentation
 {
-    /// <summary>Lets the current player answer the rules, for example after an illegal break or a push-out.</summary>
+    /// <summary>
+    /// Lets the current player answer the rules, for example after an illegal break or a foul in snooker. A slim
+    /// bar at the bottom, so that the table can be studied before deciding. Number keys work in every view.
+    /// </summary>
     public sealed class ChoicePanel : MonoBehaviour
     {
         [SerializeField] private UIDocument document;
         [SerializeField] private GameController game;
 
-        private Dialog dialog;
+        private VisualElement bar;
+        private VisualElement options;
         private Label titleLabel;
         private Label explanationLabel;
-        private Label deciderLabel;
-        private Button playOnButton;
-        private Button passBackButton;
-        private Button offenderPlaysAgainButton;
-        private Button rerackAndBreakButton;
-        private Button rerackOpponentBreaksButton;
         private TurnResult lastResult;
+
+        private bool IsAsking => game.Stage == TurnStage.Choosing && !game.IsComputerTurn;
 
         private void OnEnable()
         {
-            VisualElement panel = document.rootVisualElement.Q<VisualElement>("choicePanel");
-            dialog = new Dialog(panel);
-            titleLabel = panel.Q<Label>("choiceTitleLabel");
-            explanationLabel = panel.Q<Label>("choiceExplanationLabel");
-            deciderLabel = panel.Q<Label>("deciderLabel");
-            playOnButton = panel.Q<Button>("playOnButton");
-            passBackButton = panel.Q<Button>("passBackButton");
-            offenderPlaysAgainButton = panel.Q<Button>("offenderPlaysAgainButton");
-            rerackAndBreakButton = panel.Q<Button>("rerackAndBreakButton");
-            rerackOpponentBreaksButton = panel.Q<Button>("rerackOpponentBreaksButton");
-            Subscribe();
+            bar = document.rootVisualElement.Q<VisualElement>("choiceBar");
+            options = bar.Q<VisualElement>("choiceOptions");
+            titleLabel = bar.Q<Label>("choiceTitleLabel");
+            explanationLabel = bar.Q<Label>("choiceExplanationLabel");
+            game.StateChanged += Refresh;
+            game.TurnResolved += Remember;
         }
 
         private void OnDisable()
         {
-            Unsubscribe();
-        }
-
-        private void Subscribe()
-        {
-            game.StateChanged += Refresh;
-            game.TurnResolved += Remember;
-            playOnButton.clicked += PlayOn;
-            passBackButton.clicked += PassBack;
-            offenderPlaysAgainButton.clicked += OffenderPlaysAgain;
-            rerackAndBreakButton.clicked += RerackAndBreak;
-            rerackOpponentBreaksButton.clicked += RerackOpponentBreaks;
-        }
-
-        private void Unsubscribe()
-        {
             game.StateChanged -= Refresh;
             game.TurnResolved -= Remember;
-            playOnButton.clicked -= PlayOn;
-            passBackButton.clicked -= PassBack;
-            offenderPlaysAgainButton.clicked -= OffenderPlaysAgain;
-            rerackAndBreakButton.clicked -= RerackAndBreak;
-            rerackOpponentBreaksButton.clicked -= RerackOpponentBreaks;
+        }
+
+        private void Update()
+        {
+            if (!IsAsking || game.Paused || Keyboard.current == null) return;
+
+            TurnChoice[] choices = game.Match.Choices;
+            for (int i = 0; i < choices.Length; i++)
+            {
+                bool isPressed = Keyboard.current[Key.Digit1 + i].wasPressedThisFrame
+                    || Keyboard.current[Key.Numpad1 + i].wasPressedThisFrame;
+                if (!isPressed) continue;
+
+                game.Choose(choices[i]);
+                return;
+            }
         }
 
         // The snapshot says what can be chosen, only the last verdict says why.
@@ -73,54 +63,39 @@ namespace Billiards.Presentation
 
         private void Refresh()
         {
-            if (game.Stage != TurnStage.Choosing)
-            {
-                dialog.Close();
-                return;
-            }
+            bool isChoosing = game.Stage == TurnStage.Choosing;
+            bar.EnableInClassList("hidden", !isChoosing);
+            if (!isChoosing) return;
 
             MatchSnapshot match = game.Match;
-            bool versusComputer = game.Settings.ComputerPlaysPlayer2;
-            (titleLabel.text, explanationLabel.text) = HudText.ChoiceReason(match, lastResult, versusComputer);
-            deciderLabel.text = PlayerLines.Of(match.CurrentPlayer, versusComputer).Deciding;
+            (titleLabel.text, explanationLabel.text) =
+                ChoiceText.Reason(match, lastResult, game.Settings.ComputerPlaysPlayer2);
 
-            ShowButton(playOnButton, TurnChoice.PlayOn, match);
-            ShowButton(passBackButton, TurnChoice.PassBack, match);
-            ShowButton(offenderPlaysAgainButton, TurnChoice.OffenderPlaysAgain, match);
-            ShowButton(rerackAndBreakButton, TurnChoice.RerackAndBreak, match);
-            ShowButton(rerackOpponentBreaksButton, TurnChoice.RerackOpponentBreaks, match);
-            dialog.Open(playOnButton);
+            options.Clear();
+            if (!IsAsking) return; // the computer makes up its own mind
+
+            for (int i = 0; i < match.Choices.Length; i++) options.Add(BuildOption(i + 1, match.Choices[i]));
         }
 
-        private void ShowButton(Button button, TurnChoice choice, MatchSnapshot match)
+        private Button BuildOption(int number, TurnChoice choice)
         {
-            bool offered = !game.IsComputerTurn && Array.IndexOf(match.Choices, choice) >= 0;
-            button.EnableInClassList("hidden", !offered);
+            var button = new Button(() => game.Choose(choice)) { focusable = false };
+            button.AddToClassList("choice");
+            button.Add(MakeLabel(number.ToString(), "key"));
+
+            var words = new VisualElement { pickingMode = PickingMode.Ignore };
+            words.AddToClassList("choice__words");
+            words.Add(MakeLabel(ChoiceText.NameOf(choice), "choice__name"));
+            words.Add(MakeLabel(ChoiceText.MeaningOf(choice), "choice__meaning"));
+            button.Add(words);
+            return button;
         }
 
-        private void PlayOn()
+        private static Label MakeLabel(string text, string className)
         {
-            game.Choose(TurnChoice.PlayOn);
-        }
-
-        private void PassBack()
-        {
-            game.Choose(TurnChoice.PassBack);
-        }
-
-        private void OffenderPlaysAgain()
-        {
-            game.Choose(TurnChoice.OffenderPlaysAgain);
-        }
-
-        private void RerackAndBreak()
-        {
-            game.Choose(TurnChoice.RerackAndBreak);
-        }
-
-        private void RerackOpponentBreaks()
-        {
-            game.Choose(TurnChoice.RerackOpponentBreaks);
+            var label = new Label(text) { pickingMode = PickingMode.Ignore };
+            label.AddToClassList(className);
+            return label;
         }
     }
 }

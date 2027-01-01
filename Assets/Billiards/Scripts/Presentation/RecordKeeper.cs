@@ -60,6 +60,9 @@ namespace Billiards.Presentation
             Save();
         }
 
+        // Challenges are played alone and have records of their own.
+        private bool IsCounted => game.Settings.Mode != GameMode.Challenge;
+
         private int OpponentKind => game.Settings.ComputerPlaysPlayer2 ? 1 : 0;
 
         private void OnCueStruck(float power)
@@ -75,6 +78,8 @@ namespace Billiards.Presentation
 
         private void OnTurnResolved(TurnResult result)
         {
+            if (!IsCounted) return;
+
             GameMode mode = game.Settings.Mode;
             bool foul = result.Foul != Foul.None;
             int potted = foul ? 0 : pottedThisShot;
@@ -90,7 +95,7 @@ namespace Billiards.Presentation
         // Comes after the verdict. Everything else about this shot is already counted.
         private void OnTricksScored(int points, System.Collections.Generic.IReadOnlyList<TrickAward> awards)
         {
-            Records.AddShot(shooterEntry, game.Settings.Mode, 0, false, 0, points);
+            if (IsCounted) Records.AddShot(shooterEntry, game.Settings.Mode, 0, false, 0, points);
         }
 
         private void EndRack(int winner, GameMode mode)

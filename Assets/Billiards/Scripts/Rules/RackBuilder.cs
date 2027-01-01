@@ -37,6 +37,8 @@ namespace Billiards.Rules
                     return Place(NineBallOrder(random), DiamondRows, front, table, random);
                 case GameMode.Snooker:
                     return PlaceSnookerBalls(table, random);
+                case GameMode.Challenge:
+                    throw new System.ArgumentException("A challenge brings its own layout: ChallengeLevel.Balls.");
                 default:
                     return Place(EightBallOrder(random), TriangleRows, table.FootSpot, table, random);
             }

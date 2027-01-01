@@ -39,8 +39,8 @@ namespace Billiards.Presentation
 
         private void OnTurnResolved(TurnResult result)
         {
-            // The result panel tells that story.
-            if (result.Winner >= 0) return;
+            // The result panel or the question at the bottom tells that story.
+            if (result.Winner >= 0 || game.Match.HasChoices) return;
 
             string message = HudText.Announcement(result, game.Match, game.Settings.ComputerPlaysPlayer2);
             if (message.Length > 0) Show(message, result.Foul != Foul.None);

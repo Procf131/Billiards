@@ -160,6 +160,46 @@
     -unity-font-style: bold;
 }
 
+/* ---------- explanation of trick points, beside the house rules ---------- */
+
+.guide {
+    position: absolute;
+    right: 32px;
+    top: 32px;
+    width: 720px;
+    padding: 32px 40px 16px 40px;
+}
+
+.guide-row {
+    flex-direction: row;
+    margin-bottom: 16px;
+}
+
+.guide-row__words {
+    flex-shrink: 1;
+    margin-left: 16px;
+}
+
+.guide-row__name {
+    margin: 0;
+    padding: 0;
+    color: var(--text-strong);
+    font-size: 24px;
+    -unity-font-style: bold;
+}
+
+.guide-row__text {
+    margin: 0;
+    padding: 0;
+    color: var(--text);
+    font-size: 22px;
+    white-space: normal;
+}
+
+.guide__streaks {
+    margin-top: 8px;
+}
+
 /* ---------- title ---------- */
 
 .wordmark {
@@ -254,6 +294,10 @@
     flex-grow: 1;
     flex-basis: 0;
     margin: 0 4px;
+}
+
+.option--small {
+    font-size: 22px;
 }
 
 .option--third {
@@ -422,10 +466,6 @@
     font-size: 24px;
 }
 
-.settings-column {
-    width: 640px;
-}
-
 .fixed-keys {
     margin: 12px 0 0 0;
     padding: 0;
@@ -447,6 +487,86 @@
 
 .preview > .player {
     height: 104px;
+}
+
+/* ---------- challenges ---------- */
+
+.level-total {
+    margin: 0;
+    padding: 0;
+    color: var(--accent);
+    font-size: 32px;
+    -unity-font-style: bold;
+}
+
+.level-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin: 0 -8px;
+}
+
+.level {
+    width: 195px;
+    height: 160px;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 8px 16px 8px;
+    padding: 12px 8px;
+    border-width: 2px;
+    border-radius: 8px;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: var(--button);
+    transition-property: background-color, border-color;
+    transition-duration: 0.12s;
+}
+
+.level:hover {
+    background-color: var(--button-hover);
+}
+
+.level:focus {
+    border-color: var(--focus);
+}
+
+.level:disabled {
+    opacity: 0.35;
+}
+
+.level__number {
+    margin: 0;
+    padding: 0;
+    color: var(--accent);
+    font-size: 32px;
+    -unity-font-style: bold;
+}
+
+.level__name {
+    margin: 0;
+    padding: 0;
+    color: var(--text);
+    font-size: 22px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.card__footer--end {
+    justify-content: flex-end;
+}
+
+.card__title--centered,
+.card__text--centered {
+    -unity-text-align: middle-center;
+}
+
+.result-stars {
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.stars--large {
+    width: 288px;
+    height: 96px;
+    margin: 0;
 }
 
 /* ---------- records ---------- */

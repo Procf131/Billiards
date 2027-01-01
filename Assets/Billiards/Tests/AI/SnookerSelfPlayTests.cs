@@ -10,7 +10,10 @@ namespace Billiards.Tests.AI
         [Test]
         public void ComputerFinishesAFrameAgainstItself()
         {
-            new SelfPlay(GameMode.Snooker, ComputerDifficulty.Snooker, false, 400).PlayRacks(0, 1);
+            // A frame is long, so let it look at fewer shots than in the game.
+            ComputerDifficulty hasty = ComputerDifficulty.Snooker;
+            hasty.SimulatedCandidates = 4;
+            new SelfPlay(GameMode.Snooker, hasty, false, 400).PlayRacks(0, 1);
         }
     }
 }

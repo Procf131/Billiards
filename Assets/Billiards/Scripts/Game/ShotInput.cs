@@ -29,6 +29,10 @@ namespace Billiards.Game
         [Tooltip("Sights: degrees per mouse count.")]
         [SerializeField, Range(0.005f, 0.5f)] private float sightsSensitivity = 0.06f;
 
+        [Header("Looking around")]
+        [Tooltip("Change of the camera distance per step of the mouse wheel.")]
+        [SerializeField, Range(0.02f, 0.5f)] private float zoomStep = 0.1f;
+
         [Header("Spin")]
         [Tooltip("Spin change while a key is held, in tip offsets per second.")]
         [SerializeField, Min(0f)] private float spinSpeed = 1.2f;
@@ -61,10 +65,57 @@ namespace Billiards.Game
             steering.Begin(startDirection);
         }
 
+        /// <summary>Takes over an aim that didn't come from the mouse, and keeps it until the mouse moves.</summary>
+        public void TakeAim(Vector2 direction)
+        {
+            StopCharging();
+            steering.Begin(direction);
+            steering.LoseMouse();
+        }
+
+        /// <summary>Steps of the mouse wheel in this frame: -1, 0 or +1.</summary>
+        public int WheelStep => Mouse.current == null ? 0 : System.Math.Sign(Mouse.current.scroll.ReadValue().y);
+
         /// <summary>True on the frame the player starts a shot. The caller can refuse by not calling Tick.</summary>
         public bool IsStartingShot(bool pointerBlocked)
         {
             return !charging && !pointerBlocked && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
+        }
+
+        /// <summary>Holding the left mouse button while the balls run.</summary>
+        public bool IsHurrying(bool pointerBlocked)
+        {
+            return !pointerBlocked && Mouse.current != null && Mouse.current.leftButton.isPressed;
+        }
+
+        /// <summary>
+        /// Free look and zoom in the low view. Call it before Tick; while it returns true the mouse belongs to
+        /// the camera and must not aim.
+        /// </summary>
+        /// <param name="rightButtonLooks">Where nothing else uses the right mouse button.</param>
+        public bool TickLook(bool rightButtonLooks, float deltaTime)
+        {
+            Mouse mouse = Mouse.current;
+            if (mouse == null) return false;
+
+            float wheel = mouse.scroll.ReadValue().y;
+            if (wheel != 0f && cameraRig.IsLow) PlayerOptions.SightsZoom -= Mathf.Sign(wheel) * zoomStep;
+
+            bool isLooking = !charging && (KeyBindings.IsHeld(GameAction.Look) || (rightButtonLooks && mouse.rightButton.isPressed));
+            if (isLooking)
+            {
+                Vector2 degrees = DegreesMoved(mouse);
+                cameraRig.LookAround(new Vector2(degrees.x, -degrees.y));
+                steering.LoseMouse();
+            }
+            else cameraRig.StopLooking(deltaTime);
+            return isLooking;
+        }
+
+        /// <summary>Right mouse button while no shot is being charged.</summary>
+        public bool IsCancelling(bool pointerBlocked)
+        {
+            return !charging && !pointerBlocked && Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame;
         }
 
         /// <summary>Returns true on the frame a shot is released, with its power.</summary>
@@ -81,7 +132,7 @@ namespace Billiards.Game
                 return false;
             }
 
-            if (view == CameraView.Sights) SteerInSights(mouse.delta.ReadValue());
+            if (view == CameraView.Sights) SteerInSights(DegreesMoved(mouse));
             else if (cameraRig.IsTopDownReady) SteerFromAbove(cueBall, mouse.position.ReadValue());
 
             if (mouse.leftButton.wasPressedThisFrame) StartCharging(mouse.position.ReadValue());
@@ -133,14 +184,17 @@ namespace Billiards.Game
             else steering.FollowMouse(toMouse, 1f, 1f - Mathf.Exp(-travel / catchUpTravel));
         }
 
-        private void SteerInSights(Vector2 mouseDelta)
+        private void SteerInSights(Vector2 degrees)
         {
-            if (Time.frameCount <= lockFrame + FramesIgnoredAfterLock) mouseDelta = Vector2.zero;
-
             float scale = KeyBindings.IsHeld(GameAction.FineAim) ? fineAimScale : 1f;
-            mouseDelta *= sightsSensitivity * PlayerOptions.Sensitivity;
-            steering.Turn(-mouseDelta.x * scale);
-            cameraRig.TiltSights(-mouseDelta.y);
+            steering.Turn(-degrees.x * scale);
+            cameraRig.TiltSights(-degrees.y);
+        }
+
+        private Vector2 DegreesMoved(Mouse mouse)
+        {
+            if (Time.frameCount <= lockFrame + FramesIgnoredAfterLock) return Vector2.zero;
+            return mouse.delta.ReadValue() * (sightsSensitivity * PlayerOptions.Sensitivity);
         }
 
         private void StartCharging(Vector2 pointer)

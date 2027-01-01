@@ -13,7 +13,7 @@ namespace Billiards.Presentation
     {
         private const int MostAtOnce = 3;
         private const int ShotsToLearn = 3;
-        private const string LookingForTrick = "Looking for a trick on this table...";
+        private const int ShotsWithFasterHint = 6;
 
         [SerializeField] private UIDocument document;
         [SerializeField] private GameController game;
@@ -21,21 +21,26 @@ namespace Billiards.Presentation
         private VisualElement place;
         private VisualElement call;
         private VisualElement move;
-        private VisualElement trick;
         private VisualElement stance;
         private VisualElement cancel;
         private VisualElement shoot;
+        private VisualElement look;
+        private VisualElement fromAbove;
         private VisualElement fineAim;
+        private VisualElement flipCards;
+        private VisualElement takeCard;
+        private VisualElement closeCards;
+        private VisualElement faster;
         private VisualElement spin;
         private Label moveText;
         private Label callLabel;
-        private Label trickLabel;
         private Label stanceLabel;
 
-        private Vector2? shownTrick = Vector2.zero; // no real direction, so the first text always gets set
         private StanceProblem shownProblems;
         private int shownBallInTheWay = -1;
         private bool shownSlip;
+        private bool shownDoubleHit;
+        private int shownCloseBall;
         private int shown;
 
         private int shots;
@@ -51,15 +56,19 @@ namespace Billiards.Presentation
             place = root.Q<VisualElement>("placePrompt");
             call = root.Q<VisualElement>("callPrompt");
             move = root.Q<VisualElement>("movePrompt");
-            trick = root.Q<VisualElement>("trickPrompt");
             stance = root.Q<VisualElement>("stancePrompt");
             cancel = root.Q<VisualElement>("cancelPrompt");
             shoot = root.Q<VisualElement>("shootPrompt");
+            look = root.Q<VisualElement>("lookPrompt");
+            fromAbove = root.Q<VisualElement>("fromAbovePrompt");
             fineAim = root.Q<VisualElement>("fineAimPrompt");
+            flipCards = root.Q<VisualElement>("flipPrompt");
+            takeCard = root.Q<VisualElement>("takePrompt");
+            closeCards = root.Q<VisualElement>("closePrompt");
+            faster = root.Q<VisualElement>("fasterPrompt");
             spin = root.Q<VisualElement>("spinHint");
             moveText = root.Q<Label>("moveLabel");
             callLabel = root.Q<Label>("callLabel");
-            trickLabel = root.Q<Label>("trickLabel");
             stanceLabel = root.Q<Label>("stanceLabel");
             game.CueStruck += OnCueStruck;
         }
@@ -76,21 +85,29 @@ namespace Billiards.Presentation
 
             bool human = !game.IsComputerTurn;
             bool aiming = game.Stage == TurnStage.Aiming && human;
+            bool cardsOpen = aiming && game.Tricks.Stage == TrickStage.Choosing;
             bool charging = aiming && game.IsCharging;
-            bool choosing = aiming && !charging;
+            bool choosing = aiming && !charging && !cardsOpen;
             bool teaching = choosing && !HasLearned;
             if (game.Stage == TurnStage.Aiming) humanAimed = human;
 
             // Most important first: only the first few that apply are shown.
             shown = 0;
+            Show(flipCards, cardsOpen && game.Tricks.Offers.Count > 1);
+            Show(takeCard, cardsOpen);
+            Show(closeCards, cardsOpen);
+            Show(faster, game.Stage == TurnStage.Simulating && shots <= ShotsWithFasterHint);
             Show(place, game.Stage == TurnStage.PlacingCueBall && human);
             Show(cancel, charging);
-            Show(call, WantsCall());
+            Show(call, WantsCall() && !cardsOpen);
             Show(move, choosing && game.CanMoveCueBall);
             moveText.EnableInClassList("hidden", HasLearned);
-            Show(trick, RefreshTrick(aiming));
-            Show(stance, RefreshStance(aiming));
+            Show(stance, RefreshStance(aiming && !cardsOpen));
             Show(shoot, teaching);
+            bool mayStudyTable = game.Stage == TurnStage.Choosing && human;
+            bool canLookAround = game.View == CameraView.Sights;
+            Show(look, canLookAround && (teaching || mayStudyTable));
+            Show(fromAbove, canLookAround && mayStudyTable);
             Show(fineAim, teaching);
             spin.EnableInClassList("hidden", !teaching);
         }
@@ -114,36 +131,34 @@ namespace Billiards.Presentation
             return isAsking || (isPending && hasCall);
         }
 
-        private bool RefreshTrick(bool aiming)
-        {
-            bool isBought = aiming && game.Perks != null
-                && game.Perks.IsActive(game.Match.CurrentPlayer, Progress.Perk.TrickPlay);
-            if (isBought && game.Suggestion?.Strike.Direction != shownTrick)
-            {
-                shownTrick = game.Suggestion?.Strike.Direction;
-                trickLabel.text = game.Suggestion.HasValue
-                    ? TrickText.Describe(game.Suggestion.Value)
-                    : LookingForTrick;
-            }
-            return isBought;
-        }
-
         private bool RefreshStance(bool aiming)
         {
             if (!aiming) return false;
 
             Stance current = game.Stance;
             bool mightSlip = game.MiscueRisk > 0f;
-            if (mightSlip != shownSlip || current.Problems != shownProblems || current.BallInTheWay != shownBallInTheWay)
+            bool isSame = mightSlip == shownSlip
+                && game.RisksDoubleHit == shownDoubleHit && game.DoubleHitBall == shownCloseBall
+                && current.Problems == shownProblems && current.BallInTheWay == shownBallInTheWay;
+            if (!isSame)
             {
+                shownDoubleHit = game.RisksDoubleHit;
+                shownCloseBall = game.DoubleHitBall;
                 shownProblems = current.Problems;
                 shownBallInTheWay = current.BallInTheWay;
                 shownSlip = mightSlip;
-                stanceLabel.text = mightSlip
-                    ? StanceText.TipMightSlip
-                    : StanceText.Describe(shownProblems, shownBallInTheWay, game.Settings.Mode);
+                stanceLabel.text = DescribeTrouble();
+                stance.EnableInClassList("prompt--danger", shownDoubleHit);
             }
-            return mightSlip || shownProblems != StanceProblem.None;
+            return shownDoubleHit || shownSlip || shownProblems != StanceProblem.None;
+        }
+
+        // A foul that is about to happen matters more than a shot that is only difficult.
+        private string DescribeTrouble()
+        {
+            if (shownDoubleHit) return StanceText.DoubleHitWarning(shownCloseBall, game.Settings.Mode);
+            if (shownSlip) return StanceText.TipMightSlip;
+            return StanceText.Describe(shownProblems, shownBallInTheWay, game.Settings.Mode);
         }
 
         private void OnCueStruck(float power)

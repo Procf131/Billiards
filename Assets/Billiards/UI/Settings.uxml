@@ -14,34 +14,66 @@
             <ui:VisualElement name="settingsPages">
                 <ui:VisualElement class="wide-card__page">
                     <ui:VisualElement name="keyList" class="key-list" />
-                    <ui:Label text="Fixed: the mouse aims, the left button pulls the cue back, the right button cancels a shot or calls the pocket under the mouse. Esc goes back." class="fixed-keys" />
+                    <ui:Label text="Fixed: the mouse aims and the wheel zooms. The left button pulls the cue back, the right one cancels a shot or calls the pocket under the mouse. Esc goes back." class="fixed-keys" />
                 </ui:VisualElement>
 
                 <ui:VisualElement class="wide-card__page hidden">
-                    <ui:VisualElement class="settings-column">
-                        <ui:VisualElement class="option-group">
-                            <ui:Label text="Stronger hand" class="option-group__label" />
-                            <ui:VisualElement name="handOptions" class="options">
-                                <ui:Button text="Right" class="option" />
-                                <ui:Button text="Left" class="option" />
+                    <ui:VisualElement>
+                            <ui:VisualElement class="option-group">
+                                <ui:Label text="Camera after the shot, seen down the cue" class="option-group__label" />
+                                <ui:VisualElement name="shotCameraOptions" class="options">
+                                    <ui:Button text="Stay" tooltip="The camera stays where it was while you aimed." class="option" />
+                                    <ui:Button text="Follow" tooltip="Low behind the cue ball, looking where it goes." class="option" />
+                                    <ui:Button text="Close" tooltip="A little higher, just behind the place you shot from." class="option" />
+                                    <ui:Button text="Wide" tooltip="The whole table from your side." class="option" />
+                                    <ui:Button text="Above" tooltip="The whole table from straight above." class="option" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:Label name="cameraExplanation" class="fixed-keys" />
+                            <ui:VisualElement name="distanceGroup" class="option-group">
+                                <ui:Label text="Its distance" class="option-group__label" />
+                                <ui:VisualElement name="distanceOptions" class="options">
+                                    <ui:Button text="60%" class="option" />
+                                    <ui:Button text="80%" class="option" />
+                                    <ui:Button text="100%" class="option" />
+                                    <ui:Button text="120%" class="option" />
+                                    <ui:Button text="140%" class="option" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                        <ui:VisualElement class="option-pair">
+                            <ui:VisualElement class="option-group option-pair__item">
+                                <ui:Label text="Stronger hand" class="option-group__label" />
+                                <ui:VisualElement name="handOptions" class="options">
+                                    <ui:Button text="Right" class="option" />
+                                    <ui:Button text="Left" class="option" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement class="option-group option-pair__item">
+                                <ui:Label text="Bridge hand in the picture" class="option-group__label" />
+                                <ui:VisualElement name="showHandOptions" class="options">
+                                    <ui:Button text="Show" class="option" />
+                                    <ui:Button text="Hide" class="option" />
+                                </ui:VisualElement>
                             </ui:VisualElement>
                         </ui:VisualElement>
-                        <ui:VisualElement class="option-group">
-                            <ui:Label text="Mouse sensitivity down the cue" class="option-group__label" />
-                            <ui:VisualElement name="sensitivityOptions" class="options">
-                                <ui:Button text="0.5" class="option" />
-                                <ui:Button text="0.75" class="option" />
-                                <ui:Button text="1" class="option" />
-                                <ui:Button text="1.5" class="option" />
-                                <ui:Button text="2" class="option" />
+                        <ui:VisualElement class="option-pair">
+                            <ui:VisualElement class="option-group option-pair__item">
+                                <ui:Label text="Mouse speed down the cue" class="option-group__label" />
+                                <ui:VisualElement name="sensitivityOptions" class="options">
+                                    <ui:Button text="0.5" class="option" />
+                                    <ui:Button text="0.75" class="option" />
+                                    <ui:Button text="1" class="option" />
+                                    <ui:Button text="1.5" class="option" />
+                                    <ui:Button text="2" class="option" />
+                                </ui:VisualElement>
                             </ui:VisualElement>
-                        </ui:VisualElement>
-                        <ui:VisualElement class="option-group">
-                            <ui:Label text="Sound" class="option-group__label" />
-                            <ui:VisualElement name="soundOptions" class="options">
-                                <ui:Button text="Off" class="option" />
-                                <ui:Button text="Low" class="option" />
-                                <ui:Button text="Full" class="option" />
+                            <ui:VisualElement class="option-group option-pair__item option-pair__item--narrow">
+                                <ui:Label text="Sound" class="option-group__label" />
+                                <ui:VisualElement name="soundOptions" class="options">
+                                    <ui:Button text="Off" class="option" />
+                                    <ui:Button text="Low" class="option" />
+                                    <ui:Button text="Full" class="option" />
+                                </ui:VisualElement>
                             </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>

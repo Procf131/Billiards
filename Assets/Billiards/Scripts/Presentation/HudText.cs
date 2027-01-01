@@ -20,6 +20,8 @@ namespace Billiards.Presentation
         /// <summary>Returns ready-made strings only: this runs every frame while spin keys are held.</summary>
         public static string Status(TurnStage stage, MatchSnapshot match, bool versusComputer)
         {
+            if (match.Mode == GameMode.Challenge) return ChallengeStatus(stage, match);
+
             PlayerLines player = PlayerLines.Of(match.CurrentPlayer, versusComputer);
             switch (stage)
             {
@@ -34,6 +36,17 @@ namespace Billiards.Presentation
             if (match.Phase == MatchPhase.Break) return player.Breaking;
             if (IsOnTwoFouls(match, match.CurrentPlayer)) return player.ShootingOnTwoFouls;
             return match.IsOnEight(match.CurrentPlayer) ? player.ShootingEight : player.Shooting;
+        }
+
+        // Alone at the table nobody has to be told whose turn it is.
+        private static string ChallengeStatus(TurnStage stage, MatchSnapshot match)
+        {
+            switch (stage)
+            {
+                case TurnStage.PlacingCueBall: return "Place the cue ball";
+                case TurnStage.Aiming: return match.ShotsLeft == 1 ? "Last shot" : "Your shot";
+                default: return "";
+            }
         }
 
         /// <summary>9-ball: a third foul in a row loses the rack, and the player must be told before shooting.</summary>
@@ -90,27 +103,6 @@ namespace Billiards.Presentation
             return $"{PlayerLines.Of(leader, versusComputer).LeadsTonight} {more} : {fewer}";
         }
 
-        /// <summary>Why the current player has to choose something before the next shot.</summary>
-        public static (string title, string explanation) ChoiceReason(
-            MatchSnapshot match, TurnResult lastResult, bool versusComputer)
-        {
-            if (match.Mode == GameMode.Snooker)
-            {
-                return ("After a foul", "Play from where the balls lie, or make your opponent play again.");
-            }
-            if (lastResult.WasPushOut)
-            {
-                string title = PlayerLines.Of(lastResult.Shooter, versusComputer).PushedOut;
-                return (title, "Take the shot from here or hand it back.");
-            }
-            if (lastResult.WasWeakBreak) return ("Weak break", "Fewer than three balls crossed the line.");
-            if (lastResult.Foul == Foul.IllegalBreak)
-            {
-                return ("Illegal break", "Fewer than four balls reached a cushion.");
-            }
-            return ("Eight ball on the break", "It is back on its spot. Play on or break again.");
-        }
-
         public static string RackEndReason(MatchSnapshot match, bool versusComputer)
         {
             string winner = PlayerLines.Of(match.Winner, versusComputer).Name;
@@ -156,7 +148,7 @@ namespace Billiards.Presentation
             return group == BallGroup.Solids ? player.PlaysSolids : player.PlaysStripes;
         }
 
-        private static string DescribeFoul(Foul foul)
+        public static string DescribeFoul(Foul foul)
         {
             switch (foul)
             {
@@ -167,6 +159,9 @@ namespace Billiards.Presentation
                 case Foul.PlayedBehindHeadString: return "Foul: a ball past the line must be hit first.";
                 case Foul.WrongBallPotted: return "Foul: a ball dropped that was not on.";
                 case Foul.SnookeredByFreeBall: return "Foul: snookered behind the free ball.";
+                case Foul.JumpShot: return "Foul: the white jumped over a ball.";
+                case Foul.DoubleHit: return "Foul: the cue touched the white twice.";
+                case Foul.BallOffTable: return "Foul: a ball left the table.";
                 case Foul.IllegalBreak: return "Illegal break: too few balls reached a cushion.";
                 default: return "Foul.";
             }

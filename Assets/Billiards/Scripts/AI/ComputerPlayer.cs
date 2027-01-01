@@ -19,9 +19,7 @@ namespace Billiards.AI
         [Tooltip("Same seed = same series of mistakes. 0 = different every game.")]
         [SerializeField] private int mistakeSeed;
 
-        [Header("Thinking")]
-        [SerializeField] private float thinkMillisecondsPerFrame = 3f;
-        [Tooltip("After this long it plays the best shot found so far.")]
+        [Tooltip("In seconds. After this long it plays the best shot found so far.")]
         [SerializeField] private float maxThinkSeconds = 3f;
 
         [Header("Acting")]
@@ -34,6 +32,20 @@ namespace Billiards.AI
 
         private ComputerDifficulty Difficulty =>
             controller.Settings.Mode == GameMode.Snooker ? snookerDifficulty : poolDifficulty;
+
+        /// <summary>Share of the normal time the computer takes for everything, so that fast matches stay fast.</summary>
+        private float Pace
+        {
+            get
+            {
+                switch (controller.Settings.Speed)
+                {
+                    case GameSpeed.Fast: return 0.5f;
+                    case GameSpeed.Blitz: return 0.2f;
+                    default: return 1f;
+                }
+            }
+        }
 
         private void Awake()
         {
@@ -68,7 +80,7 @@ namespace Billiards.AI
 
         private IEnumerator AnswerChoice()
         {
-            yield return Animate(choiceSeconds, progress => { });
+            yield return Animate(choiceSeconds * Pace, progress => { });
             if (IsInterrupted() || controller.Stage != TurnStage.Choosing) yield break;
 
             controller.Choose(ShotPlanner.Choose(controller.CloneRules(), table, Difficulty.AimErrorDegrees));
@@ -77,7 +89,7 @@ namespace Billiards.AI
         private IEnumerator TakeShot(bool ballInHand)
         {
             var planner = new ShotPlanner(LookAt(controller, table, ballInHand), Difficulty);
-            yield return Think(planner.Think());
+            yield return Think(planner);
             if (IsInterrupted()) yield break;
 
             ShotCandidate shot = planner.Best;
@@ -101,18 +113,19 @@ namespace Billiards.AI
             controller.TryShoot(shot.Direction, shot.Power01);
         }
 
-        private IEnumerator Think(IEnumerator thinking)
+        private IEnumerator Think(ShotPlanner planner)
         {
+            var thinking = new BackgroundWork(planner.Think());
             float elapsed = 0f;
-            while (elapsed < maxThinkSeconds && !IsInterrupted())
+            while (!thinking.IsDone && elapsed < maxThinkSeconds * Pace && !IsInterrupted())
             {
-                if (!controller.Paused)
-                {
-                    if (!FrameBudget.Run(thinking, thinkMillisecondsPerFrame)) yield break;
-                    elapsed += Time.deltaTime;
-                }
+                if (!controller.Paused) elapsed += Time.deltaTime;
                 yield return null;
             }
+
+            thinking.Stop();
+            while (!thinking.IsDone) yield return null;
+            if (thinking.Error != null) Debug.LogException(thinking.Error, this); // there still is a shot to play
         }
 
         private IEnumerator Aim(ShotCandidate shot)
@@ -120,7 +133,7 @@ namespace Billiards.AI
             Vector2 from = controller.AimDirection;
             float turn = Vector2.SignedAngle(from, shot.Direction);
 
-            yield return Animate(aimSeconds, progress =>
+            yield return Animate(aimSeconds * Pace, progress =>
             {
                 float turned = turn * Mathf.SmoothStep(0f, 1f, progress);
                 controller.PreviewAim(ShotGeometry.Rotate(from, turned), 0f);
@@ -128,7 +141,7 @@ namespace Billiards.AI
 
             // Not earlier: the game trims the spin to what is possible in the direction the cue points in.
             controller.Spin = shot.TipOffset;
-            yield return Animate(pullBackSeconds, progress => controller.PreviewAim(shot.Direction, shot.Power01 * progress));
+            yield return Animate(pullBackSeconds * Pace, progress => controller.PreviewAim(shot.Direction, shot.Power01 * progress));
         }
 
         /// <summary>Calls the action every frame with 0..1. Waits while paused, ends early when interrupted.</summary>

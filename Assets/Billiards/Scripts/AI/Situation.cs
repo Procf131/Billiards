@@ -57,6 +57,18 @@ namespace Billiards.AI
             return Balls[ballId].InPlay && Rules.IsLegalFirstContact(ballId);
         }
 
+        /// <summary>The shot in the language of the physics.</summary>
+        public CueStrike StrikeFor(ShotCandidate shot)
+        {
+            return new CueStrike
+            {
+                Direction = shot.Direction,
+                Speed = SpeedForPower(shot.Power01),
+                TipOffset = shot.TipOffset,
+                Elevation = shot.StrikeElevation
+            };
+        }
+
         /// <summary>Inverse of the game's power curve. The curve only rises, so halving the interval finds it.</summary>
         public float PowerForSpeed(float speed)
         {

@@ -38,6 +38,12 @@ namespace Billiards.Rules
                     report.Pocketed.Add(simEvent.BallId);
                     report.PocketedIn.Add(simEvent.OtherId);
                     break;
+                case SimEventType.BallOffTable:
+                    report.OffTable.Add(simEvent.BallId);
+                    break;
+                case SimEventType.CueHitAgain:
+                    report.DoubleHit = true;
+                    break;
                 case SimEventType.BallCrossedHeadString:
                     RecordHeadStringCrossing(simEvent.BallId);
                     break;

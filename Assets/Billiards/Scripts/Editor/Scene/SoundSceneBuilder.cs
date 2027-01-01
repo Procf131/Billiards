@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.IO;
 using Billiards.Game;
 using Billiards.Presentation;
 using UnityEngine;
@@ -7,18 +9,25 @@ namespace Billiards.EditorTools
     /// <summary>The Sound object: hits, rolling, room tone and the echo of the room.</summary>
     internal static class SoundSceneBuilder
     {
-        // Serialized field on SoundPlayer, file name in the generated sounds.
-        private static readonly (string field, string file)[] Clips =
+        // Serialized field on SoundPlayer, file name without strength and number of the take.
+        private static readonly (string field, string file)[] Layered =
         {
-            ("ballHit", "ball_hit"),
-            ("cushion", "cushion"),
-            ("cueStrike", "cue_strike"),
-            ("pocketDrop", "pocket_drop"),
-            ("miscue", "miscue"),
-            ("uiClick", "ui_click"),
-            ("win", "win"),
-            ("foul", "foul")
+            ("ballHit", "ball_hit"), ("cueStrike", "cue_strike"), ("cushion", "cushion")
         };
+
+        private static readonly (string field, string file)[] Takes =
+        {
+            ("pocketEmpty", "pocket_empty"), ("pocketFull", "pocket_full"), ("ballLand", "ball_land"),
+            ("ballOffTable", "ball_off_table"), ("doubleHit", "double_hit"), ("miscue", "miscue")
+        };
+
+        private static readonly (string field, string file)[] Single =
+        {
+            ("uiClick", "ui_click"), ("win", "win"), ("foul", "foul"),
+            ("perk", "perk"), ("trick", "trick"), ("streak", "streak")
+        };
+
+        private static readonly string[] Strengths = { "soft", "medium", "hard" };
 
         public static SoundPlayer Build(GameController game, Camera view)
         {
@@ -30,11 +39,24 @@ namespace Billiards.EditorTools
             Wiring.Set(rolling, "roll", Clip("roll_loop"));
 
             Wiring.Set(root.AddComponent<Ambience>(), "roomTone", Clip("room_tone_loop"));
+            return BuildPlayer(root, game, view);
+        }
 
+        private static SoundPlayer BuildPlayer(GameObject root, GameController game, Camera view)
+        {
             var player = root.AddComponent<SoundPlayer>();
             Wiring.Set(player, "game", game);
             Wiring.Set(player, "view", view);
-            foreach ((string field, string file) in Clips) Wiring.Set(player, field, Clip(file));
+
+            foreach ((string field, string file) in Layered)
+            {
+                foreach (string strength in Strengths)
+                {
+                    Wiring.SetArray(player, $"{field}.{strength}.clips", AllTakes($"{file}_{strength}"));
+                }
+            }
+            foreach ((string field, string file) in Takes) Wiring.SetArray(player, $"{field}.clips", AllTakes(file));
+            foreach ((string field, string file) in Single) Wiring.Set(player, field, Clip(file));
             return player;
         }
 
@@ -58,9 +80,32 @@ namespace Billiards.EditorTools
             zone.reverbDelay = 0.015f;
         }
 
-        private static AudioClip Clip(string file)
+        /// <summary>name_1, name_2 and so on, as many as there are. Recordings replace all generated takes at once.</summary>
+        private static List<AudioClip> AllTakes(string name)
         {
-            return GameAssets.Load<AudioClip>($"{SoundBuilder.Folder}/{file}.wav");
+            string folder = File.Exists(PathOf(SoundBuilder.RecordedFolder, name + "_1"))
+                ? SoundBuilder.RecordedFolder
+                : SoundBuilder.Folder;
+
+            var clips = new List<AudioClip> { Load(folder, name + "_1") };
+            while (File.Exists(PathOf(folder, $"{name}_{clips.Count + 1}"))) clips.Add(Load(folder, $"{name}_{clips.Count + 1}"));
+            return clips;
+        }
+
+        private static AudioClip Clip(string name)
+        {
+            bool isRecorded = File.Exists(PathOf(SoundBuilder.RecordedFolder, name));
+            return Load(isRecorded ? SoundBuilder.RecordedFolder : SoundBuilder.Folder, name);
+        }
+
+        private static AudioClip Load(string folder, string name)
+        {
+            return GameAssets.Load<AudioClip>(PathOf(folder, name));
+        }
+
+        private static string PathOf(string folder, string name)
+        {
+            return $"{folder}/{name}.wav";
         }
     }
 }

@@ -36,7 +36,7 @@ namespace Billiards.EditorTools
             Add<ShotControls>(hud, document, game);
             Add<SpinControl>(hud, document, game);
             Add<BridgePicker>(hud, document, game);
-            Add<TrickPanel>(hud, document, game);
+            Wiring.Set(Add<TrickBanner>(hud, document, game), "view", Camera.main);
             Add<ChoicePanel>(hud, document, game);
             Add<HudPointer>(hud, document, game);
             Add<KeyCaps>(hud, document);
@@ -50,7 +50,9 @@ namespace Billiards.EditorTools
             var records = Add<RecordsPanel>(hud, document);
             Wiring.Set(records, "keeper", keeper);
 
-            SettingsPanel settings = BuildSettings(hud, document, Add<ToastView>(hud, document, game));
+            var toast = Add<ToastView>(hud, document, game);
+            Wiring.Set(Add<PerkBar>(hud, document, game), "toast", toast);
+            SettingsPanel settings = BuildSettings(hud, document, toast);
             Wiring.Set(Add<PauseMenu>(hud, document, game), "settings", settings);
             var menu = Add<MainMenu>(hud, document, game);
             Wiring.Set(menu, "settings", settings);

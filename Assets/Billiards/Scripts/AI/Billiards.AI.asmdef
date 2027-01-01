@@ -5,6 +5,7 @@
         "Billiards.Core",
         "Billiards.Simulation",
         "Billiards.Rules",
+        "Billiards.Progress",
         "Billiards.Game"
     ],
     "includePlatforms": [],

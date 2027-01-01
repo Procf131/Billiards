@@ -26,6 +26,9 @@ namespace Billiards.EditorTools
         public readonly Material Cue;
         public readonly Material Wall;
         public readonly Material Prints;
+        public readonly Material Panelling;
+        public readonly Material Floor;
+        public readonly Material RackedCue;
         public readonly Material SnookerCloth;
         public readonly Material SnookerCushion;
         public readonly Material Mahogany;
@@ -69,6 +72,11 @@ namespace Billiards.EditorTools
             Texture2D cueTexture = ArtAssets.SaveTexture("Cue", CueArt.TextureWidth, CueArt.Paint());
             Cue = ArtAssets.SaveMaterial("Cue", cueTexture, material => MakePolished(material, black, 0.7f));
 
+            // What the wall lamps would light glows a little in its own colours instead; the floor least of all.
+            RackedCue = ArtAssets.SaveMaterial("RackedCue", cueTexture, material => MakeEmissive(material, Color.white * 0.5f, cueTexture, 0.12f));
+            Panelling = ArtAssets.SaveMaterial("Panelling", woodTexture, material => MakeEmissive(material, Color.white * 0.45f, woodTexture, 0.17f));
+            Floor = ArtAssets.SaveMaterial("Floor", woodTexture, material => MakeEmissive(material, Color.white * 0.8f, woodTexture, 0.05f));
+
             Texture2D light = ArtAssets.SaveTexture("WallLight", WallTextures.LightWidth, WallTextures.PaintLight());
             Wall = ArtAssets.SaveMaterial("Wall", null, material => MakeEmissive(material, Palette.Cushion * 0.45f, light, 1f));
             Texture2D prints = ArtAssets.SaveTexture("Prints", WallTextures.PrintsWidth, WallTextures.PaintPrints());
@@ -84,7 +92,7 @@ namespace Billiards.EditorTools
         public Material[] ForDistantTable => new[] { Cloth, Cushion, SideWood, Matte, SideWood, Matte };
 
         /// <summary>In the order of the submeshes in RoomParts.</summary>
-        public Material[] ForRoom => new[] { DarkWood, Matte, Glow, Wall, Prints };
+        public Material[] ForRoom => new[] { DarkWood, Matte, Glow, Wall, Prints, Panelling, Floor };
 
         /// <summary>In the order of the overhead submeshes in LampArt.</summary>
         public Material[] ForOverhead => new[] { Matte, Glow };

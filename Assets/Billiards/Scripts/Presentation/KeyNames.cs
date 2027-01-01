@@ -1,4 +1,5 @@
 using Billiards.Game;
+using Billiards.Progress;
 
 namespace Billiards.Presentation
 {
@@ -7,6 +8,8 @@ namespace Billiards.Presentation
     {
         public static string Of(GameAction action)
         {
+            if (PerkKeys.TryGetPerk(action, out Perk perk)) return "Help: " + TrickText.NameOf(perk).ToLowerInvariant();
+
             switch (action)
             {
                 case GameAction.SwitchView: return "Switch view";
@@ -26,9 +29,6 @@ namespace Billiards.Presentation
                 case GameAction.PreviousPocket: return "Call the previous pocket";
                 case GameAction.Safety: return "Call a safety";
                 case GameAction.PushOut: return "Call a push-out";
-                case GameAction.Perk1: return "Trick points: long lines";
-                case GameAction.Perk2: return "Trick points: trick spotter";
-                case GameAction.Perk3: return "Trick points: steady hand";
                 case GameAction.Mute: return "Sound on or off";
                 default: return action.ToString();
             }

@@ -86,6 +86,19 @@ namespace Billiards.EditorTools
             }
         }
 
+        /// <summary>Adds quads that share their vertices.</summary>
+        /// <param name="corners">Four vertex indices per quad, in order around it.</param>
+        public void AddQuads(IReadOnlyList<MeshVertex> vertices, IReadOnlyList<int> corners)
+        {
+            int first = positions.Count;
+            foreach (MeshVertex vertex in vertices) AddVertex(vertex);
+            for (int i = 0; i < corners.Count; i += 4)
+            {
+                AddTriangle(first + corners[i], first + corners[i + 1], first + corners[i + 2]);
+                AddTriangle(first + corners[i], first + corners[i + 2], first + corners[i + 3]);
+            }
+        }
+
         public void WriteTo(Mesh mesh)
         {
             mesh.Clear();

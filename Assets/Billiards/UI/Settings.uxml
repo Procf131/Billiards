@@ -66,6 +66,36 @@
                             <ui:Button text="Comic" class="option" />
                         </ui:VisualElement>
                     </ui:VisualElement>
+                    <ui:VisualElement name="lookPreview" class="option-group">
+                        <ui:Label text="This is how it looks in a match" class="option-group__label" />
+                        <ui:VisualElement class="preview">
+                            <ui:VisualElement class="panel player player--active">
+                                <ui:VisualElement class="player__main">
+                                    <ui:VisualElement class="player__info">
+                                        <ui:VisualElement class="player__heading">
+                                            <ui:Label text="Player 1" class="player__name" />
+                                            <ui:Label text="Solids" class="player__detail" />
+                                        </ui:VisualElement>
+                                        <ui:VisualElement name="previewPips" class="pip-row" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="player__score">
+                                        <ui:Label text="2 / 3" class="player__racks" />
+                                        <ui:Label text="Classic" class="player__mode" />
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                                <ui:VisualElement class="player__marker" />
+                            </ui:VisualElement>
+                            <ui:VisualElement>
+                                <ui:Label text="Player 1 to shoot" class="status" />
+                                <ui:VisualElement class="panel prompt prompt--important">
+                                    <ui:Label text="Q" class="key" />
+                                    <ui:Label text="E" class="key" />
+                                    <ui:Label text="Call a pocket" class="prompt__text" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="previewSpin" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
 

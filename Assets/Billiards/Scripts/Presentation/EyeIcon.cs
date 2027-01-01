@@ -36,11 +36,12 @@ namespace Billiards.Presentation
 
             painter.strokeColor = resolvedStyle.color;
             painter.lineWidth = LineWidth;
+            painter.lineJoin = LineJoin.Round; // the corners are so sharp that a mitre would stick out as a spike
+            painter.lineCap = LineCap.Round;
             painter.BeginPath();
             painter.MoveTo(left);
             painter.QuadraticCurveTo(new Vector2(center.x, center.y - halfWidth * 1.15f), right);
             painter.QuadraticCurveTo(new Vector2(center.x, center.y + halfWidth * 1.15f), left);
-            painter.ClosePath();
             painter.Stroke();
             BallPainter.FillCircle(painter, center, halfWidth * 0.3f, resolvedStyle.color);
         }

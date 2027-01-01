@@ -81,7 +81,7 @@ namespace Billiards.EditorTools
         public static void AddLathe(this MeshBuilder builder, Vector3 origin, Vector3 axis, Vector2[] profile,
             int sides, Func<float, int, Vector2> uvAt)
         {
-            Vector3 right = Mathf.Abs(axis.x) > 0.5f ? Vector3.up : Vector3.right;
+            Vector3 right = Vector3.ProjectOnPlane(Mathf.Abs(axis.x) > 0.5f ? Vector3.up : Vector3.right, axis).normalized;
             Vector3 forward = Vector3.Cross(axis, right);
             builder.AddGrid(profile.Length, sides + 1, (row, side) =>
             {

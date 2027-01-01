@@ -8,12 +8,10 @@ namespace Billiards.Presentation
 {
     /// <summary>
     /// Realistic cueing only: the five bridge hands, the ones that are impossible from here greyed out, and
-    /// the angle of the cue.
+    /// the name of the current one with the angle of the cue.
     /// </summary>
     public sealed class BridgePicker : MonoBehaviour
     {
-        // Built once: the angle can change with every frame of aiming.
-        private static readonly string[] Angles = BuildAngles();
         private static readonly Bridge[] Bridges = (Bridge[])Enum.GetValues(typeof(Bridge));
 
         [SerializeField] private UIDocument document;
@@ -22,12 +20,15 @@ namespace Billiards.Presentation
         private readonly Button[] buttons = new Button[Bridges.Length];
         private readonly BridgeIcon[] icons = new BridgeIcon[Bridges.Length];
         private VisualElement picker;
+        private Label nameLabel;
         private Label angleLabel;
         private int shownBridge = -1;
+        private int shownAngle = -1;
 
         private void OnEnable()
         {
             picker = document.rootVisualElement.Q<VisualElement>("bridgePicker");
+            nameLabel = picker.Q<Label>("bridgeLabel");
             angleLabel = picker.Q<Label>("elevationLabel");
             BuildButtons(picker.Q<VisualElement>("bridgeButtons"));
         }
@@ -42,7 +43,7 @@ namespace Billiards.Presentation
             Stance stance = game.Stance;
             for (int i = 0; i < Bridges.Length; i++) buttons[i].SetEnabled(stance.IsAvailable(Bridges[i]));
             ShowSelected((int)stance.Bridge);
-            angleLabel.text = Angles[Mathf.Clamp(Mathf.RoundToInt(game.CueElevation), 0, Angles.Length - 1)];
+            ShowAngle(Mathf.RoundToInt(game.CueElevation));
         }
 
         private void BuildButtons(VisualElement row)
@@ -65,6 +66,7 @@ namespace Billiards.Presentation
             if (index == shownBridge) return;
 
             shownBridge = index;
+            nameLabel.text = NameOf(Bridges[index]);
             for (int i = 0; i < buttons.Length; i++)
             {
                 buttons[i].EnableInClassList("bridge--on", i == index);
@@ -72,11 +74,24 @@ namespace Billiards.Presentation
             }
         }
 
-        private static string[] BuildAngles()
+        private void ShowAngle(int degrees)
         {
-            var texts = new string[91];
-            for (int i = 0; i < texts.Length; i++) texts[i] = i + "\u00B0";
-            return texts;
+            if (degrees == shownAngle) return;
+
+            shownAngle = degrees;
+            angleLabel.text = degrees + "\u00B0";
+        }
+
+        private static string NameOf(Bridge bridge)
+        {
+            switch (bridge)
+            {
+                case Bridge.Open: return "Open bridge";
+                case Bridge.HighOpen: return "High bridge";
+                case Bridge.Closed: return "Closed bridge";
+                case Bridge.Rail: return "Rail bridge";
+                default: return "The rest";
+            }
         }
     }
 }

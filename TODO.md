@@ -1,24 +1,45 @@
 # To do
 
-Ideas for later, roughly from cheap to expensive. Each one says what it needs, so the size is clear before starting.
+Roughly in the order that makes sense: each step uses what the one before it built.
 
-## Fun around the table
-- [ ] **Differently shaped tables** (L, hexagon, round, with obstacles). The simulation, the aim line and the 3D model already
-      read the outline from `TableGeometry`. Needs: an outline built from a list of corners instead of six mirrored cushions,
-      and ball-in-hand limits that follow it.
-- [ ] **Easter eggs**, for example a one-shot like the "Chinese tiger" clips: a hidden rack that a single perfect shot clears.
-      Needs: a fixed rack, a search for a strike that works, and a secret way to start it.
-- [ ] **Trick shot challenges**: set layouts with a goal and three stars. Needs: layouts saved as data and a small select screen.
-      Trick points and the trick spotter already exist and can be reused.
+## 1. Online play with a friend
+- [ ] The simulation gives the same result for the same shot, so only the players' decisions have to travel: place the cue ball,
+      strike, call, choose, buy a perk, next rack. Nothing else needs to be synchronised.
+- [ ] Needs: a lobby with a join code, sending those decisions, a check after every shot that both tables agree, and what happens
+      when somebody drops out. Unity Relay and Lobby are free at this size but need the project linked to a Unity account.
 
-## Bigger steps
-- [ ] **Over-the-shoulder and other views**: needs player characters with an aiming pose and cue animation.
-- [ ] **Things to do while the other player shoots**, with a first-person controller: darts, jukebox, bar, arcade machine. Start
-      with walking around the room and one activity; the room needs collision and a way back to the table.
-- [ ] **Roguelike mode**: a run of short racks with rule-bending rewards between them (extra ball in hand, bigger pocket, heavier
-      cue ball). The perks from trick points are the natural first building block.
-- [ ] **Online play**: the simulation always gives the same result for the same shot, so it is enough to send the strikes.
+## 2. Trick shot challenges
+- [ ] Set layouts with a goal and three stars, alone or against each other. Every layout is checked by the simulation, so it is
+      always possible. Includes one-shot clears ("Chinese tiger") as secret levels.
+
+## 3. Special balls and a wild mode for two
+- [ ] Balls that do something: bomb (pushes its neighbours away when hit hard), ghost (comes back once), heavy, magnet, golden (double
+      points), splitter, swapper. A normal rack with three of them mixed in is a party mode; the same balls feed the run below.
+- [ ] Table events between racks: bigger pockets, tilted table, slow cloth, one pocket closed.
+
+## 4. Roguelike run
+- [ ] Working title "The Long Night": eight tables in a row, each with a target score and a limited number of shots. Points come from
+      the trick scorer that already exists. Between tables pick one of three: a special ball, a cue, a house rule. Lose once and
+      the night is over. 20-30 minutes per run, no grinding between runs.
+
+## 5. Later
+- [ ] **Everybody shoots at once**: each player has a cue ball and nobody waits. Fun with friends, but needs its own rules.
+- [ ] **Differently shaped tables**: L, hexagon, round, with obstacles. Needs an outline made of a list of corners instead of six
+      mirrored cushions.
+- [ ] **Over-the-shoulder view**: needs player characters with an aiming pose.
+- [ ] **Things to do while waiting**, with a first-person controller: walk around, darts, jukebox, arcade machine.
+- [ ] **Career**: opponents with their own style and table (the bank-shot wizard, the speed demon).
+
+## What other games do (looked up on 1 January 2027, Steam store pages)
+| Game | Idea worth learning from |
+|---|---|
+| [Ultrapool](https://store.steampowered.com/app/4195110/Ultrapool/), Aug 2026, 510 reviews | "Pool version of Balatro": a rack of odd balls, buy and improve them between 10 rounds |
+| [Rack and Slay](https://store.steampowered.com/app/2311990/Rack_and_Slay/), 2024, 523 reviews | You are the cue ball in a dungeon; 100+ items that stack; 20-30 minutes, no grind |
+| [Pool Shark](https://store.steampowered.com/app/4959800/Pool_Shark/), Sep 2026, free | 8-ball money matches with cards, chalk and cues, plus online 1v1. The closest to this game |
+| [Pool 2](https://store.steampowered.com/app/2601390/Pool_2/), 2024 | Everybody shoots at the same time, matches of 2-3 minutes, ten odd tables |
+| [Pool Ball Battle Royale](https://store.steampowered.com/app/2193040/), Sep 2026 | Potting a power-up ball gives you its ability |
+| [8 Ball Kings](https://store.steampowered.com/app/3560410/), 2025 | Career against opponents with their own style and hall |
+| [Pool Party](https://store.steampowered.com/app/1777790/), 2024 | Brawl and sports modes with pool balls |
 
 ## Known limits of the physics
-- [ ] Jump shots: balls never leave the cloth.
-- [ ] Balls driven off the table, push shots and double hits.
+- [ ] Push shots where the tip stays on the ball.

@@ -85,7 +85,7 @@ namespace Billiards.EditorTools
                     float from = Mathf.Max(start, -HalfLength);
                     float to = Mathf.Min(start + boardLength, HalfLength);
                     if (to - from < 0.05f) continue;
-                    RoomParts.AddBoard(builder, new Vector3((from + to) * 0.5f, Floor, z), Vector3.right * (to - from), Vector3.forward * boardWidth, Vector3.up);
+                    RoomParts.AddBoard(builder, RoomParts.FloorSubmesh, new Vector3((from + to) * 0.5f, Floor, z), Vector3.right * (to - from), Vector3.forward * boardWidth, Vector3.up);
                 }
             }
         }

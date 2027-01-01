@@ -137,6 +137,49 @@ namespace Billiards.Tests.Progress
         }
 
         [Test]
+        public void JumpShotLandsBeforeOrAfterTheFirstBall()
+        {
+            var before = new TrickShot().LandsFrom(0, 2f).CueHits(3, 0.5f, 0.1f).Drops(3, TopRight);
+            var after = new TrickShot().CueHits(3, 0.5f, 0.1f).LandsFrom(0, 2f).Drops(3, TopRight);
+            before.Strike.Elevation = 40f;
+            after.Strike.Elevation = 40f;
+
+            Assert.That(before.Awards(), Is.EqualTo(new[] { "Jump shot" }));
+            Assert.That(after.Awards(), Is.EqualTo(new[] { "Jump shot" }));
+        }
+
+        [Test]
+        public void SmallHopsAndOtherFlyingBallsAreNoJumpShot()
+        {
+            var hop = new TrickShot().LandsFrom(0, 0.5f).CueHits(3, 0.5f, 0.1f).Drops(3, TopRight);
+            var objectBall = new TrickShot().CueHits(3, 0.5f, 0.1f).LandsFrom(3, 2f).Drops(3, TopRight);
+            hop.Strike.Elevation = 40f;
+            objectBall.Strike.Elevation = 40f;
+
+            Assert.That(hop.Awards(), Is.Empty);
+            Assert.That(objectBall.Awards(), Is.Empty);
+        }
+
+        [Test]
+        public void CueBallThrownUpByAnotherBallIsNoJumpShot()
+        {
+            var shot = new TrickShot().CueHits(3, 0.5f, 0.1f).LandsFrom(0, 2f).Drops(3, TopRight);
+            shot.Strike.Elevation = 5f;
+
+            Assert.That(shot.Awards(), Is.Empty);
+        }
+
+        [Test]
+        public void MasseThatHopsCountsAsSwerveOnly()
+        {
+            var shot = new TrickShot().LandsFrom(0, 2f).CueHits(3, 0.5f, 0.1f).Drops(3, TopRight);
+            shot.Strike.Elevation = 60f;
+            shot.Strike.TipOffset = new Vector2(0.8f, 0f);
+
+            Assert.That(shot.Awards(), Is.EqualTo(new[] { "Swerve" }));
+        }
+
+        [Test]
         public void RailRunnerFollowsTheCushionIntoTheCornerEvenIfItBrushesIt()
         {
             var shot = new TrickShot().CueHits(3, 0.2f, 0.45f).HitsCushion(3, 0.5f, 0.4825f).Drops(3, TopRight);

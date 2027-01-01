@@ -3,15 +3,32 @@ using Billiards.Core;
 
 namespace Billiards.Game
 {
-    /// <summary>A shot somebody recommends, complete enough to play it.</summary>
+    /// <summary>A trick shot on the present table, complete enough to play it.</summary>
     public struct SuggestedShot
     {
+        /// <summary>For the player, for example "Bank shot".</summary>
+        public string Name;
+
+        /// <summary>The ball the trick is about and the pocket it ends in, or -1.</summary>
+        public int BallId;
+        public int PocketIndex;
+
+        /// <summary>How impressive it is, 1 to 3.</summary>
+        public int Stars;
+
+        /// <summary>Roughly what it earns, without streak or doubling.</summary>
+        public int Points;
+
         /// <summary>Direction, speed, tip position and cue angle.</summary>
         public CueStrike Strike;
+        public ShotCall Call;
 
         /// <summary>The same speed as a position of the power bar, 0..1.</summary>
         public float Power01;
-        public ShotCall Call;
+
+        /// <summary>How far power and aim may be off so that it still works: to either side, in 0..1 and in degrees.</summary>
+        public float PowerTolerance;
+        public float AimTolerance;
     }
 
     /// <summary>
@@ -21,9 +38,9 @@ namespace Billiards.Game
     public interface ITrickSpotter
     {
         /// <summary>
-        /// Starts looking at the table as it is now. Calls back at most once, any number of frames later; not at
-        /// all if there is nothing to show. Asking again drops the search before.
+        /// Starts looking at the table as it is now. Calls back once per trick, up to three times, the most
+        /// impressive first, over about 1.5 seconds. Asking again drops the search before.
         /// </summary>
-        void FindTrickShot(Action<SuggestedShot> found);
+        void FindTrickShots(Action<SuggestedShot> found);
     }
 }

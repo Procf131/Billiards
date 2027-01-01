@@ -63,6 +63,16 @@ namespace Billiards.Core
         Custom
     }
 
+    /// <summary>How fast the balls run on screen. The physics and the result of a shot stay the same.</summary>
+    public enum GameSpeed
+    {
+        Normal,
+        Fast,
+
+        /// <summary>For impatient opponents: hardly any waiting between shots.</summary>
+        Blitz
+    }
+
     /// <summary>What the players picked in the main menu.</summary>
     public struct MatchSettings
     {
@@ -81,6 +91,8 @@ namespace Billiards.Core
 
         /// <summary>Players earn points for difficult shots and can spend them on help with the next one.</summary>
         public bool TrickPoints;
+
+        public GameSpeed Speed;
 
         /// <summary>Racks (frames in snooker) needed to win the match.</summary>
         public int RaceTo;
@@ -160,7 +172,13 @@ namespace Billiards.Core
         WrongBallPotted,
 
         /// <summary>Snooker: a free ball shot that scored nothing left the opponent hidden behind the free ball.</summary>
-        SnookeredByFreeBall
+        SnookeredByFreeBall,
+
+        /// <summary>The cue touched the cue ball twice in one stroke.</summary>
+        DoubleHit,
+
+        /// <summary>A ball left the table.</summary>
+        BallOffTable
     }
 
     /// <summary>Why the rack ended. The first two are wins by the shooter, the rest are losses.</summary>
@@ -257,6 +275,11 @@ namespace Billiards.Core
         /// any value. Snooker needs it to judge free balls.
         /// </summary>
         public Vector2[] RestPositions;
+
+        /// <summary>Balls that flew off the table, in order. May contain the cue ball.</summary>
+        public readonly List<int> OffTable = new List<int>();
+
+        public bool DoubleHit;
 
         /// <summary>Pocket the ball fell into, or -1.</summary>
         public int PocketOf(int ballId)

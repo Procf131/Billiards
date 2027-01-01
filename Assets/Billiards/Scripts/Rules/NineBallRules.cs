@@ -10,11 +10,12 @@ namespace Billiards.Rules
     ///   On a weak break (fewer than 3 object balls dropped or crossed the head string) drops don't count,
     ///   and the opponent may shoot or hand the shot back. Handed back, the breaker may push out.
     /// Nine ball: dropping it legally wins at any time, even on the break or off another ball. On a foul, a
-    ///   push-out or a weak break it is respotted. Other balls always stay down.
+    ///   push-out or a weak break, or after flying off the table, it is respotted. Other balls never return.
     /// Fouls: the opponent gets the cue ball anywhere. Three in a row by one player, with no legal shot of
     ///   their own in between, lose the rack.
-    /// Push-out: the first shot after a good break may be announced as a push-out. Then only a scratch
-    ///   is a foul, the turn passes, and the opponent may shoot or hand the shot back.
+    /// Push-out: the first shot after a good break may be announced as a push-out. Then it doesn't matter what is
+    ///   hit, the turn passes, and the opponent may shoot or hand the shot back. Scratching, hitting the cue
+    ///   ball twice and driving a ball off the table are still fouls.
     /// </summary>
     public sealed class NineBallRules : IPoolRules
     {
@@ -79,16 +80,16 @@ namespace Billiards.Rules
             state.PushOutAvailable = isBreak && dropsCount;
             passBackAllowsPushOut = result.WasWeakBreak;
             state.Phase = MatchPhase.Rotation;
-            state.MarkPocketed(report.Pocketed);
+            state.TakeOffTable(report);
             CountFoul(result.Shooter, foul);
 
-            bool nineDropped = report.Pocketed.Contains(BallSet.Nine);
-            if (nineDropped && dropsCount)
+            bool nineIsGone = FoulJudge.HasLeftTable(report, BallSet.Nine);
+            if (nineIsGone && dropsCount)
             {
                 state.EndRack(ref result, result.Shooter, RackEnd.NineBallPotted);
                 return result;
             }
-            if (nineDropped) state.Respot(ref result, BallSet.Nine);
+            if (nineIsGone) state.Respot(ref result, BallSet.Nine);
 
             if (state.FoulsOf(result.Shooter) == FoulsToLose)
             {
@@ -104,7 +105,7 @@ namespace Billiards.Rules
 
         private Foul JudgeFoul(ShotReport report, bool isPushOut)
         {
-            if (isPushOut) return FoulJudge.Scratched(report) ? Foul.Scratch : Foul.None;
+            if (isPushOut) return FoulJudge.JudgeStroke(report);
 
             bool legalFirstContact = IsLegalFirstContact(report.FirstContact);
             return state.Phase == MatchPhase.Break

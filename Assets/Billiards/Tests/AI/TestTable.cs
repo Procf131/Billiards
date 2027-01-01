@@ -85,6 +85,14 @@ namespace Billiards.Tests.AI
             return table;
         }
 
+        /// <summary>Snooker after a legal first shot: all reds are left and player 1 is on a red.</summary>
+        public static TestTable NewSnookerAfterBreak()
+        {
+            var table = new TestTable(NewRules(GameMode.Snooker));
+            table.Rules.Resolve(CleanShot(1));
+            return table;
+        }
+
         /// <summary>A legal shot that hits this ball first. Good enough as a break, too.</summary>
         public static ShotReport CleanShot(int firstContact, params int[] dropped)
         {
@@ -185,7 +193,7 @@ namespace Billiards.Tests.AI
                 Direction = shot.Direction,
                 Speed = SpeedForPower(shot.Power01),
                 TipOffset = shot.TipOffset,
-                Elevation = shot.Elevation
+                Elevation = shot.StrikeElevation
             });
 
             var recorder = new ShotRecorder();

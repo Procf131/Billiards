@@ -33,6 +33,9 @@ namespace Billiards.Game
         /// <summary>Centre of the cue ball at the first contact.</summary>
         public Vector2 ContactPosition { get; private set; }
 
+        /// <summary>The paths are complete.</summary>
+        public bool IsFinished => played >= MaxSeconds;
+
         public bool CueBallDrops => !copy.GetBall(BallSet.Cue).InPlay;
 
         /// <summary>Call every frame with the shot to show.</summary>

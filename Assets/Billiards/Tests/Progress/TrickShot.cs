@@ -44,6 +44,16 @@ namespace Billiards.Tests.Progress
             return Happens(SimEventType.BallHitCushion, ball, -1, new Vector2(x, y));
         }
 
+        /// <param name="height">How high the ball was, in ball radii.</param>
+        public TrickShot LandsFrom(int ball, float height)
+        {
+            Happens(SimEventType.BallLanded, ball, -1, Vector2.zero);
+            SimEvent landing = events[events.Count - 1];
+            landing.Speed = Mathf.Sqrt(2f * PhysicsParams.Default.Gravity * height * Table.Spec.BallRadius);
+            events[events.Count - 1] = landing;
+            return this;
+        }
+
         public TrickShot Drops(int ball, int pocket)
         {
             report.Pocketed.Add(ball);

@@ -11,18 +11,20 @@ namespace Billiards.EditorTools
         public const int GlowSubmesh = 2;
         public const int WallSubmesh = 3;
         public const int PrintSubmesh = 4;
+        public const int PanelSubmesh = 5;
+        public const int FloorSubmesh = 6;
 
         private const float BoardGap = 0.003f;
 
         /// <summary>One floor or wall board, a little narrower than its place so that a gap stays visible.</summary>
-        public static void AddBoard(MeshBuilder builder, Vector3 center, Vector3 along, Vector3 across, Vector3 normal)
+        public static void AddBoard(MeshBuilder builder, int submesh, Vector3 center, Vector3 along, Vector3 across, Vector3 normal)
         {
             // Every board shows a different piece of the wood texture.
             float cut = Mathf.Repeat(Mathf.Sin(Vector3.Dot(center, new Vector3(12.9f, 0f, 78.2f))) * 437.5f, 1f);
             float halfLength = 0.5f * along.magnitude;
             float halfWidth = 0.5f * (across.magnitude - BoardGap);
 
-            builder.UseSubmesh(WoodSubmesh);
+            builder.UseSubmesh(submesh);
             builder.AddGrid(2, 2, (row, column) =>
             {
                 float a = column == 0 ? -halfLength : halfLength;

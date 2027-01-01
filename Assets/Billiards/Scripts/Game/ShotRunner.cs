@@ -39,15 +39,15 @@ namespace Billiards.Game
         public CueStrike Strike { get; private set; }
         public IReadOnlyList<SimEvent> Events => events;
 
-        public void Begin(TableSimulation table, CueStrike strike, float cueElevation, float power01, ShotCall call)
+        public void Begin(TableSimulation table, PlayedShot shot)
         {
             simulation = table;
-            Strike = strike;
-            power = power01;
+            Strike = shot.Strike;
+            power = shot.Power01;
             events.Clear();
-            recorder.Begin(call);
+            recorder.Begin(shot.Call);
             IsWaitingForTip = true;
-            cueView.Aim(table.GetBall(BallSet.Cue).Position, strike, cueElevation, power01);
+            cueView.Aim(table.GetBall(BallSet.Cue).Position, shot.Strike, shot.CueElevation, shot.Power01);
         }
 
         /// <summary>Returns true when the shot is over.</summary>

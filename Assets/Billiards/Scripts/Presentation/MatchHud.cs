@@ -80,6 +80,7 @@ namespace Billiards.Presentation
 
             bool seesLines = isActive && settings.AimAid != AimAid.Off && game.AimLinesVisible;
             panel.ShowLines(modeName, seesLines);
+            panel.ShowTricks(player, game.Perks);
 
             switch (settings.Mode)
             {

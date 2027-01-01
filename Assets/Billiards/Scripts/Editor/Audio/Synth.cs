@@ -45,10 +45,10 @@ namespace Billiards.EditorTools
         }
 
         /// <summary>Noise that dies away: the dull or scratchy part of a contact. Lower cutoff = duller.</summary>
-        public static void AddNoise(float[] buffer, float start, float cutoff, float amplitude, float decay)
+        /// <param name="seed">The same seed gives the same noise, so a rebuild changes no files.</param>
+        public static void AddNoise(float[] buffer, float start, float cutoff, float amplitude, float decay, int seed)
         {
-            // A fixed seed gives the same file on every rebuild.
-            var random = new Random(1234);
+            var random = new Random(seed);
             float smoothing = 1f - MathF.Exp(-2f * MathF.PI * cutoff / SampleRate);
             float filtered = 0f;
             for (int i = SampleIndex(start); i < buffer.Length; i++)
@@ -60,18 +60,15 @@ namespace Billiards.EditorTools
             }
         }
 
-        /// <summary>A soft musical note: a few harmonics, a gentle start and a slow fade.</summary>
-        public static void AddNote(float[] buffer, float start, float frequency, float amplitude, float decay)
+        /// <summary>
+        /// A note on a vibraphone: a metal bar tuned so that its second tone lies two octaves above the first. The
+        /// high tones are only there for a moment, at the stroke of the mallet.
+        /// </summary>
+        public static void AddMallet(float[] buffer, float start, float frequency, float amplitude)
         {
-            const float attack = 0.012f;
-            for (int i = SampleIndex(start); i < buffer.Length; i++)
-            {
-                float time = (float)i / SampleRate - start;
-                float envelope = MathF.Min(time / attack, 1f) * MathF.Exp(-time / decay);
-                float angle = 2f * MathF.PI * frequency * time;
-                float wave = MathF.Sin(angle) + 0.35f * MathF.Sin(2f * angle) + 0.12f * MathF.Sin(3f * angle);
-                buffer[i] += amplitude * envelope * wave;
-            }
+            AddRing(buffer, start, frequency, amplitude, 0.32f);
+            AddRing(buffer, start, frequency * 4f, amplitude * 0.22f, 0.06f);
+            AddRing(buffer, start, frequency * 9.9f, amplitude * 0.05f, 0.012f);
         }
 
         /// <summary>Scales the loudest sample to "peak" (below 1, so nothing clips) and fades both ends to zero.</summary>

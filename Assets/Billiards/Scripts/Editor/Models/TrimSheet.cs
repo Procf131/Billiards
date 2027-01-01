@@ -20,7 +20,10 @@ namespace Billiards.EditorTools
         LampShade,
         LampGlow,
         NeonGlow,
-        WallLampGlow
+        WallLampGlow,
+        Glove,
+        GloveTrim,
+        Sleeve
     }
 
     /// <summary>
@@ -65,6 +68,10 @@ namespace Billiards.EditorTools
             PaintBand(pixels, Swatch.LampGlow, Palette.LampLight, Palette.LampLight, 0f);
             PaintBand(pixels, Swatch.NeonGlow, Shade(Palette.Brass, 0.75f), Shade(Palette.Brass, 0.75f), 0f);
             PaintBand(pixels, Swatch.WallLampGlow, Shade(Palette.LampLight, 0.33f), Shade(Palette.LampLight, 0.2f), 0f);
+            PaintBand(pixels, Swatch.Glove, Shade(Palette.Room, 2.1f), Shade(Palette.Room, 2.1f), 0.35f);
+            PaintBand(pixels, Swatch.GloveTrim, Palette.Cloth, Palette.Cloth, 0.2f);
+            Color sleeve = Color.Lerp(Palette.WoodDark, Palette.Room, 0.6f);
+            PaintBand(pixels, Swatch.Sleeve, sleeve, sleeve, 0f);
             return pixels;
         }
 

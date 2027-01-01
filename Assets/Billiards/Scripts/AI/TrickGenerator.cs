@@ -18,11 +18,16 @@ namespace Billiards.AI
         private const float SwerveSpeed = 2.2f;
         private const float SwerveElevation = 42f;
         private static readonly Vector2 SwerveTip = new Vector2(0.7f, -0.3f);
-        private static readonly float[] SwerveAngles = { 6f, -6f, 10f, -10f, 14f, -14f };
+        private static readonly float[] SwerveAngles = { 8f, -8f, 13f, -13f };
+
+        // A direct pot only counts as a trick if it is very thin or very long.
+        private const float ThinCutDegrees = 60f;
+        private const float LongPotShare = 0.6f; // of the table length
 
         private readonly Situation situation;
         private readonly BallState[] balls;
         private readonly Vector2 cue;
+        private readonly List<Vector2> corners = new List<Vector2>();
 
         public TrickGenerator(Situation situation)
         {
@@ -31,26 +36,27 @@ namespace Billiards.AI
             cue = situation.CueBall;
         }
 
-        public IEnumerable<TrickShot> All()
+        /// <summary>All ideas that end with this ball in this pocket.</summary>
+        public IEnumerable<TrickShot> For(int ball, int pocket)
         {
-            for (int ball = 1; ball < BallSet.Count; ball++)
+            if (!CountsWhenPotted(ball)) yield break;
+            if (situation.IsOn(ball))
             {
-                if (!CountsWhenPotted(ball)) continue;
-                for (int pocket = 0; pocket < Table.Geometry.Pockets.Length; pocket++)
-                {
-                    if (situation.IsOn(ball))
-                    {
-                        foreach (TrickShot trick in Banks(ball, pocket)) yield return trick;
-                        foreach (TrickShot trick in Kicks(ball, pocket)) yield return trick;
-                        foreach (TrickShot trick in Swerves(ball, pocket)) yield return trick;
-                    }
-                    for (int first = 1; first < BallSet.Count; first++)
-                    {
-                        if (first == ball || !situation.IsOn(first)) continue;
-                        if (TryCombination(first, ball, pocket, out TrickShot combination)) yield return combination;
-                        foreach (TrickShot trick in Caroms(first, ball, pocket)) yield return trick;
-                    }
-                }
+                foreach (TrickShot trick in Banks(ball, pocket)) yield return trick;
+            }
+
+            // Everything else ends with the ball going straight in.
+            if (!ShotGeometry.IsPocketOpen(balls, ball, pocket)) yield break;
+            if (situation.IsOn(ball))
+            {
+                foreach (TrickShot trick in Kicks(ball, pocket)) yield return trick;
+                foreach (TrickShot trick in DirectShots(ball, pocket)) yield return trick;
+            }
+            for (int first = 1; first < BallSet.Count; first++)
+            {
+                if (first == ball || !situation.IsOn(first)) continue;
+                if (TryCombination(first, ball, pocket, out TrickShot combination)) yield return combination;
+                foreach (TrickShot trick in Caroms(first, ball, pocket)) yield return trick;
             }
         }
 
@@ -60,41 +66,55 @@ namespace Billiards.AI
             return situation.Match.Mode == GameMode.NineBall ? balls[ball].InPlay : situation.IsOn(ball);
         }
 
-        /// <summary>Object ball off one cushion: aim it at the mirror image of the pocket.</summary>
+        // --- Cushions ---
+
+        /// <summary>Object ball off one or two cushions: aim it at the mirror image of the pocket.</summary>
         private IEnumerable<TrickShot> Banks(int ball, int pocketIndex)
         {
             Pocket pocket = Table.Geometry.Pockets[pocketIndex];
-            Vector2 start = balls[ball].Position;
             Vector2 mouth = ShotGeometry.MouthCenter(pocket);
-            for (int rail = 0; rail < Mirror.Count; rail++)
+            foreach (int[] route in Mirror.Routes)
             {
-                if (!Mirror.TryBounce(rail, start, mouth, out Vector2 bounce)) continue;
-                if (!ShotGeometry.IsPathClear(balls, bounce, mouth, ball)) continue;
+                if (!Mirror.TryTrace(route, balls[ball].Position, mouth, corners)) continue;
+                if (!AreLaterLegsClear(ball)) continue;
 
-                float opening = ShotGeometry.PocketOpening(mouth - bounce, pocket);
-                Vector2 image = Mirror.Reflect(rail, mouth);
+                float opening = ShotGeometry.PocketOpening(mouth - corners[corners.Count - 2], pocket);
+                Vector2 image = Mirror.ImageOfTarget(route, mouth);
                 if (!ShotGeometry.TryAim(balls, cue, ball, image, opening, out PotLine line)) continue;
-                yield return NewTrick("Bank shot", 1f, line, line.ToleranceDegrees, ball, pocketIndex);
+                yield return NewTrick(TrickKind.Bank, line, line.ToleranceDegrees, ball, pocketIndex, route.Length);
             }
         }
 
-        /// <summary>Cue ball off one cushion: from behind the cushion, the mirrored cue ball plays a direct pot.</summary>
+        /// <summary>Cue ball off one or two cushions: from behind the last one, its image plays a direct pot.</summary>
         private IEnumerable<TrickShot> Kicks(int ball, int pocketIndex)
         {
-            for (int rail = 0; rail < Mirror.Count; rail++)
+            foreach (int[] route in Mirror.Routes)
             {
-                Vector2 image = Mirror.Reflect(rail, cue);
+                Vector2 image = Mirror.ImageOfStart(route, cue);
                 if (!ShotGeometry.TryFindPot(balls, image, ball, pocketIndex, out PotLine line)) continue;
 
                 Vector2 ghost = image + line.Direction * line.CueDistance;
-                if (!Mirror.TryBounce(rail, cue, ghost, out Vector2 bounce)) continue;
-                if (!ShotGeometry.IsPathClear(balls, cue, bounce, -1)) continue;
+                if (!Mirror.TryTrace(route, cue, ghost, corners)) continue;
+                if (!ShotGeometry.IsPathClear(balls, cue, corners[1], -1)) continue;
+                if (!AreLaterLegsClear(ball)) continue;
 
-                line.Direction = (bounce - cue).normalized;
-                line.Leverage = -line.Leverage; // a mirror swaps left and right
-                yield return NewTrick("Kick shot", 1.5f, line, line.ToleranceDegrees, ball, pocketIndex);
+                line.Direction = (corners[1] - cue).normalized;
+                line.CueCushions = route.Length;
+                if (route.Length % 2 == 1) line.Leverage = -line.Leverage; // a mirror swaps left and right
+                yield return NewTrick(TrickKind.Kick, line, line.ToleranceDegrees, ball, pocketIndex);
             }
         }
+
+        private bool AreLaterLegsClear(int ignore)
+        {
+            for (int i = 1; i + 1 < corners.Count; i++)
+            {
+                if (!ShotGeometry.IsPathClear(balls, corners[i], corners[i + 1], ignore)) return false;
+            }
+            return true;
+        }
+
+        // --- Two balls ---
 
         /// <summary>The first ball knocks the second one in.</summary>
         private bool TryCombination(int first, int second, int pocket, out TrickShot trick)
@@ -105,7 +125,7 @@ namespace Billiards.AI
             Vector2 ghost = ShotGeometry.GhostBall(balls[second].Position, last.ObjectDirection);
             if (!ShotGeometry.TryAim(balls, cue, first, ghost, Table.Spec.BallRadius, out PotLine start, second)) return false;
 
-            trick = NewTrick("Combination", 1.2f, start, last.ToleranceDegrees / start.Leverage, second, pocket);
+            trick = NewTrick(TrickKind.Combination, start, last.ToleranceDegrees / start.Leverage, second, pocket);
             return true;
         }
 
@@ -133,34 +153,45 @@ namespace Billiards.AI
                 Vector2 flight = centre + (centre - contact);
                 if (!ShotGeometry.TryAim(balls, cue, first, flight, Table.Spec.BallRadius, out PotLine start, second)) continue;
                 if (Vector2.Dot(start.Direction, last.Direction) <= 0f) continue;
-                yield return NewTrick("Carom", 2f, start, last.ToleranceDegrees / start.Leverage, second, pocketIndex);
+                yield return NewTrick(TrickKind.Carom, start, last.ToleranceDegrees / start.Leverage, second, pocketIndex);
             }
         }
 
-        /// <summary>
-        /// One ball blocks a straight pot: go around it. Side spin with the butt up makes the cue ball curve
-        /// towards the side that was hit. How far to aim off is hard to calculate, so offer a few angles; close
-        /// to the right one the practice strokes find it.
-        /// </summary>
-        private IEnumerable<TrickShot> Swerves(int ball, int pocketIndex)
+        // --- Straight pots, or straight if there were no blocker ---
+
+        private IEnumerable<TrickShot> DirectShots(int ball, int pocketIndex)
         {
-            if (ShotGeometry.TryFindPot(balls, cue, ball, pocketIndex, out _)) yield break;
+            if (ShotGeometry.TryFindPot(balls, cue, ball, pocketIndex, out PotLine line))
+            {
+                if (IsHardByItself(line)) yield return NewTrick(TrickKind.Precision, line, line.ToleranceDegrees, ball, pocketIndex);
+                yield break;
+            }
 
             int blocker = OnlyBlocker(balls[ball].Position, ball);
-            if (blocker < 0 || !ShotGeometry.TryFindPot(balls, cue, ball, pocketIndex, out PotLine line, blocker)) yield break;
+            if (blocker < 0 || !ShotGeometry.TryFindPot(balls, cue, ball, pocketIndex, out line, blocker)) yield break;
+            foreach (float angle in SwerveAngles) yield return Swerve(line, angle);
+        }
 
-            foreach (float angle in SwerveAngles)
-            {
-                PotLine around = line;
-                around.Direction = ShotGeometry.Rotate(line.Direction, angle);
-                TrickShot trick = NewTrick("Swerve", 2.5f, around, line.ToleranceDegrees * 0.6f, ball, pocketIndex);
-                trick.Shot.Power01 = situation.PowerForSpeed(SwerveSpeed);
-                trick.Shot.Elevation = SwerveElevation;
+        private static bool IsHardByItself(PotLine line)
+        {
+            bool isThin = line.CutCosine < Mathf.Cos(ThinCutDegrees * Mathf.Deg2Rad);
+            return isThin || line.PocketDistance > LongPotShare * 2f * Table.Spec.HalfLength;
+        }
 
-                // Aimed to the left (positive angle) it has to curve back to the right, and the other way round.
-                trick.Shot.TipOffset = new Vector2(Mathf.Sign(angle) * SwerveTip.x, SwerveTip.y);
-                yield return trick;
-            }
+        /// <summary>
+        /// Side spin with the butt up makes the cue ball curve towards the side that was hit. How far to aim off
+        /// is hard to calculate, so several angles are offered; close to the right one the practice strokes find it.
+        /// </summary>
+        private TrickShot Swerve(PotLine line, float angle)
+        {
+            line.Direction = ShotGeometry.Rotate(line.Direction, angle);
+            TrickShot trick = NewTrick(TrickKind.Swerve, line, line.ToleranceDegrees * 0.6f, line.Ball, line.Pocket);
+            trick.Shot.Power01 = situation.PowerForSpeed(SwerveSpeed);
+            trick.Shot.RaisedBy = SwerveElevation;
+
+            // Aimed to the left (positive angle) it has to curve back to the right, and the other way round.
+            trick.Shot.TipOffset = new Vector2(Mathf.Sign(angle) * SwerveTip.x, SwerveTip.y);
+            return trick;
         }
 
         /// <summary>The ball without which the way would be clear, or -1 if there are several.</summary>
@@ -176,15 +207,16 @@ namespace Billiards.AI
 
         /// <param name="start">Where the first ball has to go. The practice strokes aim for that.</param>
         /// <param name="tolerance">For the whole trick, in degrees of aim.</param>
-        private TrickShot NewTrick(string name, float style, PotLine start, float tolerance, int ball, int pocket)
+        /// <param name="banks">Cushions the potted ball touches on purpose.</param>
+        private TrickShot NewTrick(TrickKind kind, PotLine start, float tolerance, int ball, int pocket, int banks = 0)
         {
             // Speed for the same number of table lengths grows with the square root of the length.
             float speed = Speed * Mathf.Sqrt(Table.Spec.HalfLength / TableSpec.Pool.HalfLength);
             return new TrickShot
             {
-                Name = name,
-                Style = style,
-                ToleranceDegrees = tolerance,
+                Kind = kind,
+                Banks = banks,
+                AimTolerance = tolerance,
                 Shot = new ShotCandidate
                 {
                     CuePosition = cue,

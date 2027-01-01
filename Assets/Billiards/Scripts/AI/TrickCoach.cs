@@ -12,8 +12,8 @@ namespace Billiards.AI
     /// </summary>
     internal sealed class TrickCoach : ITrickSpotter
     {
-        private const float MillisecondsPerFrame = 4f;
-        private const float MaxSeconds = 3f;
+        private const float MillisecondsPerFrame = 6f;
+        private const float MaxSeconds = 1.5f;
 
         private readonly GameController controller;
         private readonly MonoBehaviour host;
@@ -25,7 +25,7 @@ namespace Billiards.AI
             this.host = host;
         }
 
-        public void FindTrickShot(Action<SuggestedShot> found)
+        public void FindTrickShots(Action<SuggestedShot> found)
         {
             if (search != null) host.StopCoroutine(search);
             search = host.StartCoroutine(Search(found));
@@ -38,27 +38,39 @@ namespace Billiards.AI
 
             var spotter = new TrickSpotter(ComputerPlayer.LookAt(controller, balls, false));
             IEnumerator work = spotter.Search();
-            for (float elapsed = 0f; elapsed < MaxSeconds; elapsed += Time.deltaTime)
+            bool isWorking = true;
+            int reported = 0;
+            for (float elapsed = 0f; isWorking && elapsed < MaxSeconds; elapsed += Time.deltaTime)
             {
-                if (!FrameBudget.Run(work, MillisecondsPerFrame)) break;
+                isWorking = FrameBudget.Run(work, MillisecondsPerFrame);
+
+                // One by one as they turn up, so that the player doesn't have to wait for all of them.
+                while (reported < spotter.Found.Count) found(ToSuggestion(spotter.Found[reported++]));
                 yield return null;
             }
-            if (spotter.Found.HasValue) found(ToSuggestion(spotter.Found.Value.Shot));
         }
 
-        private SuggestedShot ToSuggestion(ShotCandidate shot)
+        private SuggestedShot ToSuggestion(TrickShot trick)
         {
+            ShotCandidate shot = trick.Shot;
             return new SuggestedShot
             {
+                Name = trick.Name,
+                BallId = shot.Call.BallId,
+                PocketIndex = shot.Call.PocketIndex,
+                Stars = trick.Stars,
+                Points = trick.Points,
                 Strike = new CueStrike
                 {
                     Direction = shot.Direction,
                     Speed = controller.SpeedForPower(shot.Power01),
                     TipOffset = shot.TipOffset,
-                    Elevation = shot.Elevation
+                    Elevation = shot.StrikeElevation
                 },
+                Call = shot.Call,
                 Power01 = shot.Power01,
-                Call = shot.Call
+                PowerTolerance = trick.PowerTolerance,
+                AimTolerance = trick.AimTolerance
             };
         }
     }

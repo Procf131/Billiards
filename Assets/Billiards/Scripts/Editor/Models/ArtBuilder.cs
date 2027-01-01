@@ -20,12 +20,13 @@ namespace Billiards.EditorTools
             BuildPoolBalls();
             SaveSnookerBalls();
             Mesh cue = BuildCue(materials);
-            Mesh poolTable = BuildTable("Table", TableSpec.Pool, TableStyle.Pool, materials.ForTable);
+            BuildBridgeHand(materials);
+            BuildTable("Table", TableSpec.Pool, TableStyle.Pool, materials.ForTable);
             BuildTable("Table_Snooker", TableSpec.Snooker, TableStyle.Snooker, materials.ForSnookerTable);
 
             Mesh room = ArtAssets.SaveMesh("Room", RoomArt.BuildRoom);
             BuildRoom("Room", room, ArtAssets.SaveMesh("RoomOverhead", RoomArt.BuildPoolOverhead), cue, materials, root =>
-                AddCopy(root, "SecondTable", RoomArt.SecondTable, poolTable, materials.ForDistantTable));
+                AddPart(root, "SecondTable", RoomArt.SecondTable, SaveTableMesh("SecondTable", TableSpec.Pool, TableStyle.DistantPool), materials.ForDistantTable));
             BuildRoom("Room_Snooker", room, ArtAssets.SaveMesh("RoomOverhead_Snooker", RoomArt.BuildSnookerOverhead), cue, materials);
 
             AssetDatabase.SaveAssets();
@@ -62,20 +63,24 @@ namespace Billiards.EditorTools
             }
         }
 
-        private static Mesh BuildTable(string name, TableSpec spec, TableStyle style, Material[] materials)
+        private static void BuildTable(string name, TableSpec spec, TableStyle style, Material[] materials)
+        {
+            Mesh mesh = SaveTableMesh(name, spec, style);
+            ArtAssets.SavePrefab(name, root =>
+            {
+                ArtAssets.SetModel(root, mesh, ShadowCastingMode.On, materials);
+                MarkStatic(root);
+            });
+        }
+
+        private static Mesh SaveTableMesh(string name, TableSpec spec, TableStyle style)
         {
             // The model builders read the table in play, like the rest of the game.
             TableSpec inPlay = Table.Spec;
             Table.Use(spec);
             try
             {
-                Mesh mesh = ArtAssets.SaveMesh(name, builder => TableArt.Build(builder, style), true);
-                ArtAssets.SavePrefab(name, root =>
-                {
-                    ArtAssets.SetModel(root, mesh, ShadowCastingMode.On, materials);
-                    MarkStatic(root);
-                });
-                return mesh;
+                return ArtAssets.SaveMesh(name, builder => TableArt.Build(builder, style), true);
             }
             finally
             {
@@ -88,6 +93,28 @@ namespace Billiards.EditorTools
             Mesh mesh = ArtAssets.SaveMesh("Cue", CueArt.Build);
             ArtAssets.SavePrefab("Cue", root => ArtAssets.SetModel(root, mesh, ShadowCastingMode.On, materials.Cue));
             return mesh;
+        }
+
+        /// <summary>One child per bridge, named like the enum. Only the first is switched on.</summary>
+        private static void BuildBridgeHand(ArtMaterials materials)
+        {
+            (Bridge bridge, Material material, Action<MeshBuilder> build)[] models =
+            {
+                (Bridge.Open, materials.Matte, builder => HandArt.Build(builder, HandArt.Open)),
+                (Bridge.HighOpen, materials.Matte, builder => HandArt.Build(builder, HandArt.HighOpen)),
+                (Bridge.Closed, materials.Matte, builder => HandArt.Build(builder, HandArt.Closed)),
+                (Bridge.Rail, materials.Matte, builder => HandArt.Build(builder, HandArt.Rail)),
+                (Bridge.Rest, materials.Trim, RestArt.Build)
+            };
+            ArtAssets.SavePrefab("BridgeHand", root =>
+            {
+                foreach ((Bridge bridge, Material material, Action<MeshBuilder> build) in models)
+                {
+                    GameObject child = ArtAssets.GetOrAddChild(root, bridge.ToString());
+                    ArtAssets.SetModel(child, ArtAssets.SaveMesh($"Bridge_{bridge}", build), ShadowCastingMode.On, material);
+                    child.SetActive(bridge == Bridge.Open);
+                }
+            });
         }
 
         /// <param name="addExtras">Anything only this room has.</param>
@@ -104,13 +131,13 @@ namespace Billiards.EditorTools
                 MarkStatic(lamp);
 
                 Pose[] cues = RoomArt.RackedCues();
-                for (int i = 0; i < cues.Length; i++) AddCopy(root, $"RackCue{i + 1}", cues[i], cue, materials.Cue);
+                for (int i = 0; i < cues.Length; i++) AddPart(root, $"RackCue{i + 1}", cues[i], cue, materials.RackedCue);
                 addExtras?.Invoke(root);
             });
         }
 
-        /// <summary>Repeats a finished model inside the room, sharing its mesh.</summary>
-        private static void AddCopy(GameObject parent, string name, Pose pose, Mesh mesh, params Material[] materials)
+        /// <summary>A model of its own inside the room prefab.</summary>
+        private static void AddPart(GameObject parent, string name, Pose pose, Mesh mesh, params Material[] materials)
         {
             GameObject copy = ArtAssets.GetOrAddChild(parent, name);
             copy.transform.SetLocalPositionAndRotation(pose.position, pose.rotation);

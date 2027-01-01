@@ -13,6 +13,9 @@ namespace Billiards.AI
         public Vector2 Direction;
         public Vector2 ObjectDirection;
         public float CueDistance;
+
+        /// <summary>Cushions the cue ball touches on its way. An odd number turns the picture around, like a mirror.</summary>
+        public int CueCushions;
         public float PocketDistance;
 
         /// <summary>Cosine of the cut angle: 1 = straight in, 0 = impossibly thin.</summary>
@@ -84,6 +87,15 @@ namespace Billiards.AI
             float objectTolerance = opening / Mathf.Max(line.PocketDistance, Radius);
             line.ToleranceDegrees = objectTolerance / line.Leverage * Mathf.Rad2Deg;
             return true;
+        }
+
+        /// <summary>Can this ball go straight into this pocket, if only something hit it right?</summary>
+        public static bool IsPocketOpen(BallState[] balls, int ball, int pocketIndex)
+        {
+            Pocket pocket = Table.Geometry.Pockets[pocketIndex];
+            Vector2 start = balls[ball].Position;
+            Vector2 aimPoint = PocketAimPoint(start, pocket);
+            return PocketOpening(aimPoint - start, pocket) > 0f && IsPathClear(balls, start, aimPoint, ball);
         }
 
         /// <summary>Where the cue ball centre must be at contact to send the ball along objectDirection.</summary>

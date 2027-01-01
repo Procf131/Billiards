@@ -67,7 +67,7 @@ namespace Billiards.EditorTools
             for (int i = 0; i < boards; i++)
             {
                 Vector3 center = middle + Vector3.right * (-halfSpan + (i + 0.5f) * boardWidth);
-                RoomParts.AddBoard(builder, center, Vector3.up * panelHeight, Vector3.right * boardWidth, Vector3.back);
+                RoomParts.AddBoard(builder, RoomParts.PanelSubmesh, center, Vector3.up * panelHeight, Vector3.right * boardWidth, Vector3.back);
             }
 
             RoomParts.AddWoodBox(builder, new Vector3(0f, Floor + 0.07f, distance), new Vector3(2f * halfSpan, 0.14f, 0.07f), Vector3.right);

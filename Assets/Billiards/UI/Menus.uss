@@ -435,6 +435,20 @@
     opacity: 0.8;
 }
 
+.preview {
+    height: 152px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    border-radius: 8px;
+    background-color: var(--preview);
+}
+
+.preview > .player {
+    height: 104px;
+}
+
 /* ---------- records ---------- */
 
 .record-row {

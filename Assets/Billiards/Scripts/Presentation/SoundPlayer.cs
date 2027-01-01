@@ -1,57 +1,59 @@
+using System.Collections.Generic;
 using Billiards.Core;
 using Billiards.Game;
+using Billiards.Progress;
 using UnityEngine;
 
 namespace Billiards.Presentation
 {
-    /// <summary>
-    /// Turns game events into sounds. Harder impacts are louder, tiny ones are silent, and every sound on the
-    /// table comes from where the player sees it.
-    /// </summary>
+    /// <summary>Turns game events into sounds. Harder impacts are louder and brighter, tiny ones are silent.</summary>
     public sealed class SoundPlayer : MonoBehaviour
     {
-        private const int VoiceCount = 12;
-        private const float PitchVariation = 0.05f;
-
-        // Pan at the left and right edge of the screen. 1 would put the sound in one ear only.
-        private const float EdgePan = 0.4f;
-
         private const float SilentSpeed = 0.04f;
         private const float FullVolumeSpeed = 6f;
 
         // The ear hears loudness on a curve: without this, soft shots would be almost inaudible.
         private const float LoudnessExponent = 0.6f;
 
-        // A break makes dozens of hits in a few frames. Letting only a few through keeps it a crack.
-        private const float HitWindowSeconds = 0.04f;
-        private const int MaxHitsPerWindow = 3;
+        // A break makes dozens of hits within a few frames. This many get through at normal speed, spread over a
+        // few milliseconds, which makes a crackle of different clicks. Faster games have less time for them.
+        private const float HitWindowSeconds = 0.05f;
+        private const int HitsPerWindow = 9;
+        private const float HitSpreadSeconds = 0.014f;
 
         [SerializeField] private GameController game;
         [SerializeField] private Camera view;
         [SerializeField, Range(0f, 1f)] private float masterVolume = 0.7f;
 
-        [Header("Clips")]
-        [SerializeField] private AudioClip ballHit;
-        [SerializeField] private AudioClip cushion;
-        [SerializeField] private AudioClip cueStrike;
-        [SerializeField] private AudioClip pocketDrop;
-        [SerializeField] private AudioClip miscue;
+        [Header("On the table")]
+        [SerializeField] private LayeredSound ballHit;
+        [SerializeField] private LayeredSound cueStrike;
+        [SerializeField] private LayeredSound cushion;
+        [SerializeField] private SoundTakes pocketEmpty;
+        [SerializeField] private SoundTakes pocketFull;
+        [SerializeField] private SoundTakes ballLand;
+        [SerializeField] private SoundTakes ballOffTable;
+        [SerializeField] private SoundTakes doubleHit;
+        [SerializeField] private SoundTakes miscue;
+
+        [Header("Interface")]
         [SerializeField] private AudioClip uiClick;
         [SerializeField] private AudioClip win;
         [SerializeField] private AudioClip foul;
+        [SerializeField] private AudioClip perk;
+        [SerializeField] private AudioClip trick;
+        [SerializeField] private AudioClip streak;
 
-        private readonly AudioSource[] voices = new AudioSource[VoiceCount];
-        private int nextVoice;
+        private SoundVoices voices;
+        private int filledPockets; // bit n: a ball went into pocket n in this rack
         private float hitWindowStart = float.NegativeInfinity;
         private int hitsInWindow;
 
+        private Vector2 CueBall => game.GetBall(BallSet.Cue).Position;
+
         private void Awake()
         {
-            for (int i = 0; i < voices.Length; i++)
-            {
-                voices[i] = gameObject.AddComponent<AudioSource>();
-                voices[i].playOnAwake = false;
-            }
+            voices = new SoundVoices(gameObject, view, masterVolume);
         }
 
         private void OnEnable()
@@ -60,6 +62,7 @@ namespace Billiards.Presentation
             game.Miscued += OnMiscued;
             game.SimulationEvent += OnSimulationEvent;
             game.TurnResolved += OnTurnResolved;
+            game.TricksScored += OnTricksScored;
         }
 
         private void OnDisable()
@@ -68,23 +71,34 @@ namespace Billiards.Presentation
             game.Miscued -= OnMiscued;
             game.SimulationEvent -= OnSimulationEvent;
             game.TurnResolved -= OnTurnResolved;
+            game.TricksScored -= OnTricksScored;
         }
 
         public void PlayClick()
         {
-            PlayInterface(uiClick, 0.6f);
+            voices.PlayInterface(uiClick, 0.6f);
+        }
+
+        public void PlayPerk()
+        {
+            voices.PlayInterface(perk, 0.7f);
+        }
+
+        public void PlayStreak()
+        {
+            voices.PlayInterface(streak, 0.8f);
         }
 
         private void OnCueStruck(float power)
         {
-            Vector2 cueBall = game.GetBall(BallSet.Cue).Position;
-            PlayOnTable(cueStrike, Mathf.Lerp(0.25f, 1f, power), cueBall);
+            if (game.ShotNumber <= 1) filledPockets = 0; // a new rack
+            PlayLayered(cueStrike, game.SpeedForPower(power), Mathf.Lerp(0.25f, 1f, power), CueBall);
         }
 
         // On top of the normal strike: the tip scraping off the ball.
         private void OnMiscued()
         {
-            PlayOnTable(miscue, 0.8f, game.GetBall(BallSet.Cue).Position);
+            voices.PlayOnTable(miscue.Next(), 0.8f, CueBall);
         }
 
         private void OnSimulationEvent(SimEvent simEvent)
@@ -93,77 +107,77 @@ namespace Billiards.Presentation
             switch (simEvent.Type)
             {
                 case SimEventType.BallHitBall:
-                    if (simEvent.Speed > SilentSpeed) PlayBallHit(loudness, simEvent.Position);
+                    if (simEvent.Speed > SilentSpeed) PlayBallHit(simEvent, loudness);
                     break;
                 case SimEventType.BallHitCushion:
-                    if (simEvent.Speed > SilentSpeed) PlayOnTable(cushion, loudness, simEvent.Position);
+                    if (simEvent.Speed > SilentSpeed) PlayLayered(cushion, simEvent.Speed, loudness, simEvent.Position);
                     break;
                 case SimEventType.BallPocketed:
-                    // Even a ball that barely rolls in falls the same height.
-                    PlayOnTable(pocketDrop, Mathf.Lerp(0.5f, 1f, loudness), simEvent.Position);
+                    PlayPocket(simEvent, loudness);
+                    break;
+                case SimEventType.BallLanded:
+                    voices.PlayOnTable(ballLand.Next(), loudness, simEvent.Position);
+                    break;
+                case SimEventType.BallOffTable:
+                    voices.PlayOnTable(ballOffTable.Next(), 0.9f, simEvent.Position);
+                    break;
+                case SimEventType.CueHitAgain:
+                    voices.PlayOnTable(doubleHit.Next(), 0.7f, simEvent.Position);
                     break;
             }
         }
 
         private void OnTurnResolved(TurnResult result)
         {
-            if (result.Winner >= 0) PlayInterface(win, 0.8f);
-            else if (result.Foul != Foul.None) PlayInterface(foul, 0.8f);
+            if (result.Winner >= 0) voices.PlayInterface(win, 0.8f);
+            else if (result.Foul != Foul.None) voices.PlayInterface(foul, 0.8f);
         }
 
-        private void PlayBallHit(float loudness, Vector2 position)
+        private void OnTricksScored(int points, IReadOnlyList<TrickAward> awards)
+        {
+            if (awards.Count > 0) voices.PlayInterface(trick, 0.8f);
+        }
+
+        private void PlayBallHit(SimEvent simEvent, float loudness)
         {
             if (Time.time - hitWindowStart > HitWindowSeconds)
             {
                 hitWindowStart = Time.time;
                 hitsInWindow = 0;
             }
-            if (hitsInWindow == MaxHitsPerWindow) return;
+            if (hitsInWindow >= HitsPerWindow / CrowdFactor(game.Settings.Speed)) return;
 
-            // Each extra hit in the window is quieter, so the sum of all of them does not clip.
+            // The first hit comes at once and in full, the rest crackles behind it.
+            float delay = hitsInWindow == 0 ? 0f : Random.Range(0f, HitSpreadSeconds);
+            float share = hitsInWindow == 0 ? 1f : 0.6f;
             hitsInWindow++;
-            PlayOnTable(ballHit, loudness / hitsInWindow, position);
+            PlayLayered(ballHit, simEvent.Speed, loudness * share, simEvent.Position, delay);
         }
 
-        private void PlayOnTable(AudioClip clip, float volume, Vector2 position)
+        // Even a ball that barely rolls in falls the same height.
+        private void PlayPocket(SimEvent simEvent, float loudness)
         {
-            AudioSource voice = NextVoice(clip, volume);
-            voice.pitch = Random.Range(1f - PitchVariation, 1f + PitchVariation);
-            voice.panStereo = PanAt(position);
-            voice.bypassReverbZones = false;
-            voice.Play();
+            int bit = 1 << simEvent.OtherId;
+            SoundTakes takes = (filledPockets & bit) != 0 ? pocketFull : pocketEmpty;
+            filledPockets |= bit;
+            voices.PlayOnTable(takes.Next(), Mathf.Lerp(0.5f, 1f, loudness), simEvent.Position);
         }
 
-        // Clicks and jingles belong to the interface, not to the room: centred and without echo.
-        private void PlayInterface(AudioClip clip, float volume)
+        private void PlayLayered(LayeredSound sound, float speed, float volume, Vector2 position, float delay = 0f)
         {
-            AudioSource voice = NextVoice(clip, volume);
-            voice.pitch = 1f;
-            voice.panStereo = 0f;
-            voice.bypassReverbZones = true;
-            voice.Play();
+            sound.Pick(speed, out AudioClip lower, out AudioClip upper, out float blend);
+            if (blend < 0.95f) voices.PlayOnTable(lower, volume * (1f - blend), position, delay);
+            if (blend > 0.05f) voices.PlayOnTable(upper, volume * blend, position, delay);
         }
 
-        private AudioSource NextVoice(AudioClip clip, float volume)
+        private static int CrowdFactor(GameSpeed speed)
         {
-            AudioSource voice = voices[nextVoice];
-            nextVoice = (nextVoice + 1) % voices.Length;
-            voice.clip = clip;
-            voice.volume = volume * masterVolume;
-            return voice;
-        }
-
-        /// <summary>
-        /// Follows the place on the screen, so left and right match the picture in every camera view. Real 3D
-        /// sources would use the angle to the camera instead, and from above the whole table is only about
-        /// 25 degrees wide: almost no pan at all.
-        /// </summary>
-        private float PanAt(Vector2 position)
-        {
-            Vector3 onScreen = view.WorldToViewportPoint(TableSpace.ToWorld(position));
-            if (onScreen.z <= 0f) return 0f; // behind the camera left and right are swapped
-
-            return Mathf.Clamp(onScreen.x * 2f - 1f, -1f, 1f) * EdgePan;
+            switch (speed)
+            {
+                case GameSpeed.Fast: return 2;
+                case GameSpeed.Blitz: return 3;
+                default: return 1;
+            }
         }
 
         private static float LoudnessOf(float speed)

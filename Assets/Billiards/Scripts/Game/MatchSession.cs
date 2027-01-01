@@ -1,0 +1,112 @@
+using System;
+using System.Collections.Generic;
+using Billiards.Core;
+using Billiards.Progress;
+using Billiards.Rules;
+using Billiards.Simulation;
+
+namespace Billiards.Game
+{
+    /// <summary>
+    /// One match from the first break to the last rack: rules, balls, score and bought help. It knows no input
+    /// and no pictures, and takes chance from outside as a seed.
+    /// </summary>
+    internal sealed class MatchSession
+    {
+        private readonly PhysicsParams physics;
+        private readonly MatchScore score;
+        private readonly ShotUndo undo = new ShotUndo();
+
+        public MatchSession(MatchSettings settings, PhysicsParams physics, int firstBreaker)
+        {
+            Settings = settings;
+            this.physics = physics;
+            score = new MatchScore(settings.RaceTo, firstBreaker);
+            Perks = settings.TrickPoints ? new PerkBank(settings.RealisticCue) : null;
+            Rules = RackSetup.CreateRules(settings.Mode, settings.Calls, firstBreaker);
+            Balls = new TableSimulation(physics);
+        }
+
+        public MatchSettings Settings { get; }
+
+        /// <summary>Null when the match is played without trick points.</summary>
+        public PerkBank Perks { get; }
+        public IPoolRules Rules { get; private set; }
+        public TableSimulation Balls { get; private set; }
+        public int ShotNumber { get; private set; }
+
+        public MatchSnapshot Snapshot => Rules.Snapshot;
+
+        /// <summary>What the current player has to do first.</summary>
+        public TurnStage FirstStage
+        {
+            get
+            {
+                MatchSnapshot match = Snapshot;
+                if (match.Phase == MatchPhase.RackOver) return score.IsDecided ? TurnStage.MatchOver : TurnStage.RackOver;
+                if (match.HasChoices) return TurnStage.Choosing;
+                return match.BallInHand != BallInHand.None ? TurnStage.PlacingCueBall : TurnStage.Aiming;
+            }
+        }
+
+        public int RacksWon(int player)
+        {
+            return score.RacksWon(player);
+        }
+
+        /// <summary>Has the current player bought this for the coming shot?</summary>
+        public bool Has(Perk perk)
+        {
+            return Perks != null && Perks.IsActive(Snapshot.CurrentPlayer, perk);
+        }
+
+        public void RackBalls(int seed)
+        {
+            Table.Use(TableSpec.For(Settings.Mode));
+            Balls = RackSetup.CreateRack(physics, Settings.Mode, seed);
+            ShotNumber = 0;
+        }
+
+        /// <summary>The players take turns breaking.</summary>
+        public void StartNextRack(int seed)
+        {
+            score.AlternateBreak();
+            Rules = RackSetup.CreateRules(Settings.Mode, Settings.Calls, score.BreakingPlayer);
+            RackBalls(seed);
+        }
+
+        /// <param name="seed">Used if the choice means a new rack.</param>
+        public void Choose(TurnChoice choice, int seed)
+        {
+            if (Rules.Choose(choice)) RackBalls(seed);
+        }
+
+        /// <summary>Call before the cue ball is struck.</summary>
+        public void BeginShot()
+        {
+            ShotNumber++;
+            undo.Save(Balls, Rules);
+        }
+
+        /// <summary>Lets the referee judge a finished shot and carries out what he says, unless a second chance takes it back.</summary>
+        public ShotVerdict EndShot(ShotReport report, CueStrike strike, IReadOnlyList<SimEvent> events)
+        {
+            var verdict = new ShotVerdict { Result = Rules.Resolve(report), Awards = Array.Empty<TrickAward>() };
+            if (Perks != null)
+            {
+                verdict.Awards = TrickScorer.Score(events, strike, report, verdict.Result);
+                verdict.Earnings = Perks.EndShot(verdict.Result, report.Call, verdict.Awards);
+            }
+
+            if (verdict.IsUndone)
+            {
+                Rules = undo.Restore(Balls);
+                return verdict;
+            }
+
+            RackSetup.Respot(Balls, Settings.Mode, verdict.Result.Respots, Snapshot.BallInHand != BallInHand.None);
+            if (verdict.Result.Winner >= 0) score.AddRack(verdict.Result.Winner);
+            return verdict;
+        }
+    }
+}

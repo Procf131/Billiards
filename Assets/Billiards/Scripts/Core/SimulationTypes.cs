@@ -76,6 +76,12 @@ namespace Billiards.Core
         public Vector2 Velocity;
         public Vector3 AngularVelocity;
         public bool InPlay;
+
+        /// <summary>How far the ball is above its place on the cloth, in metres. 0 unless it jumps.</summary>
+        public float Height;
+
+        /// <summary>Vertical speed in m/s, positive = up.</summary>
+        public float RiseSpeed;
     }
 
     /// <summary>One cue stroke.</summary>
@@ -107,7 +113,19 @@ namespace Billiards.Core
         BallPocketed,
 
         /// <summary>A ball centre crossed HeadStringX of the table, in either direction. Some break rules need it.</summary>
-        BallCrossedHeadString
+        BallCrossedHeadString,
+
+        /// <summary>A jumping ball came down on the cloth. Speed is the vertical impact speed.</summary>
+        BallLanded,
+
+        /// <summary>A ball flew over the rail. It is out of play.</summary>
+        BallOffTable,
+
+        /// <summary>
+        /// The cue tip, still moving forward after the stroke, touched the cue ball a second time. Happens when an
+        /// object ball is so close that the cue ball cannot get out of the way.
+        /// </summary>
+        CueHitAgain
     }
 
     /// <summary>Something that happened during simulation, in time order.</summary>

@@ -26,6 +26,9 @@
     --track: rgba(242, 232, 213, 0.04);
     --focus: #F2E8D5;
 
+    /* A piece of cloth behind the sample on the settings page. */
+    --preview: #23727F;
+
     --danger: #D9503F;
     --on-danger: #FFEBCB;
 

@@ -46,12 +46,20 @@ namespace Billiards.Tests.Game
         }
 
         [Test]
-        public void InRelaxedPlayOnlyAChosenAngleBendsTheShot()
+        public void InRelaxedPlayOnlyAChosenAngleBendsAnOrdinaryShot()
         {
-            stroke.Judge(WithBallBehind(), realistic: false, rightHanded: true);
+            stroke.Judge(EmptyTable(), realistic: false, rightHanded: true);
+            Assert.That(stroke.Elevation, Is.GreaterThan(0f), "the cue is never quite level");
             Assert.That(stroke.ToStrike(1f).Elevation, Is.Zero);
             stroke.Raise(15f);
             Assert.That(stroke.ToStrike(1f).Elevation, Is.EqualTo(15f));
+        }
+
+        [Test]
+        public void OverABallTheForcedAngleCountsInRelaxedPlayToo()
+        {
+            stroke.Judge(WithBallBehind(), realistic: false, rightHanded: true);
+            Assert.That(stroke.ToStrike(1f).Elevation, Is.EqualTo(stroke.Elevation));
         }
 
         [Test]

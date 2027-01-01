@@ -1,4 +1,5 @@
 using Billiards.Core;
+using Billiards.Progress;
 using UnityEngine.UIElements;
 
 namespace Billiards.Presentation
@@ -21,12 +22,18 @@ namespace Billiards.Presentation
         private readonly Label modeLabel;
         private readonly EyeIcon eye = new EyeIcon();
         private readonly VisualElement pipRow;
+        private readonly VisualElement trickRow;
+        private readonly StreakMeter streakMeter = new StreakMeter();
+        private readonly Label balanceLabel;
+        private readonly Label rewardLabel;
         private readonly BallPip[] groupPips = new BallPip[GroupSize];
         private readonly BallPip eightPip = new BallPip();
 
         private int shownRacks = -1;
         private int shownRaceTo = -1;
         private int shownPoints = -1;
+        private int shownBalance = -1;
+        private int shownStreak = -1;
 
         public PlayerPanel(VisualElement root)
         {
@@ -37,8 +44,12 @@ namespace Billiards.Presentation
             pointsLabel = root.Q<Label>("pointsLabel");
             modeLabel = root.Q<Label>("modeLabel");
             pipRow = root.Q<VisualElement>("pipRow");
+            trickRow = root.Q<VisualElement>("trickRow");
+            balanceLabel = root.Q<Label>("balanceLabel");
+            rewardLabel = root.Q<Label>("rewardLabel");
             AddPips();
-            AddEye();
+            AddPainted(root.Q<VisualElement>("linesRow"), eye);
+            AddPainted(trickRow, streakMeter);
         }
 
         public void ShowTurn(string playerName, bool isActive)
@@ -106,11 +117,29 @@ namespace Billiards.Presentation
             pointsLabel.EnableInClassList("hidden", isVisible);
         }
 
-        private void AddEye()
+        /// <param name="bank">Null in a match without trick points.</param>
+        public void ShowTricks(int player, PerkBank bank)
         {
-            VisualElement row = root.Q<VisualElement>("linesRow");
-            row.Q<EyeIcon>()?.RemoveFromHierarchy();
-            row.Insert(0, eye);
+            root.EnableInClassList("player--tricks", bank != null);
+            trickRow.EnableInClassList("hidden", bank == null);
+            if (bank == null) return;
+
+            int balance = bank.PointsOf(player);
+            int streak = bank.StreakOf(player);
+            if (balance == shownBalance && streak == shownStreak) return;
+
+            shownBalance = balance;
+            shownStreak = streak;
+            streakMeter.Show(streak);
+            balanceLabel.text = TrickText.Balance(balance, bank.MultiplierOf(player));
+            rewardLabel.text = TrickText.NextReward(streak);
+        }
+
+        // First in the row. After a restart of the HUD the old one is still there and has to go.
+        private static void AddPainted<T>(VisualElement row, T element) where T : VisualElement
+        {
+            row.Q<T>()?.RemoveFromHierarchy();
+            row.Insert(0, element);
         }
 
         private void AddPips()

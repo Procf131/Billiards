@@ -32,15 +32,22 @@ namespace Billiards.AI
         {
             table.PlaceBall(BallSet.Cue, shot.CuePosition);
             Stance stance = StanceJudge.Judge(table, shot.Direction, PreferredBridge(shot.TipOffset),
-                situation.RightHanded, situation.RealisticCue, shot.TipOffset, shot.Elevation);
+                situation.RightHanded, situation.RealisticCue, shot.TipOffset, shot.RaisedBy);
+
+            float cueAngle = stance.MinElevation + shot.RaisedBy;
+            shot.StrikeElevation = cueAngle;
+            if (!situation.RealisticCue)
+            {
+                shot.StrikeElevation = RelaxedStroke.StrikeElevation(stance.MinElevation, shot.RaisedBy);
+                stance.MaxPower = RelaxedStroke.MaxPower(cueAngle);
+            }
 
             shot.Stance = stance;
-            shot.Elevation = Mathf.Max(shot.Elevation, stance.MinElevation);
             shot.Power01 = Mathf.Min(shot.Power01, stance.MaxPower);
             shot.TipOffset.x = Mathf.Clamp(shot.TipOffset.x, -stance.MaxSide, stance.MaxSide);
             shot.TipOffset.y = Mathf.Clamp(shot.TipOffset.y, -stance.MaxDraw, stance.MaxFollow);
             shot.TipOffset = Vector2.ClampMagnitude(shot.TipOffset, 1f); // further out the tip slips off
-            shot.ErrorScale = ErrorScale(stance, shot.Elevation);
+            shot.ErrorScale = ErrorScale(stance, cueAngle);
             return shot;
         }
 
@@ -51,9 +58,9 @@ namespace Billiards.AI
             return Bridge.Closed;
         }
 
-        private static float ErrorScale(Stance stance, float elevation)
+        private static float ErrorScale(Stance stance, float cueAngle)
         {
-            float fromElevation = Mathf.Max(0f, elevation - LevelElevation) / ElevationThatDoublesError;
+            float fromElevation = Mathf.Max(0f, cueAngle - LevelElevation) / ElevationThatDoublesError;
             float fromShakiness = (1f - stance.Steadiness) / ShakinessThatDoublesError;
             return 1f + Mathf.Max(fromElevation, fromShakiness);
         }

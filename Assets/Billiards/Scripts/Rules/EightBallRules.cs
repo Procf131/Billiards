@@ -9,15 +9,17 @@ namespace Billiards.Rules
     /// Break: from behind the head string. Legal if an object ball drops or 4 object balls reach a cushion.
     ///   Dropped balls stay down and keep the turn, but never decide groups. After an illegal break the
     ///   opponent may play on or have the balls racked again. A scratch gives the opponent the cue ball
-    ///   behind the head string. A dropped eight is respotted and the next player may ask for a new rack.
+    ///   behind the head string, and so does any other foul of the stroke (the rules would also let them leave
+    ///   it where it lies). An eight that is gone is respotted and the next player may ask for a new rack.
     /// Open table: any ball but the eight may be hit first. The first ball made decides the groups.
     ///   If a whole group is already gone, a player may claim it for one shot by hitting the eight first.
     /// Groups assigned: hit your own group first, or the eight once an earlier shot cleared your group.
     /// Making a ball: with a call for every shot only an own ball in the called pocket counts (naming the ball is
     ///   optional), and a safety never does. Otherwise every legally dropped own ball counts. It keeps the turn.
     /// Fouls: the opponent gets the cue ball anywhere. Balls dropped on a foul stay down but don't count.
+    ///   Balls that fly off the table are a foul and stay out. Hitting the cue ball twice is a foul.
     ///   From behind the head string, the first ball hit must not be behind it as well.
-    /// Eight ball: making it after an earlier shot cleared the group wins; dropping it any other way loses.
+    /// Eight ball: making it after an earlier shot cleared the group wins; losing it any other way loses.
     /// </summary>
     public sealed class EightBallRules : IPoolRules
     {
@@ -102,11 +104,13 @@ namespace Billiards.Rules
             result.Foul = FoulJudge.JudgeBreak(report, IsLegalFirstContact(report.FirstContact));
             result.TurnContinues = result.Foul == Foul.None && FoulJudge.DroppedObjectBall(report);
 
+            bool strokeFoul = FoulJudge.JudgeStroke(report) != Foul.None;
             state.Phase = MatchPhase.OpenTable;
-            state.MarkPocketed(report.Pocketed);
-            state.StartNextTurn(
-                result.TurnContinues,
-                FoulJudge.Scratched(report) ? BallInHand.BehindHeadString : BallInHand.None);
+            state.TakeOffTable(report);
+            state.StartNextTurn(result.TurnContinues, strokeFoul ? BallInHand.BehindHeadString : BallInHand.None);
+
+            bool eightIsGone = FoulJudge.HasLeftTable(report, BallSet.Eight);
+            if (eightIsGone) state.Respot(ref result, BallSet.Eight);
 
             if (result.Foul == Foul.IllegalBreak)
             {
@@ -115,9 +119,8 @@ namespace Billiards.Rules
                     TurnChoice.PlayOn, TurnChoice.RerackAndBreak, TurnChoice.RerackOpponentBreaks
                 };
             }
-            else if (report.Pocketed.Contains(BallSet.Eight))
+            else if (eightIsGone)
             {
-                state.Respot(ref result, BallSet.Eight);
                 state.Choices = new[] { TurnChoice.PlayOn, TurnChoice.RerackAndBreak };
             }
             return result;
@@ -127,9 +130,9 @@ namespace Billiards.Rules
         {
             TurnResult result = state.NewResult();
 
-            // Balls are marked as pocketed last: what was legal depends on the table before the shot.
+            // Balls are taken off the table last: what was legal depends on the table before the shot.
             result.Foul = FoulJudge.JudgeShot(report, state.BallInHand, IsLegalFirstContact(report.FirstContact));
-            if (report.Pocketed.Contains(BallSet.Eight))
+            if (FoulJudge.HasLeftTable(report, BallSet.Eight))
             {
                 RackEnd end = JudgeEightBall(report, result.Foul);
                 bool won = end == RackEnd.EightBallPotted;
@@ -142,12 +145,14 @@ namespace Billiards.Rules
                 state.StartNextTurn(result.TurnContinues, legal ? BallInHand.None : BallInHand.Anywhere);
             }
 
-            state.MarkPocketed(report.Pocketed);
+            state.TakeOffTable(report);
             return result;
         }
 
         private RackEnd JudgeEightBall(ShotReport report, Foul foul)
         {
+            if (report.OffTable.Contains(BallSet.Eight)) return RackEnd.FoulOnEightBall;
+
             bool claimedGroup = CanClaimClearedGroup && report.FirstContact == BallSet.Eight;
             if (!state.IsOnEight(state.CurrentPlayer) && !claimedGroup) return RackEnd.EightBallTooEarly;
             if (foul != Foul.None) return RackEnd.FoulOnEightBall;

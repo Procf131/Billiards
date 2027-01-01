@@ -7,12 +7,13 @@ namespace Billiards.Presentation
 {
     /// <summary>
     /// The row under the status line: what the player can or must do right now, with the key for it. Lessons
-    /// about the basic controls disappear after three shots, or one from each view; the menu starts them over.
+    /// about the basic controls disappear after three shots, or one from each view.
     /// </summary>
     public sealed class Prompts : MonoBehaviour
     {
         private const int MostAtOnce = 3;
         private const int ShotsToLearn = 3;
+        private const string LookingForTrick = "Looking for a trick on this table...";
 
         [SerializeField] private UIDocument document;
         [SerializeField] private GameController game;
@@ -26,10 +27,12 @@ namespace Billiards.Presentation
         private VisualElement shoot;
         private VisualElement fineAim;
         private VisualElement spin;
+        private Label moveText;
         private Label callLabel;
         private Label trickLabel;
         private Label stanceLabel;
 
+        private Vector2? shownTrick = Vector2.zero; // no real direction, so the first text always gets set
         private StanceProblem shownProblems;
         private int shownBallInTheWay = -1;
         private bool shownSlip;
@@ -54,6 +57,7 @@ namespace Billiards.Presentation
             shoot = root.Q<VisualElement>("shootPrompt");
             fineAim = root.Q<VisualElement>("fineAimPrompt");
             spin = root.Q<VisualElement>("spinHint");
+            moveText = root.Q<Label>("moveLabel");
             callLabel = root.Q<Label>("callLabel");
             trickLabel = root.Q<Label>("trickLabel");
             stanceLabel = root.Q<Label>("stanceLabel");
@@ -68,11 +72,7 @@ namespace Billiards.Presentation
         // Polled, because the stance and the pull of the cue change without a StateChanged.
         private void Update()
         {
-            if (game.Stage == TurnStage.Menu)
-            {
-                StartOver();
-                return;
-            }
+            if (game.Stage == TurnStage.Menu) return;
 
             bool human = !game.IsComputerTurn;
             bool aiming = game.Stage == TurnStage.Aiming && human;
@@ -87,6 +87,7 @@ namespace Billiards.Presentation
             Show(cancel, charging);
             Show(call, WantsCall());
             Show(move, choosing && game.CanMoveCueBall);
+            moveText.EnableInClassList("hidden", HasLearned);
             Show(trick, RefreshTrick(aiming));
             Show(stance, RefreshStance(aiming));
             Show(shoot, teaching);
@@ -116,8 +117,14 @@ namespace Billiards.Presentation
         private bool RefreshTrick(bool aiming)
         {
             bool isBought = aiming && game.Perks != null
-                && game.Perks.IsActive(game.Match.CurrentPlayer, Progress.Perk.TrickSpotter);
-            if (isBought) trickLabel.text = TrickText.Suggestion(game.Suggestion);
+                && game.Perks.IsActive(game.Match.CurrentPlayer, Progress.Perk.TrickPlay);
+            if (isBought && game.Suggestion?.Strike.Direction != shownTrick)
+            {
+                shownTrick = game.Suggestion?.Strike.Direction;
+                trickLabel.text = game.Suggestion.HasValue
+                    ? TrickText.Describe(game.Suggestion.Value)
+                    : LookingForTrick;
+            }
             return isBought;
         }
 
@@ -146,13 +153,6 @@ namespace Billiards.Presentation
             shots++;
             if (game.View == CameraView.TopDown) shotFromAbove = true;
             else shotFromSights = true;
-        }
-
-        private void StartOver()
-        {
-            shots = 0;
-            shotFromAbove = false;
-            shotFromSights = false;
         }
     }
 }

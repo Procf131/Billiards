@@ -61,6 +61,18 @@ namespace Billiards.Tests.Rules
             return shot;
         }
 
+        public static ShotReport AndLose(this ShotReport shot, params int[] ballIds)
+        {
+            shot.OffTable.AddRange(ballIds);
+            return shot;
+        }
+
+        public static ShotReport HittingTheCueBallTwice(this ShotReport shot)
+        {
+            shot.DoubleHit = true;
+            return shot;
+        }
+
         public static ShotReport Calling(this ShotReport shot, int ballId, int pocketIndex)
         {
             shot.Call.BallId = ballId;

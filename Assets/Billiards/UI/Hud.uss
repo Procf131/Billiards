@@ -52,25 +52,62 @@
 
 .player {
     width: 440px;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     padding: 0 16px;
 }
 
-.player--right {
+.player__main {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.player__main--right {
     flex-direction: row-reverse;
 }
 
-.player__info,
-.player__score {
+/* Third row, only in matches with trick points. */
+.player__tricks {
+    height: 24px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.player__tricks--right {
+    flex-direction: row-reverse;
+}
+
+.player__balance {
+    margin: 0 16px;
+    padding: 0;
+    color: var(--accent);
+    font-size: 22px;
+    -unity-font-style: bold;
+}
+
+.player__reward {
+    margin: 0;
+    padding: 0;
+    color: var(--text);
+    font-size: 22px;
+    opacity: 0.8;
+}
+
+.streak {
+    width: 112px;
+    height: 24px;
+    color: var(--accent);
+}
+
+.player__main,
+.player__tricks {
     opacity: 0.5;
     transition-property: opacity;
     transition-duration: 0.16s;
 }
 
-.player--active > .player__info,
-.player--active > .player__score {
+.player--active > .player__main,
+.player--active > .player__tricks {
     opacity: 1;
 }
 
@@ -116,6 +153,12 @@
     font-size: 40px;
     -unity-font-style: bold;
     -unity-text-align: middle-left;
+}
+
+/* Makes room for the third row. */
+.player--tricks > .player__main > .player__info > .player__points {
+    height: 36px;
+    font-size: 32px;
 }
 
 .player__score {
@@ -302,38 +345,22 @@
     -unity-font-style: bold;
 }
 
-/* ---------- trick points, below each player ---------- */
+/* ---------- help and headlines for trick points ---------- */
 
-/* Narrow enough for the free strip beside a pool table seen from above. */
-.tricks {
+/* In the strip between table and power bar, which is free in the top view of every table. It ends left of
+   the middle, so it never lies over the cue in the low view. */
+.perk-row {
     position: absolute;
-    top: 11%;
-    width: 224px;
-}
-
-.tricks--left {
     left: 16px;
-}
-
-.tricks--right {
-    right: 16px;
-}
-
-.tricks__points {
-    height: 40px;
-    margin: 0 0 8px 0;
-    padding: 0 16px;
-    color: var(--accent);
-    font-size: 24px;
-    -unity-font-style: bold;
-    -unity-text-align: middle-left;
+    bottom: 64px;
+    flex-direction: row;
 }
 
 .perk {
     height: 40px;
     flex-direction: row;
     align-items: center;
-    margin: 0 0 8px 0;
+    margin: 0 8px 0 0;
     padding: 0 12px 0 4px;
     border-width: 2px;
     border-radius: 8px;
@@ -347,17 +374,12 @@
     border-color: var(--line);
 }
 
-.perk:disabled {
-    opacity: 0.55;
-}
-
-.perk--bought {
+.perk--bought,
+.perk--bought:hover {
     border-color: var(--accent);
-    opacity: 1;
 }
 
 .perk__name {
-    flex-grow: 1;
     margin: 0 0 0 8px;
     padding: 0;
     color: var(--text);
@@ -372,24 +394,57 @@
     -unity-font-style: bold;
 }
 
-.award {
-    height: 32px;
+.perk--bought > .perk__price {
+    display: none;
+}
+
+.banner {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 24%;
+    align-items: center;
+    opacity: 0;
+    scale: 0.7 0.7;
+    transition-property: opacity, scale;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-out-back;
+}
+
+.banner--low {
+    top: 62%;
+}
+
+.banner--visible {
+    opacity: 1;
+    scale: 1 1;
+}
+
+.banner__headline {
     margin: 0;
     padding: 0;
     color: var(--text-on-picture);
-    font-size: 24px;
-    text-shadow: 0 1px 4px var(--shadow);
+    font-size: 96px;
+    text-shadow: 0 3px 12px var(--shadow);
     -unity-font-style: bold;
+    -unity-text-align: middle-center;
 }
 
-.awards {
-    opacity: 0;
-    transition-property: opacity;
-    transition-duration: 0.2s;
+.banner__rule {
+    width: 160px;
+    height: 4px;
+    margin: 8px 0;
+    background-color: var(--accent);
 }
 
-.awards--visible {
-    opacity: 1;
+.banner__details {
+    margin: 0;
+    padding: 0;
+    color: var(--text-on-picture);
+    font-size: 32px;
+    text-shadow: 0 2px 8px var(--shadow);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
 }
 
 /* ---------- bottom bar ---------- */
@@ -437,7 +492,7 @@
 }
 
 .power__track {
-    width: 160px;
+    width: 120px;
     height: 16px;
     border-radius: 8px;
     overflow: hidden;
@@ -472,7 +527,7 @@
 }
 
 .bridge {
-    width: 40px;
+    width: 36px;
     height: 40px;
     margin: 0;
     padding: 0;
@@ -486,7 +541,7 @@
 
 .bridge__icon {
     position: absolute;
-    left: 4px;
+    left: 2px;
     top: 2px;
     width: 32px;
     height: 32px;
@@ -505,8 +560,16 @@
     color: var(--accent);
 }
 
+.bridges__name {
+    width: 160px;
+    margin: 0 0 0 8px;
+    padding: 0;
+    color: var(--text);
+    font-size: 24px;
+}
+
 .bridges__angle {
-    width: 56px;
+    width: 48px;
     margin: 0;
     padding: 0;
     color: var(--text);

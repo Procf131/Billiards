@@ -29,6 +29,7 @@ namespace Billiards.Presentation
             VisualElement root = document.rootVisualElement;
             hud = root.Q<VisualElement>("hud");
             fontAssets = new FontAsset[textFonts.Length];
+            LookPreview.Build(root.Q<VisualElement>("lookPreview"));
 
             themes = new OptionRow(root.Q<VisualElement>("themeOptions"), "Look.Theme");
             fonts = new OptionRow(root.Q<VisualElement>("fontOptions"), "Look.Font");

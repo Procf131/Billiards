@@ -13,19 +13,25 @@
 
         <ui:VisualElement name="topBar" class="top-bar hidden" picking-mode="Ignore">
             <ui:VisualElement name="playerOne" class="panel player" picking-mode="Ignore">
-                <ui:VisualElement class="player__info" picking-mode="Ignore">
-                    <ui:VisualElement class="player__heading" picking-mode="Ignore">
-                        <ui:Label name="nameLabel" class="player__name" picking-mode="Ignore" />
-                        <ui:Label name="detailLabel" class="player__detail" picking-mode="Ignore" />
+                <ui:VisualElement class="player__main" picking-mode="Ignore">
+                    <ui:VisualElement class="player__info" picking-mode="Ignore">
+                        <ui:VisualElement class="player__heading" picking-mode="Ignore">
+                            <ui:Label name="nameLabel" class="player__name" picking-mode="Ignore" />
+                            <ui:Label name="detailLabel" class="player__detail" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="pipRow" class="pip-row" picking-mode="Ignore" />
+                        <ui:Label name="pointsLabel" class="player__points" picking-mode="Ignore" />
                     </ui:VisualElement>
-                    <ui:VisualElement name="pipRow" class="pip-row" picking-mode="Ignore" />
-                    <ui:Label name="pointsLabel" class="player__points" picking-mode="Ignore" />
+                    <ui:VisualElement class="player__score" picking-mode="Ignore">
+                        <ui:Label name="racksLabel" class="player__racks" picking-mode="Ignore" />
+                        <ui:VisualElement name="linesRow" class="player__lines" picking-mode="Ignore">
+                            <ui:Label name="modeLabel" class="player__mode" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement class="player__score" picking-mode="Ignore">
-                    <ui:Label name="racksLabel" class="player__racks" picking-mode="Ignore" />
-                    <ui:VisualElement name="linesRow" class="player__lines" picking-mode="Ignore">
-                        <ui:Label name="modeLabel" class="player__mode" picking-mode="Ignore" />
-                    </ui:VisualElement>
+                <ui:VisualElement name="trickRow" class="player__tricks hidden" picking-mode="Ignore">
+                    <ui:Label name="balanceLabel" class="player__balance" picking-mode="Ignore" />
+                    <ui:Label name="rewardLabel" class="player__reward" picking-mode="Ignore" />
                 </ui:VisualElement>
                 <ui:VisualElement class="player__marker" picking-mode="Ignore" />
             </ui:VisualElement>
@@ -51,7 +57,7 @@
                     </ui:VisualElement>
                     <ui:VisualElement name="movePrompt" class="panel prompt hidden" picking-mode="Ignore">
                         <ui:Label name="keyMoveCueBall" class="key" picking-mode="Ignore" />
-                        <ui:Label text="Move the cue ball" class="prompt__text" picking-mode="Ignore" />
+                        <ui:Label name="moveLabel" text="Move the cue ball" class="prompt__text" picking-mode="Ignore" />
                     </ui:VisualElement>
                     <ui:VisualElement name="trickPrompt" class="panel prompt prompt--text-only hidden" picking-mode="Ignore">
                         <ui:Label name="trickLabel" class="prompt__text" picking-mode="Ignore" />
@@ -75,20 +81,26 @@
                 <ui:Label name="toastLabel" class="panel toast" picking-mode="Ignore" />
             </ui:VisualElement>
 
-            <ui:VisualElement name="playerTwo" class="panel player player--right" picking-mode="Ignore">
-                <ui:VisualElement class="player__info player__info--right" picking-mode="Ignore">
-                    <ui:VisualElement class="player__heading player__heading--right" picking-mode="Ignore">
-                        <ui:Label name="nameLabel" class="player__name" picking-mode="Ignore" />
-                        <ui:Label name="detailLabel" class="player__detail" picking-mode="Ignore" />
+            <ui:VisualElement name="playerTwo" class="panel player" picking-mode="Ignore">
+                <ui:VisualElement class="player__main player__main--right" picking-mode="Ignore">
+                    <ui:VisualElement class="player__info player__info--right" picking-mode="Ignore">
+                        <ui:VisualElement class="player__heading player__heading--right" picking-mode="Ignore">
+                            <ui:Label name="nameLabel" class="player__name" picking-mode="Ignore" />
+                            <ui:Label name="detailLabel" class="player__detail" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="pipRow" class="pip-row pip-row--right" picking-mode="Ignore" />
+                        <ui:Label name="pointsLabel" class="player__points" picking-mode="Ignore" />
                     </ui:VisualElement>
-                    <ui:VisualElement name="pipRow" class="pip-row pip-row--right" picking-mode="Ignore" />
-                    <ui:Label name="pointsLabel" class="player__points" picking-mode="Ignore" />
+                    <ui:VisualElement class="player__score player__score--right" picking-mode="Ignore">
+                        <ui:Label name="racksLabel" class="player__racks" picking-mode="Ignore" />
+                        <ui:VisualElement name="linesRow" class="player__lines" picking-mode="Ignore">
+                            <ui:Label name="modeLabel" class="player__mode" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement class="player__score player__score--right" picking-mode="Ignore">
-                    <ui:Label name="racksLabel" class="player__racks" picking-mode="Ignore" />
-                    <ui:VisualElement name="linesRow" class="player__lines" picking-mode="Ignore">
-                        <ui:Label name="modeLabel" class="player__mode" picking-mode="Ignore" />
-                    </ui:VisualElement>
+                <ui:VisualElement name="trickRow" class="player__tricks player__tricks--right hidden" picking-mode="Ignore">
+                    <ui:Label name="balanceLabel" class="player__balance" picking-mode="Ignore" />
+                    <ui:Label name="rewardLabel" class="player__reward" picking-mode="Ignore" />
                 </ui:VisualElement>
                 <ui:VisualElement class="player__marker" picking-mode="Ignore" />
             </ui:VisualElement>
@@ -107,6 +119,7 @@
                 <ui:VisualElement name="bridgePicker" class="panel bridges hidden" picking-mode="Ignore">
                     <ui:Label name="keyNextBridge" class="key" picking-mode="Ignore" />
                     <ui:VisualElement name="bridgeButtons" class="bridges__row" picking-mode="Ignore" />
+                    <ui:Label name="bridgeLabel" class="bridges__name" picking-mode="Ignore" />
                     <ui:Label name="elevationLabel" class="bridges__angle" picking-mode="Ignore" />
                 </ui:VisualElement>
             </ui:VisualElement>
@@ -148,15 +161,12 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <ui:VisualElement name="tricksOne" class="tricks tricks--left hidden" picking-mode="Ignore">
-            <ui:Label name="trickPointsLabel" class="panel tricks__points" picking-mode="Ignore" />
-            <ui:VisualElement name="perkList" picking-mode="Ignore" />
-            <ui:VisualElement name="awardList" class="awards" picking-mode="Ignore" />
-        </ui:VisualElement>
-        <ui:VisualElement name="tricksTwo" class="tricks tricks--right hidden" picking-mode="Ignore">
-            <ui:Label name="trickPointsLabel" class="panel tricks__points" picking-mode="Ignore" />
-            <ui:VisualElement name="perkList" picking-mode="Ignore" />
-            <ui:VisualElement name="awardList" class="awards" picking-mode="Ignore" />
+        <ui:VisualElement name="perkRow" class="perk-row hidden" picking-mode="Ignore" />
+
+        <ui:VisualElement name="trickBanner" class="banner" picking-mode="Ignore">
+            <ui:Label name="bannerHeadline" class="banner__headline" picking-mode="Ignore" />
+            <ui:VisualElement class="banner__rule" picking-mode="Ignore" />
+            <ui:Label name="bannerDetails" class="banner__details" picking-mode="Ignore" />
         </ui:VisualElement>
 
         <ui:VisualElement name="choicePanel" class="dialog">

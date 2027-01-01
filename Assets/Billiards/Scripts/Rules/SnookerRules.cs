@@ -11,10 +11,11 @@ namespace Billiards.Rules
     ///   The colour after the last red is still free, then the colours follow in order of value and stay down.
     /// Points: red 1, yellow 2, green 3, brown 4, blue 5, pink 6, black 7. Several reds in one shot all count.
     ///   A scoring shot keeps the turn. There is no cushion rule: just touching the ball on is enough.
-    /// Fouls: scratch, nothing hit, a ball hit first or dropped that is not on. They score nothing for the shooter
-    ///   and give the opponent the value of the ball on or of the highest ball involved, at least 4. After a red,
-    ///   a foul before any colour was hit costs 7. Dropped colours return, dropped reds stay down. After a scratch
-    ///   the cue ball is played from the D. The opponent may make the offender play again.
+    /// Fouls: scratch, a ball off the table, the cue ball hit twice, nothing hit, a ball hit first or dropped that
+    ///   is not on. They score nothing for the shooter and give the opponent the value of the ball on or of the
+    ///   highest ball involved, at least 4. After a red, a foul before any colour was hit costs 7. Colours that
+    ///   dropped or flew off return, reds don't. If the cue ball is gone it is played from the D. The opponent may
+    ///   make the offender play again.
     /// Free ball: when a foul leaves the next player snookered, any ball may be played as the ball on, for the
     ///   value of the ball on. If it drops it returns. Hiding the opponent behind it is a foul.
     /// Touching ball: a ball on that the cue ball rests against counts as hit, so the player may play away from it.
@@ -23,7 +24,8 @@ namespace Billiards.Rules
     ///   can be copied for the computer to think ahead, and nobody can steer this one).
     ///
     /// Left out: "foul and a miss" with balls put back and its warnings, giving up a frame, stalemate, moving a
-    ///   touching ball (push stroke), hitting two balls at the same moment, jump shots, balls leaving the table.
+    ///   touching ball (push stroke), hitting two balls at the same moment. Jumping over a ball is a foul in the
+    ///   real rules, but a ShotReport doesn't tell what the cue ball flew over, so here it is allowed.
     /// </summary>
     public sealed class SnookerRules : IPoolRules
     {
@@ -91,7 +93,8 @@ namespace Billiards.Rules
             state.BreakPoints = result.Points > 0 ? state.BreakPoints + result.Points : 0;
 
             List<int> returning = report.Pocketed.FindAll(id => SnookerSet.IsColour(id) && (foul || !StaysDown(id)));
-            state.MarkPocketed(report.Pocketed);
+            returning.AddRange(report.OffTable.FindAll(SnookerSet.IsColour));
+            state.TakeOffTable(report);
 
             if (onlyBlackLeft && (foul || result.Points > 0)) FinishFrame(ref result);
             else StartNextShot(report, returning, ref result);
@@ -109,7 +112,9 @@ namespace Billiards.Rules
 
         private Foul JudgeFoul(ShotReport report, int played)
         {
-            if (FoulJudge.Scratched(report)) return Foul.Scratch;
+            Foul strokeFoul = FoulJudge.JudgeStroke(report);
+            if (strokeFoul != Foul.None) return strokeFoul;
+
             if (played < 0) return Foul.NoContact;
             if (!IsLegalFirstContact(played)) return Foul.WrongBallFirst;
             if (report.Pocketed.Exists(id => !MayDrop(id, played))) return Foul.WrongBallPotted;
@@ -138,6 +143,7 @@ namespace Billiards.Rules
             {
                 if (!MayDrop(id, played)) penalty = Mathf.Max(penalty, SnookerSet.ValueOf(id));
             }
+            foreach (int id in report.OffTable) penalty = Mathf.Max(penalty, SnookerSet.ValueOf(id));
             return penalty;
         }
 
@@ -173,9 +179,10 @@ namespace Billiards.Rules
         {
             bool foul = result.Foul != Foul.None;
             bool pottedRed = result.Points > 0 && state.BallOn == BallOn.Red;
+            bool cueBallIsGone = FoulJudge.HasLeftTable(report, BallSet.Cue);
 
             result.TurnContinues = result.Points > 0;
-            state.StartNextTurn(result.TurnContinues, result.Foul == Foul.Scratch ? BallInHand.InTheD : BallInHand.None);
+            state.StartNextTurn(result.TurnContinues, cueBallIsGone ? BallInHand.InTheD : BallInHand.None);
             returning.Sort((a, b) => b.CompareTo(a)); // the most valuable colour first; JudgePosition may refine this
             state.Respot(ref result, returning.ToArray());
 
@@ -195,8 +202,8 @@ namespace Billiards.Rules
             state.TouchingBall = RackState.NoBall;
             if (report.RestPositions == null) return;
 
-            int offTheTable = state.PocketedMask;
-            foreach (int id in report.Pocketed) offTheTable |= 1 << id;
+            // Returning colours are off the table until the layout has put them back.
+            int offTheTable = state.PocketedMask | RackState.BitsOf(report.Pocketed) | RackState.BitsOf(report.OffTable);
             var layout = new SnookerLayout(report.RestPositions, offTheTable);
             result.Respots = layout.Respot(result.Respots);
 

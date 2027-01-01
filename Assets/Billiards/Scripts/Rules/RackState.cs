@@ -59,13 +59,18 @@ namespace Billiards.Rules
             state.Choices = null;
         }
 
-        public static void MarkPocketed(this ref MatchSnapshot state, List<int> ballIds)
+        /// <summary>Balls that dropped or flew off the table are gone, unless they are respotted afterwards.</summary>
+        public static void TakeOffTable(this ref MatchSnapshot state, ShotReport report)
         {
-            foreach (int id in ballIds)
-            {
-                // The cue ball always comes back.
-                if (id != BallSet.Cue) state.PocketedMask |= 1 << id;
-            }
+            state.PocketedMask |= BitsOf(report.Pocketed) | BitsOf(report.OffTable);
+            state.PocketedMask &= ~(1 << BallSet.Cue); // the cue ball always comes back
+        }
+
+        public static int BitsOf(List<int> ballIds)
+        {
+            int bits = 0;
+            foreach (int id in ballIds) bits |= 1 << id;
+            return bits;
         }
 
         public static void Respot(this ref MatchSnapshot state, ref TurnResult result, params int[] ballIds)

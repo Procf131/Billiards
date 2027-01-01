@@ -14,6 +14,16 @@ namespace Billiards.EditorTools
             HasSights = true
         };
 
+        /// <summary>The pool table in the background: brass rings and sights would be thinner than a pixel there.</summary>
+        public static readonly TableStyle DistantPool = new TableStyle
+        {
+            Corner = Swatch.Casting,
+            CornerReach = 0.105f,
+            Rim = Swatch.Leather,
+            RimEdge = Swatch.Leather,
+            FittingsSubmesh = TableArt.MatteSubmesh
+        };
+
         /// <summary>Ivory leather around the pockets, white nets, turned legs and no marks on the rails.</summary>
         public static readonly TableStyle Snooker = new TableStyle
         {

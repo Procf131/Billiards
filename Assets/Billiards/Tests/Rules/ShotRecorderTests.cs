@@ -133,6 +133,22 @@ namespace Billiards.Tests.Rules
         }
 
         [Test]
+        public void BallsOffTheTableAndASecondHitAreNoted()
+        {
+            BallsCollide(Cue, 3);
+            Assert.That(recorder.Finish().DoubleHit, Is.False);
+
+            Record(SimEventType.CueHitAgain, Cue, -1);
+            Record(SimEventType.BallOffTable, 5, -1);
+            Record(SimEventType.BallOffTable, Cue, -1);
+
+            ShotReport report = recorder.Finish();
+            Assert.That(report.DoubleHit, Is.True);
+            Assert.That(report.OffTable, Is.EqualTo(new[] { 5, Cue }));
+            Assert.That(report.Pocketed, Is.Empty);
+        }
+
+        [Test]
         public void ReportCarriesTheCall()
         {
             recorder.Begin(new ShotCall { BallId = 4, PocketIndex = 2, Safety = true });

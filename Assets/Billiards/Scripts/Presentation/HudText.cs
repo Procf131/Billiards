@@ -8,11 +8,14 @@ namespace Billiards.Presentation
     public static class HudText
     {
         // Same order as TableGeometry.Pockets, as seen from above.
-        private static readonly string[] CalledPockets =
+        private static readonly string[] PocketNames =
         {
-            "Called: top left corner", "Called: top middle", "Called: top right corner",
-            "Called: bottom right corner", "Called: bottom middle", "Called: bottom left corner"
+            "top left corner", "top middle", "top right corner",
+            "bottom right corner", "bottom middle", "bottom left corner"
         };
+
+        // Built once, because the call is shown every frame.
+        private static readonly string[] CalledPockets = System.Array.ConvertAll(PocketNames, name => "Called: " + name);
 
         /// <summary>Returns ready-made strings only: this runs every frame while spin keys are held.</summary>
         public static string Status(TurnStage stage, MatchSnapshot match, bool versusComputer)
@@ -123,6 +126,11 @@ namespace Billiards.Presentation
                 case RackEnd.MorePoints: return $"{match.PointsOf(match.Winner)} points to {match.PointsOf(1 - match.Winner)}.";
                 default: return "";
             }
+        }
+
+        public static string PocketName(int pocketIndex)
+        {
+            return PocketNames[pocketIndex];
         }
 
         public static bool HasCall(ShotCall call)

@@ -11,7 +11,7 @@ namespace Billiards.Presentation
     public sealed class BridgeIcon : VisualElement
     {
         private const float GridSize = 32f;
-        private const float LineWidth = 2.5f;
+        private const float LineWidth = 3.5f;
 
         private readonly Bridge bridge;
         private Painter2D painter;

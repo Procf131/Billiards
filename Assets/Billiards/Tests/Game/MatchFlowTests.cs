@@ -30,7 +30,7 @@ namespace Billiards.Tests.Game
         [Test]
         public void AMatchCanForbidAViewWithoutForgettingThePlayersChoice()
         {
-            var view = new ViewChoice();
+            var view = new ViewControl();
             Assert.That(view.Choose(CameraView.Sights), Is.True);
 
             view.Rule = ViewRule.TopDownOnly;

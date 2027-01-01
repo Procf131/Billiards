@@ -17,13 +17,13 @@ namespace Billiards.Tests.AI
             {
                 TestTable table = TestTable.OpenEightBall();
                 table.Scatter(random);
-                TrickShot? trick = Spot(table);
+                TrickShot? trick = SpotBest(table);
                 if (trick == null) continue;
 
                 found++;
                 TurnResult result = table.Play(trick.Value.Shot);
                 Assert.IsTrue(result.TurnContinues, $"layout {i}: {trick.Value.Name}");
-                Assert.GreaterOrEqual(trick.Value.ToleranceDegrees, TrickSpotter.MinToleranceDegrees - 0.001f);
+                Assert.GreaterOrEqual(trick.Value.PowerTolerance, TrickSpotter.MinPowerTolerance);
             }
             Assert.Greater(found, 7);
         }
@@ -40,7 +40,7 @@ namespace Billiards.Tests.AI
             {
                 TestTable table = TestTable.OpenEightBall();
                 table.Scatter(random);
-                TrickShot? trick = Spot(table);
+                TrickShot? trick = SpotBest(table);
                 if (trick == null) continue;
 
                 played++;
@@ -56,9 +56,9 @@ namespace Billiards.Tests.AI
             // The 2 is straight in for the corner pocket, but the 9 covers half of the way to it.
             TestTable table = TestTable.OnSolids().With(0, 0.09f, 0f).With(9, 0.336f, 0.175f).With(2, 0.62f, 0.28f);
 
-            TrickShot? trick = Spot(table);
+            TrickShot? trick = SpotBest(table);
 
-            Assert.AreEqual("Swerve", trick?.Name);
+            Assert.AreEqual(TrickKind.Swerve, trick?.Kind);
             Assert.IsTrue(table.Play(trick.Value.Shot).TurnContinues);
         }
 
@@ -74,15 +74,15 @@ namespace Billiards.Tests.AI
             }
             table.With(2, 0.5f, 0f);
 
-            Assert.IsNull(Spot(table));
+            Assert.IsNull(SpotBest(table));
         }
 
-        private static TrickShot? Spot(TestTable table)
+        private static TrickShot? SpotBest(TestTable table)
         {
             var spotter = new TrickSpotter(table.LookAt());
             IEnumerator search = spotter.Search();
             while (search.MoveNext()) { }
-            return spotter.Found;
+            return spotter.Found.Count > 0 ? spotter.Found[0] : (TrickShot?)null;
         }
     }
 }

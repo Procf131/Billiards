@@ -12,6 +12,7 @@ namespace Billiards.Game
         private readonly LineRenderer cueLine;
         private readonly LineRenderer objectLine;
         private readonly GuideRing ghostRing;
+        private readonly GuideRing restRing;
         private readonly GameObject root;
 
         public PathGuide(Transform parent, string name, Material material, CameraRig cameraRig)
@@ -22,6 +23,7 @@ namespace Billiards.Game
             cueLine = GuideLine.CreateRenderer(root.transform, "Cue Ball Path", material);
             objectLine = GuideLine.CreateRenderer(root.transform, "Object Ball Path", material);
             ghostRing = new GuideRing(root.transform, "Ghost Ball", material, cameraRig);
+            restRing = new GuideRing(root.transform, "Cue Ball At Rest", material, cameraRig);
             root.SetActive(false);
         }
 
@@ -40,6 +42,11 @@ namespace Billiards.Game
 
             if (preview.ObjectBallId >= 0) ghostRing.Draw(preview.ContactPosition, Table.Spec.BallRadius, pixels, cueColor);
             else ghostRing.Hide();
+
+            // Without it, a short last rebound off a cushion looks like half an arrowhead.
+            BallPath path = preview.CueBall;
+            if (preview.IsFinished && !preview.CueBallDrops) restRing.Draw(path[path.Count - 1], Table.Spec.BallRadius, pixels, cueColor);
+            else restRing.Hide();
         }
 
         public void Hide()

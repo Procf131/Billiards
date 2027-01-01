@@ -12,8 +12,11 @@ namespace Billiards.AI
         public float Power01;
         public Vector2 TipOffset;
 
-        /// <summary>Degrees the butt is raised, at least what the stance needs.</summary>
-        public float Elevation;
+        /// <summary>Degrees the butt goes up on purpose, on top of what the stance needs. Only tricks do that.</summary>
+        public float RaisedBy;
+
+        /// <summary>Angle for CueStrike.Elevation. Follows from the stance, see <see cref="BridgeHand"/>.</summary>
+        public float StrikeElevation;
         public Stance Stance;
         public ShotCall Call;
 

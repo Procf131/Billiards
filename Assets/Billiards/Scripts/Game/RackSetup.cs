@@ -47,21 +47,18 @@ namespace Billiards.Game
                 TableSpec table = TableFor(settings);
                 simulation.PlaceBall(BallSet.Cue, table.CueSpot);
                 simulation.PlaceBall(1, table.FootSpot);
-                if (settings.WildBalls) MakeWild(simulation, settings.Mode, seed);
                 return simulation;
             }
 
             Vector2[] positions = RackBuilder.Build(settings.Mode, seed, TableFor(settings));
             for (int id = 0; id < positions.Length; id++) simulation.PlaceBall(id, positions[id]);
-            if (settings.WildBalls) MakeWild(simulation, settings.Mode, seed);
+            if (settings.WildBalls) MakeWild(simulation, settings.Mode, positions, seed);
             return simulation;
         }
 
-        /// <summary>Gives some balls something special. In the sandbox they are those of an 8-ball rack, wherever they lie.</summary>
-        public static void MakeWild(TableSimulation simulation, GameMode mode, int seed)
+        private static void MakeWild(TableSimulation simulation, GameMode mode, Vector2[] positions, int seed)
         {
-            if (mode == GameMode.Sandbox) mode = GameMode.EightBall;
-            BallKind[] kinds = WildRack.Choose(mode, RackBuilder.Build(mode, seed, Table.Spec), seed);
+            BallKind[] kinds = WildRack.Choose(mode, positions, seed);
             for (int id = 0; id < kinds.Length; id++) simulation.SetKind(id, kinds[id]);
         }
 

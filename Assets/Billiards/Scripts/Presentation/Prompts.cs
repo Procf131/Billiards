@@ -186,7 +186,7 @@ namespace Billiards.Presentation
         // Explains the special ball the cue points at. Without aim lines the player has to know what is hit.
         private bool RefreshWildBall(bool choosing)
         {
-            bool isWanted = choosing && game.Settings.WildBalls && game.Settings.AimAid != AimAid.Off && game.AimedBall > 0;
+            bool isWanted = choosing && (game.Settings.WildBalls || game.IsSandbox) && game.Settings.AimAid != AimAid.Off && game.AimedBall > 0;
             BallKind kind = isWanted ? game.GetBall(game.AimedBall).Kind : BallKind.Normal;
             if (kind != shownKind)
             {

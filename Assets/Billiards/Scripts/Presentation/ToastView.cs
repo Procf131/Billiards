@@ -18,15 +18,19 @@ namespace Billiards.Presentation
         [SerializeField] private UIDocument document;
         [SerializeField] private GameController game;
 
+        private VisualElement toast;
+        private VisualElement balls;
         private Label label;
         private IVisualElementScheduledItem hideTimer;
         private bool hasSlipped;
-        private readonly List<string> potted = new List<string>();
+        private readonly List<(int ball, bool byMagnet)> potted = new List<(int, bool)>();
 
         private void OnEnable()
         {
-            label = document.rootVisualElement.Q<Label>("toastLabel");
-            hideTimer = label.schedule.Execute(Hide);
+            toast = document.rootVisualElement.Q<VisualElement>("toast");
+            balls = toast.Q<VisualElement>("toastBalls");
+            label = toast.Q<Label>("toastLabel");
+            hideTimer = toast.schedule.Execute(Hide);
             hideTimer.Pause();
             game.TurnResolved += OnTurnResolved;
             game.SimulationEvent += OnSimulationEvent;
@@ -49,7 +53,7 @@ namespace Billiards.Presentation
         {
             bool wasMiscue = hasSlipped;
             hasSlipped = false;
-            string dropped = PottedText();
+            (int, bool)[] dropped = potted.ToArray();
             potted.Clear();
 
             // The result panel or the question at the bottom tells that story.
@@ -57,22 +61,40 @@ namespace Billiards.Presentation
 
             string message = HudText.Announcement(result, game.Match, PlayerLines.SeatsOf(game));
             if (wasMiscue) message = "Miscue! " + message;
-            if (dropped.Length > 0) message = (dropped + " " + message).TrimEnd();
-            if (message.Length > 0) Show(message, result.Foul != Foul.None);
+            if (message.Length > 0 || dropped.Length > 0) Show(message, result.Foul != Foul.None, dropped);
         }
 
         // Nobody should have to count the balls to know what has just dropped.
         private void OnSimulationEvent(SimEvent simEvent)
         {
             if (simEvent.Type != SimEventType.BallPocketed || simEvent.BallId == BallSet.Cue) return;
-            string name = BallNames.Of(simEvent.BallId, game.Settings.Mode);
-            potted.Add(IsNearMagnet(simEvent) ? name + " (magnet)" : name);
-            Show(PottedText());
+            potted.Add((simEvent.BallId, IsNearMagnet(simEvent)));
+            Show("", false, potted);
         }
 
-        private string PottedText()
+        // The picture to recognise a ball at a glance, and its name for those that look alike.
+        private void ShowBalls(IReadOnlyList<(int ball, bool byMagnet)> dropped)
         {
-            return potted.Count == 0 ? "" : $"Potted: {string.Join(", ", potted)}.";
+            balls.Clear();
+            balls.EnableInClassList("hidden", dropped == null || dropped.Count == 0);
+            if (dropped == null || dropped.Count == 0) return;
+
+            balls.Add(MakeText("Potted"));
+            foreach ((int ball, bool byMagnet) in dropped)
+            {
+                var pip = new BallPip();
+                pip.ShowBall(game.Settings.Mode, ball, true);
+                balls.Add(pip);
+                string name = game.Settings.Mode == GameMode.Snooker ? BallNames.Of(ball, GameMode.Snooker) : ball.ToString();
+                balls.Add(MakeText(byMagnet ? name + " (magnet)" : name));
+            }
+        }
+
+        private static Label MakeText(string text)
+        {
+            var part = new Label(text) { pickingMode = PickingMode.Ignore };
+            part.AddToClassList("toast__text");
+            return part;
         }
 
         private bool IsNearMagnet(SimEvent pot)
@@ -106,15 +128,21 @@ namespace Billiards.Presentation
 
         public void Show(string message, bool isFoul = false)
         {
+            Show(message, isFoul, null);
+        }
+
+        private void Show(string message, bool isFoul, IReadOnlyList<(int ball, bool byMagnet)> dropped)
+        {
+            ShowBalls(dropped);
             label.text = message;
-            label.EnableInClassList("toast--foul", isFoul);
-            label.AddToClassList("toast--visible");
+            toast.EnableInClassList("toast--foul", isFoul);
+            toast.AddToClassList("toast--visible");
             hideTimer.ExecuteLater(VisibleMilliseconds);
         }
 
         private void Hide()
         {
-            label.RemoveFromClassList("toast--visible");
+            toast.RemoveFromClassList("toast--visible");
         }
     }
 }

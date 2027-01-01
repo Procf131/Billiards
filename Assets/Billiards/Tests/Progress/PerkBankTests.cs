@@ -22,6 +22,20 @@ namespace Billiards.Tests.Progress
         }
 
         [Test]
+        public void InTheSandboxHelpIsFreeAndCanBeTakenAgainForEveryShot()
+        {
+            var free = new PerkBank(realisticCue: true, isFree: true);
+            for (int shot = 0; shot < 3; shot++)
+            {
+                Assert.That(free.Buy(0, Perk.MagnetPocket), Is.True);
+                free.EndShot(new TurnResult { TurnContinues = true }, new ShotCall(), new TrickAward[0]);
+                Assert.That(free.IsActive(0, Perk.MagnetPocket), Is.False);
+            }
+            Assert.That(free.PointsOf(0), Is.GreaterThanOrEqualTo(0));
+            Assert.That(free.CanBuy(0, Perk.SecondChance), Is.False, "there is nothing to take back");
+        }
+
+        [Test]
         public void RefundTakesTheHelpBackAndReturnsItsPrice()
         {
             for (int shot = 0; shot < 8; shot++) Pot(0);

@@ -55,6 +55,15 @@
                         <ui:Button name="sandboxClearButton" text="Clear" class="option" focusable="false" />
                         <ui:Button name="sandboxTrickButton" text="Show me a trick" class="option" focusable="false" />
                     </ui:VisualElement>
+                    <ui:VisualElement name="sandboxKinds" class="sandbox__row" picking-mode="Ignore">
+                        <ui:Button text="Normal" class="option" focusable="false" />
+                        <ui:Button text="Bomb" class="option" focusable="false" />
+                        <ui:Button text="Iron" class="option" focusable="false" />
+                        <ui:Button text="Magnet" class="option" focusable="false" />
+                        <ui:Button text="Ghost" class="option" focusable="false" />
+                        <ui:Button text="Rubber" class="option" focusable="false" />
+                    </ui:VisualElement>
+                    <ui:Button name="sandboxRandomButton" text="Mix the balls on the table" class="option sandbox__random" focusable="false" />
                 </ui:VisualElement>
                 <ui:Button name="sandboxRepeatButton" class="toggle sandbox__repeat" focusable="false">
                     <ui:Label name="keyRestart" class="key" picking-mode="Ignore" />
@@ -154,7 +163,10 @@
                         <ui:Label text="Fine aim" class="prompt__text" picking-mode="Ignore" />
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:Label name="toastLabel" class="panel toast" picking-mode="Ignore" />
+                <ui:VisualElement name="toast" class="panel toast" picking-mode="Ignore">
+                    <ui:VisualElement name="toastBalls" class="toast__balls hidden" picking-mode="Ignore" />
+                    <ui:Label name="toastLabel" class="toast__text" picking-mode="Ignore" />
+                </ui:VisualElement>
             </ui:VisualElement>
 
             <ui:VisualElement name="playerTwo" class="panel player" picking-mode="Ignore">

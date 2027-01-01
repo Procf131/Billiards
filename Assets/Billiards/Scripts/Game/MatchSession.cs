@@ -23,7 +23,7 @@ namespace Billiards.Game
             Settings = settings;
             this.physics = physics;
             score = new MatchScore(settings.RaceTo, firstBreaker);
-            Perks = settings.TrickPoints ? new PerkBank(settings.RealisticCue) : null;
+            Perks = HasHelp ? new PerkBank(settings.RealisticCue, IsSandbox) : null;
             CountsForRecords = !settings.MoveBalls;
             Rules = RackSetup.CreateRules(settings, firstBreaker);
             Balls = new TableSimulation(physics);
@@ -61,19 +61,21 @@ namespace Billiards.Game
         /// <summary>False once players could move the balls in this match.</summary>
         public bool CountsForRecords { get; private set; }
 
+        private bool IsSandbox => Settings.Mode == GameMode.Sandbox;
+
+        /// <summary>Help for a shot costs trick points. In the sandbox it is free and always there.</summary>
+        private bool HasHelp => Settings.TrickPoints || IsSandbox;
+
         /// <summary>Has the current player bought this for the coming shot?</summary>
         public bool Has(Perk perk)
         {
             return Perks != null && Perks.IsActive(Snapshot.CurrentPlayer, perk);
         }
 
-        private int rackSeed;
-
         public void RackBalls(int seed)
         {
             Table.Use(RackSetup.TableFor(Settings));
             Balls = RackSetup.CreateRack(physics, Settings, seed);
-            rackSeed = seed;
             ShotNumber = 0;
         }
 
@@ -92,18 +94,16 @@ namespace Billiards.Game
             settings.WildBalls = wanted.WildBalls;
             settings.MoveBalls = wanted.MoveBalls;
             settings.WalkToShots = wanted.WalkToShots;
-            bool becomesWild = settings.WildBalls && !Settings.WildBalls && settings.Mode == GameMode.Sandbox; // there is no next rack to wait for
             if (settings.MoveBalls) CountsForRecords = false; // and it stays like that
             settings.Speed = wanted.Speed;
             Settings = settings;
             physics = newPhysics;
 
-            if (!settings.TrickPoints) Perks = null;
-            else if (Perks == null) Perks = new PerkBank(settings.RealisticCue);
+            if (!HasHelp) Perks = null;
+            else if (Perks == null) Perks = new PerkBank(settings.RealisticCue, IsSandbox);
             else Perks.ChangeCueing(settings.RealisticCue);
             (Rules as EightBallRules)?.ChangeCalls(settings.Calls);
-            if (becomesWild) RackSetup.MakeWild(Balls, settings.Mode, rackSeed);
-            if (settings.WildBalls) return;
+            if (settings.WildBalls || IsSandbox) return; // there the player picks them one by one
             for (int id = 0; id < BallSet.Count; id++) Balls.SetKind(id, BallKind.Normal);
         }
 
@@ -135,7 +135,7 @@ namespace Billiards.Game
             var verdict = new ShotVerdict { Result = Rules.Resolve(report), Awards = Array.Empty<TrickAward>() };
             if (Perks != null)
             {
-                verdict.Awards = TrickScorer.Score(report, verdict.Result);
+                if (Settings.TrickPoints) verdict.Awards = TrickScorer.Score(report, verdict.Result);
                 verdict.Earnings = Perks.EndShot(verdict.Result, report.Call, verdict.Awards);
             }
 

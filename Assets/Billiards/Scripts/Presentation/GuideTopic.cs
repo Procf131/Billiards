@@ -147,7 +147,7 @@ namespace Billiards.Presentation
             },
             new GuideTopic
             {
-                Id = "WildBalls", Title = "Wild balls", IsNeeded = match => match.WildBalls,
+                Id = "WildBalls", Title = "Wild balls", IsNeeded = match => match.WildBalls || match.Mode == GameMode.Sandbox,
                 Intro = "Six balls of every rack glow and can do something special. Three kinds per rack, two of each, the same for both players. The rules stay the same.",
                 Entries = Array.ConvertAll(WildText.Kinds, kind => new GuideEntry { Name = kind.ToString(), Text = WildText.ExplanationOf(kind), Kind = kind })
             },

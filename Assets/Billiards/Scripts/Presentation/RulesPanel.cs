@@ -39,7 +39,7 @@ namespace Billiards.Presentation
             dialog = new Dialog(panel);
             explanation = panel.Q<Label>("rulesExplanation");
             backButton = panel.Q<Button>("rulesBackButton");
-            panel.Q<Label>("rulesNote").text = "They count for both players from the next shot on. New wild balls come with the next rack, in the sandbox at once. House rules can only change in Custom.";
+            panel.Q<Label>("rulesNote").text = "They count for both players from the next shot on. New wild balls come with the next rack. House rules can only change in Custom.";
 
             calls = Row("callOptions");
             trickPoints = Row("trickOptions");
@@ -93,6 +93,7 @@ namespace Billiards.Presentation
             bool ownRules = game.CanChangeHouseRules; // the other modes stand for fixed ones
             panel.Q<VisualElement>("callGroup").SetEnabled(ownRules && settings.Mode == GameMode.EightBall);
             panel.Q<VisualElement>("customGroup").SetEnabled(ownRules);
+            panel.Q<VisualElement>("wildGroup").SetEnabled(!game.IsSandbox); // the sandbox has buttons for both
             panel.Q<VisualElement>("moveGroup").SetEnabled(!game.IsSandbox);
             panel.Q<VisualElement>("viewOptions").parent.SetEnabled(!game.IsSandbox);
             explanation.text = "";

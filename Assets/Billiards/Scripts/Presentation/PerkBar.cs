@@ -60,7 +60,8 @@ namespace Billiards.Presentation
             button.EnableInClassList("hidden", !isOffered);
             if (isBought && !button.ClassListContains(BoughtClass)) sounds.PlayPerk();
             button.EnableInClassList(BoughtClass, isBought);
-            if (isOffered && !isBought) IntroduceOnce(perk);
+            button.Q(className: "perk__price").EnableInClassList("hidden", game.Perks.IsFree);
+            if (isOffered && !isBought && !game.Perks.IsFree) IntroduceOnce(perk);
         }
 
         private void IntroduceOnce(Perk perk)

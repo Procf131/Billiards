@@ -71,10 +71,14 @@ namespace Billiards.Progress
         private readonly int[] streaks = new int[2];
         private readonly HashSet<Perk>[] active = { new HashSet<Perk>(), new HashSet<Perk>() };
 
-        public PerkBank(bool realisticCue)
+        /// <param name="isFree">Help costs nothing and can't be won either: for the sandbox.</param>
+        public PerkBank(bool realisticCue, bool isFree = false)
         {
             this.realisticCue = realisticCue;
+            IsFree = isFree;
         }
+
+        public bool IsFree { get; }
 
         /// <summary>The steady hand is only for sale with realistic cueing. Points and streaks stay.</summary>
         public void ChangeCueing(bool realistic)
@@ -96,6 +100,7 @@ namespace Billiards.Progress
         /// <summary>False for help that would do nothing in this match.</summary>
         public bool IsOffered(Perk perk)
         {
+            if (perk == Perk.SecondChance && IsFree) return false; // nothing is a miss there, and any shot can be repeated
             return perk != Perk.SteadyHand || realisticCue;
         }
 
@@ -118,14 +123,14 @@ namespace Billiards.Progress
 
         public bool CanBuy(int player, Perk perk)
         {
-            return IsOffered(perk) && points[player] >= PriceOf(perk) && !IsActive(player, perk);
+            return IsOffered(perk) && (IsFree || points[player] >= PriceOf(perk)) && !IsActive(player, perk);
         }
 
         /// <summary>Returns false if the player can't afford it or already has it.</summary>
         public bool Buy(int player, Perk perk)
         {
             if (!CanBuy(player, perk)) return false;
-            points[player] -= PriceOf(perk);
+            if (!IsFree) points[player] -= PriceOf(perk);
             active[player].Add(perk);
             return true;
         }
@@ -133,7 +138,7 @@ namespace Billiards.Progress
         /// <summary>Takes back help that turned out to be useless. The player gets its price, also if it was won.</summary>
         public void Refund(int player, Perk perk)
         {
-            if (active[player].Remove(perk)) points[player] += PriceOf(perk);
+            if (active[player].Remove(perk) && !IsFree) points[player] += PriceOf(perk);
         }
 
         /// <summary>Bought or won, and not used up yet.</summary>
@@ -167,7 +172,7 @@ namespace Billiards.Progress
             earnings.Points = Mathf.RoundToInt(WorthOf(awards, earnings.TricksCountDouble) * MultiplierOf(shooter));
             points[shooter] += earnings.Points;
             streaks[shooter]++;
-            earnings.FreePerk = RewardAt(streaks[shooter]);
+            if (!IsFree) earnings.FreePerk = RewardAt(streaks[shooter]);
             if (earnings.FreePerk.HasValue) active[shooter].Add(earnings.FreePerk.Value);
             return earnings;
         }

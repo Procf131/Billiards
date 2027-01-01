@@ -41,6 +41,34 @@ namespace Billiards.Tests.Game
         }
 
         [Test]
+        public void ThePlayerPicksWhatABallIs()
+        {
+            sandbox.Use(5, BallKind.Bomb);
+            Assert.That(sandbox.IsOnTable(5) && sandbox.KindOf(5) == BallKind.Bomb, Is.True, "a new one appears as a bomb");
+            Vector2 spot = table.GetBall(5).Position;
+            sandbox.Use(5, BallKind.Ghost);
+            Assert.That(sandbox.IsOnTable(5) && sandbox.KindOf(5) == BallKind.Ghost, Is.True, "it changes");
+            Assert.That(table.GetBall(5).Position, Is.EqualTo(spot), "and stays where it is");
+            sandbox.Use(5, BallKind.Ghost);
+            Assert.That(sandbox.IsOnTable(5), Is.False, "the same again takes it away");
+        }
+
+        [Test]
+        public void MixChangesOnlyWhatLiesOnTheTable()
+        {
+            for (int id = 2; id < 12; id++) sandbox.Toggle(id);
+            sandbox.Mix(3);
+            int wild = 0;
+            for (int id = 0; id < BallSet.PoolCount; id++)
+            {
+                if (sandbox.KindOf(id) == BallKind.Normal) continue;
+                wild++;
+                Assert.That(sandbox.IsOnTable(id) && id != BallSet.Cue, Is.True, $"ball {id}");
+            }
+            Assert.That(wild, Is.InRange(1, 10));
+        }
+
+        [Test]
         public void ClearLeavesOnlyTheWhite()
         {
             sandbox.Rack(3);

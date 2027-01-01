@@ -103,7 +103,8 @@ namespace Billiards.Presentation
         {
             settings.Views = ViewRule.Both;
             settings.ComputerPlaysPlayer2 = false;
-            settings.MoveBalls = false; // there it is always possible
+            settings.WildBalls = false; // there the player picks them one by one
+            settings.MoveBalls = false; // and this is always possible
         }
 
         public void Unbind()

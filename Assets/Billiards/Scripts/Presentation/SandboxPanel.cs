@@ -24,6 +24,8 @@ namespace Billiards.Presentation
         private Button trickButton;
         private Button rackButton;
         private Button clearButton;
+        private Button randomButton;
+        private OptionRow kinds;
 
         private void OnEnable()
         {
@@ -35,6 +37,8 @@ namespace Billiards.Presentation
             trickButton = panel.Q<Button>("sandboxTrickButton");
             rackButton = panel.Q<Button>("sandboxRackButton");
             clearButton = panel.Q<Button>("sandboxClearButton");
+            randomButton = panel.Q<Button>("sandboxRandomButton");
+            kinds = new OptionRow(panel.Q<VisualElement>("sandboxKinds")); // in the order of BallKind
             BuildBalls(panel.Q<VisualElement>("sandboxBalls"));
 
             game.StateChanged += Refresh;
@@ -42,6 +46,8 @@ namespace Billiards.Presentation
             trickButton.clicked += game.FindTrick;
             rackButton.clicked += Rack;
             clearButton.clicked += game.Sandbox.Clear;
+            randomButton.clicked += Mix;
+            kinds.Changed += Refresh;
         }
 
         private void OnDisable()
@@ -51,6 +57,9 @@ namespace Billiards.Presentation
             trickButton.clicked -= game.FindTrick;
             rackButton.clicked -= Rack;
             clearButton.clicked -= game.Sandbox.Clear;
+            randomButton.clicked -= Mix;
+            kinds.Changed -= Refresh;
+            kinds.Unbind();
         }
 
         private void Update()
@@ -66,7 +75,7 @@ namespace Billiards.Presentation
             {
                 int ball = id;
                 pips[id] = new BallPip();
-                var button = new Button(() => game.Sandbox.Toggle(ball)) { focusable = false };
+                var button = new Button(() => game.Sandbox.Use(ball, PickedKind)) { focusable = false };
                 button.RemoveFromClassList(Button.ussClassName);
                 button.AddToClassList("sandbox__ball");
                 button.Add(pips[id]);
@@ -79,16 +88,29 @@ namespace Billiards.Presentation
             panel.EnableInClassList("hidden", !game.IsSandbox || game.IsWalking);
             if (!game.IsSandbox) return;
 
-            for (int id = BallSet.Cue + 1; id < pips.Length; id++) pips[id].ShowBall(GameMode.EightBall, id, game.Sandbox.IsOnTable(id));
+            for (int id = BallSet.Cue + 1; id < pips.Length; id++)
+            {
+                bool isOnTable = game.Sandbox.IsOnTable(id);
+                BallKind kind = game.Sandbox.KindOf(id);
+                pips[id].ShowBall(GameMode.EightBall, id, isOnTable);
+                pips[id].style.backgroundColor = isOnTable && kind != BallKind.Normal ? Palette.WildColor(kind) : new StyleColor(StyleKeyword.Null); // a ring
+            }
             tools.SetEnabled(game.CanEditTable);
             repeatButton.SetEnabled(game.Sandbox.LastShot.HasValue);
             help.text = game.View == CameraView.TopDown
-                ? "Drag a ball to move it. Right-click takes it away, a click on it here brings it back."
+                ? PickedKind == BallKind.Normal ? "Drag a ball to move it, right-click takes it away. Click one up here to add or remove it." : $"{PickedKind}: click a ball up here and it becomes one. {WildText.ExplanationOf(PickedKind)}"
                 : $"Press {KeyMap.LabelOf(GameAction.SwitchView)} for the top view to move the balls.";
             report.text = game.Stage == TurnStage.Simulating ? "" : Describe(game.Sandbox.Meter);
-            if (game.Perks == null) return;
+            if (!game.Settings.TrickPoints) return;
             int player = game.Match.CurrentPlayer; // the scoreboard with the trick points is for two players
             report.text = TrickText.Balance(game.Perks.PointsOf(player), game.Perks.MultiplierOf(player)) + "  " + TrickText.NextReward(game.Perks.StreakOf(player)) + "\n" + report.text;
+        }
+
+        private BallKind PickedKind => (BallKind)kinds.Selected;
+
+        private void Mix()
+        {
+            game.Sandbox.Mix(Random.Range(0, int.MaxValue));
         }
 
         private void Rack()

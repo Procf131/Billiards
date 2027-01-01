@@ -169,6 +169,8 @@ namespace Billiards.Presentation
             customGroup.EnableInClassList("hidden", options.Style != PlayStyle.Custom);
             houseRulesSummary.text = MenuText.HouseRules(settingsSoFar);
             extrasButton.SetEnabled(!isChallenge);
+            extrasCard.Q<VisualElement>("wildGroup").SetEnabled(settingsSoFar.Mode != GameMode.Sandbox);
+            extrasCard.Q<VisualElement>("moveGroup").SetEnabled(settingsSoFar.Mode != GameMode.Sandbox);
             extrasSummary.text = isChallenge ? "" : MenuText.Extras(settingsSoFar);
             game.ShowInMenu(settingsSoFar);
         }

@@ -42,18 +42,18 @@ namespace Billiards.Tests.Game
         }
 
         [Test]
-        public void InTheSandboxTheBallsGetWildAtOnce()
+        public void InTheSandboxEveryBallStaysWhatThePlayerMadeIt()
         {
             MatchSettings settings = MatchSettings.Default;
             settings.Mode = GameMode.Sandbox;
             var sandbox = new MatchSession(settings, PhysicsParams.Default, 0);
             sandbox.RackBalls(7);
-            settings.WildBalls = true;
+            Assert.That(sandbox.Balls.GetBall(1).Kind, Is.EqualTo(BallKind.Normal), "nothing is random");
+            sandbox.Balls.SetKind(1, BallKind.Bomb);
+            settings.TrickPoints = true;
             sandbox.ChangeRules(settings, PhysicsParams.Default);
-
-            int wild = 0;
-            for (int id = 1; id < BallSet.Count; id++) if (sandbox.Balls.GetBall(id).Kind != BallKind.Normal) wild++;
-            Assert.That(wild, Is.EqualTo(6));
+            Assert.That(sandbox.Balls.GetBall(1).Kind, Is.EqualTo(BallKind.Bomb));
+            Assert.That(sandbox.Perks.IsFree, Is.True);
         }
 
         [Test]

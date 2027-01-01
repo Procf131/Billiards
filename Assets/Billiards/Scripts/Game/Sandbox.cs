@@ -40,6 +40,34 @@ namespace Billiards.Game
             Changed?.Invoke();
         }
 
+        /// <summary>
+        /// Puts this ball on the table as what the player picked. One that lies there already changes into it, and one
+        /// that is exactly that already goes away.
+        /// </summary>
+        public void Use(int ballId, BallKind kind)
+        {
+            bool isThere = IsOnTable(ballId);
+            bool isTheSame = table.GetBall(ballId).Kind == kind;
+            table.SetKind(ballId, kind);
+            if (!isThere || isTheSame) Toggle(ballId);
+            else Changed?.Invoke();
+        }
+
+        public BallKind KindOf(int ballId) => table.GetBall(ballId).Kind;
+
+        /// <summary>Every ball on the table becomes something by chance. About every second one stays normal.</summary>
+        public void Mix(int seed)
+        {
+            var random = new System.Random(seed);
+            var kinds = (BallKind[])System.Enum.GetValues(typeof(BallKind));
+            for (int id = BallSet.Cue + 1; id < BallSet.Count; id++)
+            {
+                bool isWild = IsOnTable(id) && random.Next(2) == 0;
+                table.SetKind(id, isWild ? kinds[random.Next(1, kinds.Length)] : BallKind.Normal);
+            }
+            Changed?.Invoke();
+        }
+
         /// <summary>Only the white stays.</summary>
         public void Clear()
         {

@@ -261,8 +261,48 @@
     opacity: 0.7;
 }
 
+/* The words have room around them for the pointer, so the row starts that much further left. */
 .options {
     flex-direction: row;
+    margin-left: -10px;
+}
+
+/* One setting per line: its name on the left, the choices in a column of their own. */
+.setting {
+    min-height: 60px;
+    flex-direction: row;
+    align-items: center;
+    border-bottom-width: 1px;
+    border-color: var(--button);
+}
+
+.setting:disabled {
+    opacity: 0.35;
+}
+
+.setting__label {
+    width: 420px;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0 16px 0 0;
+    color: var(--text);
+    font-size: 24px;
+    white-space: normal;
+}
+
+.setting > .options {
+    flex-grow: 1;
+    margin-left: 0;
+}
+
+.setting__note {
+    min-height: 44px;
+    margin: 0;
+    padding: 8px 0 0 430px;
+    color: var(--text);
+    font-size: 20px;
+    white-space: normal;
+    opacity: 0.7;
 }
 
 .options--wrapped {
@@ -302,8 +342,8 @@
 /* Words with a line under the chosen one. Only what starts something looks like a button. */
 .option {
     height: 42px;
-    margin: 0 22px 0 0;
-    padding: 0;
+    margin: 0 4px 0 0;
+    padding: 0 10px;
     border-width: 0;
     border-bottom-width: 3px;
     border-radius: 0;
@@ -481,11 +521,21 @@
     background-color: var(--button-hover);
 }
 
+/* Quiet at the right edge, so the word stays in the middle of its button. */
 .key--on-accent {
-    margin-left: 16px;
-    border-color: var(--on-accent);
+    position: absolute;
+    right: 10px;
+    top: 0;
+    bottom: 0;
+    height: auto;
+    margin: 0;
+    border-width: 0;
     background-color: rgba(0, 0, 0, 0);
     color: var(--on-accent);
+    font-size: 18px;
+    -unity-font-style: normal;
+    -unity-text-align: middle-right;
+    opacity: 0.65;
 }
 
 .menu-hints {

@@ -2,6 +2,37 @@
 
 Roughly in the order that makes sense: each step uses what the one before it built.
 
+## Next: from playing v0.16 (written, 2 January 2027)
+**Basic display settings** (a tab "Display" in the settings)
+- [ ] Window mode: full screen, borderless, window. Which monitor. Resolution.
+- [ ] Refresh rate or a frame limit, and VSync.
+- [ ] Graphics quality: low, medium, high (shadows, reflections, edge smoothing), so that it runs on weaker computers.
+
+**Bugs**
+- [ ] High hand with a raised cue: the cue goes through the thumb (screenshot, cue over a ball). `HandPlacement` may lift the cue only so far, and the
+      steep hand is made for 46 degrees: check every angle from 20 to 50 for cue against thumb, not only for the height.
+- [ ] The row of bought help lies over the values of the bridge hand (power, backspin...) at the bottom left.
+
+**Extra realistic: no teleporting at the cue either** (an option of its own, or part of "Walk there")
+- [ ] At the cue the player can turn all the way around the white, and standing up then puts them on the other side of the table. Allow only as much
+      turning as the body could reach from where it stands (lean over a little, then stop). For more: stand up, walk there, Ctrl again.
+      `StanceJudge.ReachStrain` already knows how far a place is from the table edge; what is missing is where the player stands (`Walker.Position`).
+- [ ] Reach counts from where the player stands, not from the best place at the table. Close: the hand. Further: the rest (the long stick with the
+      holder). From the far short side: not at all, walk around first. Today a ball at the other end is played with the hand.
+
+**Visual rework**
+- [ ] One look for everything first: a few pictures as a goal, then room, table, light and balls one after the other.
+- [ ] Effects: potting, hard hits, chalk dust, the wild balls (bomb, magnet, ghost), winning a rack.
+- [ ] Interface: same spacing and sizes everywhere, calmer prompts at the top.
+
+**Sound**
+- [ ] A miscue from a real recording. There is none for free on freesound.org: record about ten of them with a phone at a pool table.
+
+**Done in v0.17**
+- [x] Settings: one line per setting, in the tabs Camera, Cue, Sound and Look. The Esc hint sits quietly at the edge of its button.
+- [x] The message about potted balls shows them.
+- [x] Sandbox: the player picks which ball is a bomb, a magnet..., nothing is random unless asked for. Help is free there.
+
 ## From playing v0.15 (recording of 1 January 2027, 23:37, 12 minutes, in English)
 - [x] 5:31, 6:06, 7:15, 9:17, 10:10 **The view teleports.** After a shot you stand where you played from and walk to the white yourself
       (extra "After a shot: Walk there", agreed by both players). Ctrl goes down to the cue from where you stand and look.

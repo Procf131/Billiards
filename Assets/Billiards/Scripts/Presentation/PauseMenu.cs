@@ -12,11 +12,13 @@ namespace Billiards.Presentation
         [SerializeField] private GameController game;
         [SerializeField] private SettingsPanel settings;
         [SerializeField] private GuidePanel guide;
+        [SerializeField] private RulesPanel rules;
 
         private Dialog dialog;
         private Button pauseButton;
         private Button helpButton;
         private Button resumeButton;
+        private Button rulesButton;
         private Button settingsButton;
         private Button guideButton;
         private Button restartButton;
@@ -30,6 +32,7 @@ namespace Billiards.Presentation
             pauseButton = root.Q<Button>("pauseButton");
             helpButton = root.Q<Button>("helpButton");
             resumeButton = root.Q<Button>("resumeButton");
+            rulesButton = root.Q<Button>("pauseRulesButton");
             settingsButton = root.Q<Button>("pauseSettingsButton");
             guideButton = root.Q<Button>("pauseGuideButton");
             restartButton = root.Q<VisualElement>("pauseMenu").Q<Button>("restartButton");
@@ -40,6 +43,7 @@ namespace Billiards.Presentation
             pauseButton.clicked += TogglePause;
             helpButton.clicked += Help;
             resumeButton.clicked += Resume;
+            rulesButton.clicked += OpenRules;
             settingsButton.clicked += OpenSettings;
             guideButton.clicked += OpenGuide;
             restartButton.clicked += RestartMatch;
@@ -53,6 +57,7 @@ namespace Billiards.Presentation
             pauseButton.clicked -= TogglePause;
             helpButton.clicked -= Help;
             resumeButton.clicked -= Resume;
+            rulesButton.clicked -= OpenRules;
             settingsButton.clicked -= OpenSettings;
             guideButton.clicked -= OpenGuide;
             restartButton.clicked -= RestartMatch;
@@ -63,7 +68,7 @@ namespace Billiards.Presentation
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
-            if (settings.UsesEscape || guide.UsesEscape) return;
+            if (settings.UsesEscape || guide.UsesEscape || rules.UsesEscape) return;
             if (keyboard == null) return;
             if (keyboard.escapeKey.wasPressedThisFrame) TogglePause();
             else if (!game.Paused && keyboard[KeyMap.KeyOf(GameAction.Guide)].wasPressedThisFrame) Help();
@@ -72,6 +77,7 @@ namespace Billiards.Presentation
         private void Refresh()
         {
             restartButton.EnableInClassList("hidden", game.IsGuest); // only the host deals
+            rulesButton.EnableInClassList("hidden", !game.CanChangeRules);
             if (game.Paused) dialog.Open(resumeButton);
             else dialog.Close();
         }
@@ -94,6 +100,11 @@ namespace Billiards.Presentation
         private void Resume()
         {
             game.Paused = false;
+        }
+
+        private void OpenRules()
+        {
+            rules.Open(rulesButton);
         }
 
         private void OpenSettings()

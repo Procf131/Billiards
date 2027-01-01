@@ -1,0 +1,91 @@
+using Billiards.Core;
+using Billiards.Game;
+using Billiards.Simulation;
+using NUnit.Framework;
+
+namespace Billiards.Tests.Game
+{
+    /// <summary>House rules that change in the middle of a match.</summary>
+    public class ChangeRulesTests
+    {
+        private MatchSession session;
+
+        [SetUp]
+        public void AMatchWithEverythingOn()
+        {
+            MatchSettings settings = MatchSettings.Default;
+            settings.TrickPoints = true;
+            settings.WildBalls = true;
+            settings.RaceTo = 3;
+            session = new MatchSession(settings, PhysicsParams.Default, 0);
+            session.RackBalls(7);
+        }
+
+        [TearDown]
+        public void BackToPool()
+        {
+            Table.Use(TableSpec.Pool);
+        }
+
+        [Test]
+        public void GameTableAndRaceStay()
+        {
+            MatchSettings wanted = session.Settings;
+            wanted.Mode = GameMode.NineBall;
+            wanted.BigTable = true;
+            wanted.RaceTo = 1;
+            wanted.AimAid = AimAid.Long;
+            session.ChangeRules(wanted, PhysicsParams.Default);
+
+            Assert.That(session.Settings.AimAid, Is.EqualTo(AimAid.Long));
+            Assert.That(session.Settings.Mode, Is.EqualTo(GameMode.EightBall));
+            Assert.That(session.Settings.BigTable, Is.False);
+            Assert.That(session.Settings.RaceTo, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void TamedBallsAreOrdinaryAtOnce()
+        {
+            Assert.That(CountWild(), Is.EqualTo(6));
+            MatchSettings wanted = session.Settings;
+            wanted.WildBalls = false;
+            session.ChangeRules(wanted, PhysicsParams.Default);
+            Assert.That(CountWild(), Is.Zero);
+        }
+
+        [Test]
+        public void PointsSurviveAnotherWayOfCueing()
+        {
+            var bank = session.Perks;
+            Assert.That(bank.IsOffered(Billiards.Progress.Perk.SteadyHand), Is.False);
+            MatchSettings wanted = session.Settings;
+            wanted.RealisticCue = true;
+            session.ChangeRules(wanted, PhysicsParams.Default);
+
+            Assert.That(session.Perks, Is.SameAs(bank));
+            Assert.That(bank.IsOffered(Billiards.Progress.Perk.SteadyHand), Is.True);
+        }
+
+        [Test]
+        public void TrickPointsCanBeSwitchedOffAndOn()
+        {
+            MatchSettings wanted = session.Settings;
+            wanted.TrickPoints = false;
+            session.ChangeRules(wanted, PhysicsParams.Default);
+            Assert.That(session.Perks, Is.Null);
+            wanted.TrickPoints = true;
+            session.ChangeRules(wanted, PhysicsParams.Default);
+            Assert.That(session.Perks, Is.Not.Null);
+        }
+
+        private int CountWild()
+        {
+            int wild = 0;
+            for (int id = 0; id < BallSet.Count; id++)
+            {
+                if (session.Balls.GetBall(id).Kind != BallKind.Normal) wild++;
+            }
+            return wild;
+        }
+    }
+}

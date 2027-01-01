@@ -115,6 +115,9 @@ namespace Billiards.Core
         /// <summary>Racks (frames in snooker) needed to win the match.</summary>
         public int RaceTo;
 
+        /// <summary>The players mixed their own rules, and may change them while they play.</summary>
+        public bool IsCustom;
+
         public static MatchSettings Default => new MatchSettings
         {
             Mode = GameMode.EightBall,

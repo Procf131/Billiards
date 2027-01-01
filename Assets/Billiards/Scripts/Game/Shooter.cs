@@ -137,6 +137,14 @@ namespace Billiards.Game
             stroke.Reset();
         }
 
+        /// <summary>After a change of the house rules. Aim and spin stay as far as the new rules allow.</summary>
+        public void AdaptToRules()
+        {
+            tricks.Stop();
+            pocketCall.BeginTurn(match.Snapshot, match.Settings.Calls);
+            JudgeStance();
+        }
+
         public void BeginAiming()
         {
             FaceTheShot();

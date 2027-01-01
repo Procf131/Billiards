@@ -26,6 +26,15 @@ namespace Billiards.Tests.Rules
         }
 
         [Test]
+        public void WithoutCallingAnyOwnBallCounts_AlsoIfThatChangesDuringTheRack()
+        {
+            Assert.That(rules.Snapshot.MustCallPocket, Is.True);
+            rules.ChangeCalls(CallRule.Off);
+            Assert.That(rules.Snapshot.MustCallPocket, Is.False);
+            Assert.That(rules.Resolve(Hit(2).AndDrop(3)).TurnContinues, Is.True);
+        }
+
+        [Test]
         public void CalledBallInAnotherPocketIsAMissedCall()
         {
             AssertMissedCall(rules.Resolve(Hit(2).Calling(2, OtherPocket).AndDrop(2)));

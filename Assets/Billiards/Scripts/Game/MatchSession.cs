@@ -14,7 +14,7 @@ namespace Billiards.Game
     {
         private const float MagnetScale = 1.6f;
 
-        private readonly PhysicsParams physics;
+        private PhysicsParams physics;
         private readonly MatchScore score;
         private readonly ShotUndo undo = new ShotUndo();
 
@@ -28,10 +28,10 @@ namespace Billiards.Game
             Balls = new TableSimulation(physics);
         }
 
-        public MatchSettings Settings { get; }
+        public MatchSettings Settings { get; private set; }
 
         /// <summary>Null when the match is played without trick points.</summary>
-        public PerkBank Perks { get; }
+        public PerkBank Perks { get; private set; }
         public IPoolRules Rules { get; private set; }
         public TableSimulation Balls { get; private set; }
         public int ShotNumber { get; private set; }
@@ -68,6 +68,31 @@ namespace Billiards.Game
             Table.Use(RackSetup.TableFor(Settings));
             Balls = RackSetup.CreateRack(physics, Settings, seed);
             ShotNumber = 0;
+        }
+
+        /// <summary>
+        /// Other house rules from the next shot on. Game, table, race and score stay. Trick points start at zero when
+        /// they are switched on. New wild balls come with the next rack, but they can be tamed at once.
+        /// </summary>
+        public void ChangeRules(MatchSettings wanted, PhysicsParams newPhysics)
+        {
+            MatchSettings settings = Settings;
+            settings.Calls = wanted.Calls;
+            settings.Views = wanted.Views;
+            settings.AimAid = wanted.AimAid;
+            settings.RealisticCue = wanted.RealisticCue;
+            settings.TrickPoints = wanted.TrickPoints;
+            settings.WildBalls = wanted.WildBalls;
+            settings.Speed = wanted.Speed;
+            Settings = settings;
+            physics = newPhysics;
+
+            if (!settings.TrickPoints) Perks = null;
+            else if (Perks == null) Perks = new PerkBank(settings.RealisticCue);
+            else Perks.ChangeCueing(settings.RealisticCue);
+            (Rules as EightBallRules)?.ChangeCalls(settings.Calls);
+            if (settings.WildBalls) return;
+            for (int id = 0; id < BallSet.Count; id++) Balls.SetKind(id, BallKind.Normal);
         }
 
         /// <summary>The players take turns breaking.</summary>

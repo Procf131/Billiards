@@ -73,6 +73,7 @@ namespace Billiards.Presentation
             title.Clear();
             title.Add(new Wordmark());
 
+            menu.Q<Label>("versionLabel").text = "v" + Application.version;
             menuCard = menu.Q<VisualElement>("menuCard");
             menuExplanation = menu.Q<Label>("menuExplanation");
             houseRulesSummary = menu.Q<Label>("houseRulesSummary");

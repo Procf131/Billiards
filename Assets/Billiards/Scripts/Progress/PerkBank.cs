@@ -66,7 +66,7 @@ namespace Billiards.Progress
             { 7, Perk.TrickPlay }
         };
 
-        private readonly bool realisticCue;
+        private bool realisticCue;
         private readonly int[] points = new int[2];
         private readonly int[] streaks = new int[2];
         private readonly HashSet<Perk>[] active = { new HashSet<Perk>(), new HashSet<Perk>() };
@@ -74,6 +74,12 @@ namespace Billiards.Progress
         public PerkBank(bool realisticCue)
         {
             this.realisticCue = realisticCue;
+        }
+
+        /// <summary>The steady hand is only for sale with realistic cueing. Points and streaks stay.</summary>
+        public void ChangeCueing(bool realistic)
+        {
+            realisticCue = realistic;
         }
 
         public static int PriceOf(Perk perk)

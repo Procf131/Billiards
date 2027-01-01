@@ -17,7 +17,10 @@ namespace Billiards.Game
         Choose,
 
         /// <summary>A guest wants the next rack or match. Only the host can deal it.</summary>
-        AskToContinue
+        AskToContinue,
+
+        /// <summary>Other house rules from now on. Only the host can decide that.</summary>
+        ChangeRules
     }
 
     /// <summary>
@@ -28,7 +31,7 @@ namespace Billiards.Game
     {
         public DecisionKind Kind;
 
-        /// <summary>StartMatch.</summary>
+        /// <summary>StartMatch and ChangeRules.</summary>
         public MatchSettings Settings;
         public int FirstBreaker;
 

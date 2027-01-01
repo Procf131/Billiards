@@ -30,13 +30,25 @@ namespace Billiards.Tests.Online
             var settings = new MatchSettings
             {
                 Mode = GameMode.Snooker, Calls = CallRule.EightOnly, Views = ViewRule.SightsOnly, AimAid = AimAid.Cushions, RealisticCue = true,
-                TrickPoints = true, WildBalls = true, Speed = GameSpeed.Blitz, RaceTo = 3, ComputerPlaysPlayer2 = true
+                TrickPoints = true, WildBalls = true, Speed = GameSpeed.Blitz, RaceTo = 3, BigTable = true, IsCustom = true, ComputerPlaysPlayer2 = true
             };
             Decision arrived = Send(new Decision { Kind = DecisionKind.StartMatch, Settings = settings, FirstBreaker = 1, Seed = 1234567 });
             settings.ComputerPlaysPlayer2 = false;
             Assert.That(arrived.Settings, Is.EqualTo(settings));
             Assert.That(arrived.FirstBreaker, Is.EqualTo(1));
             Assert.That(arrived.Seed, Is.EqualTo(1234567));
+        }
+
+        [Test]
+        public void ChangedHouseRulesArrive()
+        {
+            MatchSettings settings = MatchSettings.Default;
+            settings.AimAid = AimAid.Cushions;
+            settings.RealisticCue = true;
+            settings.IsCustom = true;
+            Decision arrived = Send(new Decision { Kind = DecisionKind.ChangeRules, Settings = settings });
+            Assert.That(arrived.Kind, Is.EqualTo(DecisionKind.ChangeRules));
+            Assert.That(arrived.Settings, Is.EqualTo(settings));
         }
 
         [Test]

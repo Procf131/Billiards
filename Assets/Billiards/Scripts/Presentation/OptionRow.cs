@@ -46,7 +46,9 @@ namespace Billiards.Presentation
 
         private void OnClicked(EventBase evt)
         {
-            Select(buttons.IndexOf((Button)evt.currentTarget));
+            var button = (Button)evt.currentTarget;
+            Select(buttons.IndexOf(button));
+            if (evt is IPointerEvent) button.Blur(); // the mark of the keyboard focus would stay behind on it
             Changed?.Invoke();
         }
     }

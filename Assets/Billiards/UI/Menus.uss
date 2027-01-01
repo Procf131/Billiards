@@ -311,8 +311,7 @@
     background-color: rgba(0, 0, 0, 0);
     color: var(--text);
     font-size: 24px;
-    transition-property: background-color, border-color;
-    transition-duration: 0.12s;
+    /* No transition for the line: it got stuck halfway, and the picked option had none. */
     -unity-text-align: middle-left;
 }
 
@@ -339,7 +338,7 @@
 
 .option:hover {
     color: var(--text-strong);
-    border-color: var(--line);
+    background-color: var(--button-hover);
 }
 
 .action:hover {
@@ -378,6 +377,18 @@
     padding: 0;
     color: var(--accent);
     font-size: 22px;
+}
+
+/* Bottom right of the menu, to tell which build is running. */
+.version {
+    position: absolute;
+    right: 24px;
+    bottom: 16px;
+    margin: 0;
+    padding: 0;
+    color: var(--text-on-picture);
+    opacity: 0.6;
+    font-size: 18px;
 }
 
 .action-row {
@@ -461,10 +472,13 @@
 }
 
 /* Keyboard focus. Comes after every button look above so it wins. */
-.option:focus,
-.option--on:focus,
 .action:focus {
     border-color: var(--focus);
+}
+
+/* The line under an option always means "picked", so the focus must not touch it. */
+.option:focus {
+    background-color: var(--button-hover);
 }
 
 .key--on-accent {

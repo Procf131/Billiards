@@ -49,6 +49,7 @@ namespace Billiards.Game
         private bool paused;
         private bool isLooking;
         private bool isShotOver;
+        private MatchSettings? wantedRules;
 
         public event Action StateChanged;
         public event Action<TurnResult> TurnResolved;
@@ -283,6 +284,7 @@ namespace Billiards.Game
         private void Update()
         {
             float deltaTime = paused ? 0f : Time.deltaTime;
+            ChangeRulesBetweenShots(); // also while the pause menu is open
             if (!paused)
             {
                 ReadViewKeys();
@@ -355,6 +357,23 @@ namespace Billiards.Game
             if (Stage == TurnStage.RackOver) Decide(new Decision { Kind = DecisionKind.NextRack, Seed = NextSeed() });
         }
 
+        /// <summary>The players made up their own rules for this match, and this computer deals the racks.</summary>
+        public bool CanChangeRules => Stage != TurnStage.Menu && !IsGuest && (Settings.IsCustom || IsSandbox);
+
+        /// <summary>Takes over all house rules from these settings, as soon as no ball is running.</summary>
+        public void ChangeRules(MatchSettings settings)
+        {
+            if (CanChangeRules) wantedRules = settings;
+        }
+
+        private void ChangeRulesBetweenShots()
+        {
+            if (!wantedRules.HasValue || Stage == TurnStage.Simulating) return;
+            MatchSettings rules = wantedRules.Value;
+            wantedRules = null;
+            if (CanChangeRules) Decide(new Decision { Kind = DecisionKind.ChangeRules, Settings = rules });
+        }
+
         /// <summary>After a rack the next one, after a match another one.</summary>
         public void Continue()
         {
@@ -391,6 +410,7 @@ namespace Billiards.Game
                 case DecisionKind.RefundPerk: return Stage == TurnStage.Aiming || Stage == TurnStage.PlacingCueBall;
                 case DecisionKind.FinishShot: return Stage == TurnStage.Simulating && isShotOver;
                 case DecisionKind.Choose: return Stage == TurnStage.Choosing;
+                case DecisionKind.ChangeRules: return Stage != TurnStage.Simulating;
                 default: return true;
             }
         }
@@ -407,6 +427,14 @@ namespace Billiards.Game
             {
                 case DecisionKind.StartMatch:
                     BeginMatch(decision);
+                    break;
+                case DecisionKind.ChangeRules:
+                    session.ChangeRules(decision.Settings, ParametersFor(decision.Settings));
+                    viewControl.Rule = Settings.Views;
+                    if (Settings.Views == ViewRule.TopDownOnly) viewControl.IsWalking = false;
+                    cameraRig.Pace = ShotClock.CameraPace(Settings.Speed);
+                    shooter.AdaptToRules();
+                    NotifyStateChanged();
                     break;
                 case DecisionKind.NextRack:
                     session.StartNextRack(decision.Seed);
@@ -448,6 +476,7 @@ namespace Billiards.Game
         private void BeginMatch(Decision start)
         {
             Paused = false;
+            wantedRules = null;
             viewControl.Rule = start.Settings.Views;
             viewControl.IsWalking = false;
             cameraRig.Pace = ShotClock.CameraPace(start.Settings.Speed);

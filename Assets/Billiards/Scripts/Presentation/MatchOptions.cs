@@ -85,6 +85,7 @@ namespace Billiards.Presentation
                 RaceTo = RaceLengths[race.Selected]
             };
             settings.Apply(Style);
+            settings.IsCustom = Style == PlayStyle.Custom;
             if (settings.Mode == GameMode.Sandbox) SetUpSandbox(ref settings);
             return settings;
         }

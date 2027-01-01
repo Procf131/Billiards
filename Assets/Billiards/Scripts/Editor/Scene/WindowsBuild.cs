@@ -5,10 +5,13 @@ using UnityEngine;
 
 namespace Billiards.EditorTools
 {
-    /// <summary>Builds the playable demo into Builds/Windows, next to the Assets folder.</summary>
+    /// <summary>
+    /// Builds the game into a folder of its own for every version, next to the Assets folder: Builds/v0.11 and so on.
+    /// The number is Project Settings > Player > Version. Raise it first, or the last build gets replaced.
+    /// </summary>
     public static class WindowsBuild
     {
-        private const string OutputPath = "Builds/Windows/Billiards.exe";
+        private static string OutputPath => $"Builds/v{PlayerSettings.bundleVersion}/Billiards.exe";
 
         [MenuItem("Billiards/Build for Windows")]
         public static void Build()

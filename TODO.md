@@ -53,7 +53,7 @@ Times are minutes in the recording. Played with the version before the guide and
 **Bigger**
 - [ ] 12:24, 14:44, 15:06, 30:17 Trick play: find really crazy paths, and find something far more often. (Picking the ball works: call it first.)
 - [ ] 25:30 More special balls than normal ones if you like: a setting for how many.
-- [ ] 17:16 The host changes mode and rules without a new code.
+- [ ] 17:16 The host changes the mode without a new code. (House rules of a custom match can change while it runs: pause menu.)
 - [ ] 27:40 Help for each player separately, for example lines only for the beginner.
 - [x] 8:50 Recorded sounds instead of generated ones. Only ball on ball is good as it is.
 - [ ] 11:24 The HUD is fine but has no style of its own. 15:36 Light and camera movement look generated too: pick one art style (comic?) and

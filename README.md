@@ -6,8 +6,12 @@ no imported assets.
 
 ## Run it
 
-Open `Assets/Billiards/Scenes/Billiards.unity` and press Play. To make a build: menu **Billiards > Build for Windows**
-(goes to `Builds/Windows`).
+Open `Assets/Billiards/Scenes/Billiards.unity` and press Play. To make a build: raise
+**Project Settings > Player > Version**, then menu **Billiards > Build for Windows**. Every version gets its own folder, such as
+`Builds/v0.11`, and the main menu shows the number at the bottom right.
+
+Every version is a tag in Git (`v0.1`, `v0.2` and so on), and the builds are under Releases on GitHub. To try something on top of an
+old version: `git switch -c my-idea v0.7`. Versions before v0.10 were put into Git afterwards, from copies made at that time.
 
 | Mode | What it means |
 |---|---|
@@ -111,6 +115,7 @@ Balls, rules and scores never travel, because both computers work them out thems
 | Change what the sandbox can do | `Game/Sandbox.cs` (balls, repeat), `TableEditor.cs` (mouse), `ShotMeter.cs` (numbers), `Presentation/SandboxPanel.cs` |
 | Change walking | `Game/Walker.cs`: eye height, speed, how far you can lean in |
 | Add another set of hit sounds | A folder in `Audio/Recorded`, its name in `SoundSceneBuilder.HitSets`, a button in `Settings.uxml` |
+| Change the house rules | Rows in `UI/HouseRules.uxml`, shared by the main menu (`MatchOptions.cs`) and the pause menu (`RulesPanel.cs`). `MatchSession.ChangeRules` takes them over between two shots |
 | Add a challenge level | `Rules/ChallengeCatalog.cs`: balls, goal, hint. The menu and the stars follow |
 | Add a special ball | Name in `Core/BallKind.cs`, effect in `Simulation/SpecialBalls.cs`, glow in `Palette.WildColor`, text in `WildText.cs`, and the list in `Rules/WildRack.cs` |
 | Use a real recording for a sound | Put `ball_hit_hard_1.wav` and so on into `Audio/Recorded`, then **Billiards > Rebuild Scene** |

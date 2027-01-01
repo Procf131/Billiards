@@ -72,6 +72,7 @@ namespace Billiards.EditorTools
             var pause = Add<PauseMenu>(hud, document, game);
             Wiring.Set(pause, "settings", settings);
             Wiring.Set(pause, "guide", guide);
+            Wiring.Set(pause, "rules", Add<RulesPanel>(hud, document, game));
             var menu = Add<MainMenu>(hud, document, game);
             Wiring.Set(menu, "settings", settings);
             Wiring.Set(menu, "records", records);

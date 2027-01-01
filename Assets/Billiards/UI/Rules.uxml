@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Template name="HouseRules" src="HouseRules.uxml" />
+    <ui:VisualElement name="rulesPanel" class="dialog dialog--right">
+        <ui:VisualElement class="panel wide-card">
+            <ui:Label text="House rules" class="card__title" />
+            <ui:Label name="rulesNote" class="card__text" />
+            <ui:Instance template="HouseRules" />
+            <ui:VisualElement class="option-group">
+                <ui:Label text="Speed" class="option-group__label" />
+                <ui:VisualElement name="speedOptions" class="options">
+                    <ui:Button text="Normal" tooltip="Balls roll as long as they do in real life." class="option" />
+                    <ui:Button text="Fast" tooltip="Balls come to rest about twice as fast." class="option" />
+                    <ui:Button text="Blitz" tooltip="Hardly any waiting between two shots." class="option" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label name="rulesExplanation" class="explanation" />
+            <ui:VisualElement class="card__footer">
+                <ui:VisualElement />
+                <ui:Button name="rulesBackButton" class="action action--primary action--narrow">
+                    <ui:Label text="Back" class="action__label" picking-mode="Ignore" />
+                    <ui:Label text="Esc" class="key key--on-accent" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

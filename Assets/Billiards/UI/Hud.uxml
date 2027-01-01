@@ -7,6 +7,7 @@
     <ui:Style src="Menus.uss" />
     <ui:Template name="MainMenu" src="MainMenu.uxml" />
     <ui:Template name="Settings" src="Settings.uxml" />
+    <ui:Template name="Rules" src="Rules.uxml" />
     <ui:Template name="Records" src="Records.uxml" />
     <ui:Template name="Challenges" src="Challenges.uxml" />
     <ui:Template name="Online" src="Online.uxml" />
@@ -338,6 +339,7 @@
                     <ui:Label text="Resume" class="action__label" picking-mode="Ignore" />
                     <ui:Label text="Esc" class="key key--on-accent" picking-mode="Ignore" />
                 </ui:Button>
+                <ui:Button name="pauseRulesButton" text="House rules" class="action" />
                 <ui:Button name="pauseSettingsButton" text="Settings" class="action" />
                 <ui:Button name="pauseGuideButton" text="How to play" class="action" />
                 <ui:Button name="restartButton" text="Restart match" class="action" />
@@ -351,6 +353,7 @@
         <ui:Instance template="Challenges" class="screen" picking-mode="Ignore" />
         <ui:Instance template="Online" class="screen" picking-mode="Ignore" />
         <ui:Instance template="Settings" class="screen" picking-mode="Ignore" />
+        <ui:Instance template="Rules" class="screen" picking-mode="Ignore" />
         <ui:Instance template="Guide" class="screen" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

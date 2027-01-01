@@ -28,7 +28,7 @@ namespace Billiards.Rules
         private const int AllStripes = 0xFE00;
         private const int UnusedBalls = ~0xFFFF;
 
-        private readonly CallRule calls;
+        private CallRule calls;
         private MatchSnapshot state;
 
         public EightBallRules(int breakingPlayer, CallRule calls)
@@ -51,6 +51,12 @@ namespace Billiards.Rules
                 snapshot.MustCallPocket = MustCallPocket;
                 return snapshot;
             }
+        }
+
+        /// <summary>From the next shot on. Only between two shots.</summary>
+        public void ChangeCalls(CallRule rule)
+        {
+            calls = rule;
         }
 
         private bool MustCallPocket

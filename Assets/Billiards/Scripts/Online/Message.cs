@@ -24,7 +24,7 @@ namespace Billiards.Online
     internal static class Message
     {
         /// <summary>Raise it with every change to a message, to the rules or to the physics.</summary>
-        public const int Version = 4;
+        public const int Version = 5;
 
         private const int MaxListLength = 64;
 
@@ -95,6 +95,9 @@ namespace Billiards.Online
                     case DecisionKind.NextRack:
                         writer.Write(decision.Seed);
                         break;
+                    case DecisionKind.ChangeRules:
+                        Write(writer, decision.Settings);
+                        break;
                     case DecisionKind.PlaceCueBall:
                         Write(writer, decision.Position);
                         break;
@@ -129,6 +132,9 @@ namespace Billiards.Online
                     break;
                 case DecisionKind.NextRack:
                     decision.Seed = reader.ReadInt32();
+                    break;
+                case DecisionKind.ChangeRules:
+                    decision.Settings = ReadSettings(reader);
                     break;
                 case DecisionKind.PlaceCueBall:
                     decision.Position = ReadVector(reader);
@@ -165,6 +171,7 @@ namespace Billiards.Online
             writer.Write((byte)settings.Speed);
             writer.Write(settings.RaceTo);
             writer.Write(settings.BigTable);
+            writer.Write(settings.IsCustom);
         }
 
         // Who the players are is not part of it: that looks different from every computer.
@@ -184,7 +191,8 @@ namespace Billiards.Online
                 WildBalls = reader.ReadBoolean(),
                 Speed = ReadEnum<GameSpeed>(reader),
                 RaceTo = reader.ReadInt32(),
-                BigTable = reader.ReadBoolean()
+                BigTable = reader.ReadBoolean(),
+                IsCustom = reader.ReadBoolean()
             };
         }
 

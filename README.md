@@ -100,8 +100,9 @@ Balls, rules and scores never travel, because both computers work them out thems
   takes over its result (`ShotOutcome`) and warns in the log if it was more than 1 mm off.
 - **No protection against cheating:** the games trust each other. Fine among friends, not for ranked play.
 - **Testing alone:** start a second window with `Billiards.exe -join <code or 127.0.0.1> -bot`; the computer plays for the guest.
-- **Unity account:** join codes use the project "Billiards" in the organization chunkyyGames (Project Settings > Services). The dashboard at
-  cloud.unity.com shows how much is used. Players sign in anonymously: no name, no account.
+- **Unity account:** join codes need a Unity Cloud project (Project Settings > Services, free for a game this size). Its ID is not in the
+  repository, so link one of your own before you build. Without it everything works except join codes. The dashboard at
+  cloud.unity.com shows how much is used.
 
 ## Change things
 

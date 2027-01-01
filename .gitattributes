@@ -4,3 +4,6 @@
 *.exr binary
 *.wav binary
 *.ttf binary
+
+# The ID of the Unity Cloud project stays on the computer of its owner (filter in .git/config).
+ProjectSettings/ProjectSettings.asset filter=unity-id

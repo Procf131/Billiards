@@ -46,6 +46,8 @@ namespace Billiards.Game
                 MatchSnapshot match = Snapshot;
                 if (match.Phase == MatchPhase.RackOver) return score.IsDecided ? TurnStage.MatchOver : TurnStage.RackOver;
                 if (match.HasChoices) return TurnStage.Choosing;
+                // In the sandbox the white can be moved all the time, but nobody has to.
+                if (match.Mode == GameMode.Sandbox && Balls.GetBall(BallSet.Cue).InPlay) return TurnStage.Aiming;
                 return match.BallInHand != BallInHand.None ? TurnStage.PlacingCueBall : TurnStage.Aiming;
             }
         }

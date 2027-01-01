@@ -20,6 +20,7 @@ namespace Billiards.Game
     {
         private const int ComputerPlayer = 1;
         private const int PerkCount = 5;
+        private const float BendPerWheelStep = 8f; // one step counts like a key that is held for a few frames
 
         [SerializeField] private PhysicsConfig physics;
         [SerializeField] private CameraRig cameraRig;
@@ -37,9 +38,13 @@ namespace Billiards.Game
 
         // Exists before Awake, so other scripts can read the state in any order.
         private readonly ViewControl viewControl = new ViewControl();
+        private readonly Walker walker = new Walker();
         private MatchSession session = new MatchSession(MatchSettings.Default, PhysicsParams.Default, 0);
+        private MatchSettings menuMatch = MatchSettings.Default; // what the picture behind the menu shows
+        private int menuSeed;
 
         private Shooter shooter;
+        private TableEditor tableEditor;
         private ShotRunner shotRunner;
         private bool paused;
         private bool isLooking;
@@ -80,7 +85,7 @@ namespace Billiards.Game
         public MatchSettings Settings => session.Settings;
         public MatchSnapshot Match => session.Snapshot;
         public int ShotNumber => session.ShotNumber;
-        public PhysicsParams Physics => physics.ParametersFor(Settings.RealisticCue);
+        public PhysicsParams Physics => ParametersFor(Settings);
 
         /// <summary>Points and bought help in this match. Null when the match is played without them. Buy with BuyPerk.</summary>
         public PerkBank Perks => session.Perks;
@@ -125,6 +130,12 @@ namespace Billiards.Game
         /// <summary>What the cue can do from here. Changes with every aim direction.</summary>
         public Stance Stance => shooter.Stance;
 
+        /// <summary>Where the hand of this stance stands.</summary>
+        public HandPlace PlaceForHand(float heightAtBall, float slope)
+        {
+            return HandPlacement.Find(session.Balls, AimDirection, heightAtBall, slope, Stance.Bridge, !PlayerOptions.LeftHanded);
+        }
+
         /// <summary>Angle of the cue in degrees: what the stance needs plus what the player adds.</summary>
         public float CueElevation => shooter.Elevation;
 
@@ -164,6 +175,14 @@ namespace Billiards.Game
         /// <summary>The cue ball may still be moved before this shot (break, or ball in hand).</summary>
         public bool CanMoveCueBall => Stage == TurnStage.Aiming && Match.BallInHand != BallInHand.None && !IsWatching;
 
+        /// <summary>Free play with its own tools. Only has an effect while IsSandbox is true.</summary>
+        public Sandbox Sandbox { get; } = new Sandbox();
+
+        public bool IsSandbox => Settings.Mode == GameMode.Sandbox && Stage != TurnStage.Menu;
+
+        /// <summary>Balls can be moved, added and taken away right now.</summary>
+        public bool CanEditTable => IsSandbox && (Stage == TurnStage.Aiming || Stage == TurnStage.PlacingCueBall) && !IsCharging;
+
         // --- Settings during the match ---
 
         /// <summary>HUD: true while the pointer is over a control or a panel is open.</summary>
@@ -202,6 +221,25 @@ namespace Billiards.Game
             else if (viewControl.SwitchForPlacing()) NotifyStateChanged();
         }
 
+        /// <summary>The player has left the cue and walks around the table to look at it.</summary>
+        public bool IsWalking => viewControl.IsWalking;
+
+        public bool CanWalk => Stage != TurnStage.Menu && Settings.Views != ViewRule.TopDownOnly && !IsCharging;
+
+        /// <summary>Leaves the cue, or goes back to it.</summary>
+        public void ToggleWalk()
+        {
+            if (!IsWalking && !CanWalk) return;
+            viewControl.IsWalking = !IsWalking;
+            if (IsWalking)
+            {
+                walker.Begin(TableQueries.CueBallOrSpot(session.Balls), shooter.LookDirection);
+                if (Stage != TurnStage.Simulating && !IsWatching) shooter.Stop(); // nobody holds the cue now
+            }
+            else if (Stage == TurnStage.Aiming && !IsWatching) shotInput.TakeAim(AimDirection); // as it was left
+            NotifyStateChanged();
+        }
+
         /// <summary>Freezes simulation, animation and input.</summary>
         public bool Paused
         {
@@ -223,11 +261,17 @@ namespace Billiards.Game
             shooter = new Shooter(shotInput, cameraRig, cueView, aimGuide, SpeedForPower);
             shooter.BeginTurn(session);
             shooter.Changed += NotifyStateChanged;
+            tableEditor = new TableEditor(cameraRig, Sandbox);
+            Sandbox.Changed += OnTableEdited;
             shooter.Refused += reason => ShotRefused?.Invoke(reason);
-            Tricks.FoundNothing += () => Decide(new Decision { Kind = DecisionKind.RefundPerk, Perk = Perk.TrickPlay });
+            Tricks.FoundNothing += () =>
+            {
+                if (Perks != null) Decide(new Decision { Kind = DecisionKind.RefundPerk, Perk = Perk.TrickPlay });
+            };
 
             shotRunner = new ShotRunner(cueView, ballViews, cameraRig);
             shotRunner.SimulationEvent += simEvent => SimulationEvent?.Invoke(simEvent);
+            shotRunner.SimulationEvent += Sandbox.Meter.Record;
             shotRunner.CueStruck += OnCueStruck;
         }
 
@@ -256,7 +300,8 @@ namespace Billiards.Game
                 CueBall = Stage == TurnStage.Simulating ? CueBallPosition : TableQueries.CueBallOrSpot(session.Balls),
                 LookDirection = shooter.LookDirection,
                 Action = TableQueries.CentreOfAction(session.Balls),
-                BallTime = deltaTime * TimeFactor
+                BallTime = deltaTime * TimeFactor,
+                Walker = walker.Pose
             };
             cameraRig.Tick(mode, subject, deltaTime);
         }
@@ -265,6 +310,8 @@ namespace Billiards.Game
         {
             bool isShot = Stage == TurnStage.Aiming || Stage == TurnStage.Simulating;
             callMarker.Show(isShot ? Call.PocketIndex : -1, isShot && session.Has(Perk.MagnetPocket));
+            if (Stage == TurnStage.Aiming && Call.BallId >= 0) callMarker.ShowBall(GetBall(Call.BallId).Position);
+            else callMarker.HideBall();
         }
 
         // --- Match flow ---
@@ -273,12 +320,27 @@ namespace Billiards.Game
         {
             Paused = false;
 
-            // The menu picture is composed for the pool table, whatever was played before.
-            session = new MatchSession(MatchSettings.Default, Physics, 0);
-            session.RackBalls(NextSeed());
+            viewControl.IsWalking = false;
+            menuSeed = NextSeed();
+            SetUpMenuTable(menuMatch);
+            EnterStage(TurnStage.Menu);
+        }
+
+        /// <summary>The table behind the main menu shows the game that is picked there.</summary>
+        public void ShowInMenu(MatchSettings settings)
+        {
+            bool looksTheSame = settings.Mode == menuMatch.Mode && settings.BigTable == menuMatch.BigTable && settings.WildBalls == menuMatch.WildBalls;
+            menuMatch = settings;
+            if (session != null && Stage == TurnStage.Menu && !looksTheSame) SetUpMenuTable(settings);
+        }
+
+        private void SetUpMenuTable(MatchSettings settings)
+        {
+            settings.ComputerPlaysPlayer2 = false;
+            session = new MatchSession(settings, Physics, 0);
+            session.RackBalls(menuSeed); // the same rack for every option, or the balls would jump around
             DressBalls();
             shooter.BeginTurn(session);
-            EnterStage(TurnStage.Menu);
         }
 
         public void StartMatch(MatchSettings settings)
@@ -387,9 +449,11 @@ namespace Billiards.Game
         {
             Paused = false;
             viewControl.Rule = start.Settings.Views;
+            viewControl.IsWalking = false;
             cameraRig.Pace = ShotClock.CameraPace(start.Settings.Speed);
-            session = new MatchSession(start.Settings, physics.ParametersFor(start.Settings.RealisticCue), start.FirstBreaker);
+            session = new MatchSession(start.Settings, ParametersFor(start.Settings), start.FirstBreaker);
             session.RackBalls(start.Seed);
+            Sandbox.Open(session.Balls);
             DressBalls();
             BeginTurn();
         }
@@ -438,6 +502,15 @@ namespace Billiards.Game
         private void UpdateStage(float deltaTime)
         {
             session.Balls.Parameters = Physics; // tunable while the game runs
+            if (IsWalking)
+            {
+                Walk(deltaTime);
+                if (Stage != TurnStage.Simulating)
+                {
+                    if (Stage == TurnStage.Aiming && IsWatching) shooter.Show(); // the other player is at the table
+                    return;
+                }
+            }
             switch (Stage)
             {
                 case TurnStage.Choosing:
@@ -453,11 +526,25 @@ namespace Billiards.Game
                     bool isHurried = shotInput.IsHurrying(PointerBlocked);
                     bool isGreatMoment = Tricks.IsAboutToDrop(session.Balls);
                     isShotOver = shotRunner.Tick(Settings.Speed, isHurried, isGreatMoment, deltaTime);
+                    Sandbox.Meter.Tick(session.Balls);
 
                     // The end of a remote shot comes from the computer it was played at.
                     if (isShotOver && Match.CurrentPlayer != RemotePlayer) EndShot();
                     break;
             }
+        }
+
+        // The keys for spin and cue angle are free as long as nobody holds the cue.
+        private void Walk(float deltaTime)
+        {
+            walker.Turn(shotInput.HeadTurn);
+            walker.Move(KeyBindings.SpinNudge, deltaTime);
+            walker.Bend(KeyBindings.Axis(GameAction.LowerCue, GameAction.RaiseCue) + shotInput.WheelStep * BendPerWheelStep, deltaTime);
+
+            bool isOwnShot = Stage == TurnStage.Aiming && !IsWatching;
+            if (!isOwnShot || !shotInput.IsStartingShot(PointerBlocked) || !walker.TryGetTarget(out Vector2 target)) return;
+            shooter.AimAtPoint(target);
+            ToggleWalk();
         }
 
         /// <summary>Shows what the player at the other computer is doing right now.</summary>
@@ -517,6 +604,12 @@ namespace Billiards.Game
         {
             if (!IsWatching)
             {
+                if (IsSandbox && View == CameraView.TopDown && !IsCharging && tableEditor.Tick(session.Balls, PointerBlocked))
+                {
+                    shooter.Show();
+                    return;
+                }
+
                 if (WantsToMoveCueBall())
                 {
                     MoveCueBall();
@@ -566,9 +659,36 @@ namespace Billiards.Game
         private void Play(PlayedShot shot)
         {
             isShotOver = false;
+            if (IsSandbox) Sandbox.Remember(shot);
             session.BeginShot(shot.Call);
             EnterStage(TurnStage.Simulating); // hides the cue, so the runner has to come after it
             shotRunner.Begin(session.Balls, shot);
+        }
+
+        /// <summary>Sandbox: back to the position before the last shot, with the same aim, spin and cue angle. Works while the balls run, too.</summary>
+        public void RepeatShot()
+        {
+            bool isPossible = CanEditTable || Stage == TurnStage.Simulating;
+            if (!IsSandbox || !isPossible || !Sandbox.LastShot.HasValue) return;
+
+            Sandbox.Restore();
+            EnterStage(TurnStage.Aiming);
+            shooter.Repeat(Sandbox.LastShot.Value);
+            NotifyStateChanged();
+        }
+
+        private void OnTableEdited()
+        {
+            Tricks.Stop(); // they were found for the old position
+            NotifyStateChanged();
+        }
+
+        /// <summary>Sandbox: looks for trick shots with the ball the cue points at, or with any ball.</summary>
+        public void FindTrick()
+        {
+            if (!CanEditTable || Stage != TurnStage.Aiming || TrickSpotter == null) return;
+            Tricks.Search(TrickSpotter, AimedBall);
+            NotifyStateChanged();
         }
 
         private void OnCueStruck(float power01, bool tipSlipped)
@@ -621,7 +741,8 @@ namespace Billiards.Game
         // Only where the player sits. The other computer just sees what comes of it.
         private void SearchTricks()
         {
-            if (TrickSpotter != null && !IsRemoteTurn) Tricks.Search(TrickSpotter);
+            // A ball that was called is the one the player wants to see a trick with.
+            if (TrickSpotter != null && !IsRemoteTurn) Tricks.Search(TrickSpotter, Call.BallId, Call.BallId >= 0 ? Call.PocketIndex : -1);
         }
 
         // One key per perk, in the order of the enum. The key of a trick that is already bought brings the cards back.
@@ -641,13 +762,20 @@ namespace Billiards.Game
         private void ReadViewKeys()
         {
             if (Stage == TurnStage.Menu) return;
-            if (KeyBindings.WasPressed(GameAction.SwitchView)) SwitchView();
+            if (KeyBindings.WasPressed(GameAction.Walk)) ToggleWalk();
+            if (KeyBindings.WasPressed(GameAction.SwitchView))
+            {
+                if (IsWalking) ToggleWalk();
+                else SwitchView();
+            }
             if (KeyBindings.WasPressed(GameAction.AimLines)) AimLinesVisible = !AimLinesVisible;
         }
 
         private bool ShouldLockCursor()
         {
-            if (ShownView != CameraView.Sights || paused) return false;
+            if (paused) return false;
+            if (IsWalking) return !PointerBlocked;
+            if (ShownView != CameraView.Sights) return false;
             if (Stage == TurnStage.Choosing) return isLooking; // otherwise the mouse is needed for the buttons
             return (Stage == TurnStage.Aiming || Stage == TurnStage.PlacingCueBall) && !PointerBlocked && !IsWatching;
         }
@@ -667,6 +795,13 @@ namespace Billiards.Game
         public float SpeedForPower(float power01)
         {
             return physics.ShotSpeed(power01);
+        }
+
+        private PhysicsParams ParametersFor(MatchSettings settings)
+        {
+            PhysicsParams parameters = physics.ParametersFor(settings.RealisticCue);
+            parameters.FullHops |= settings.Mode == GameMode.Challenge;
+            return parameters;
         }
 
         private void NotifyStateChanged()

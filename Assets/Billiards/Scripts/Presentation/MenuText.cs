@@ -36,6 +36,7 @@ namespace Billiards.Presentation
                 case GameMode.NineBall: return "9-ball";
                 case GameMode.Snooker: return "snooker";
                 case GameMode.Challenge: return "challenges";
+                case GameMode.Sandbox: return "sandbox";
                 default: return "8-ball";
             }
         }

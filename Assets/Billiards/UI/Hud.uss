@@ -361,6 +361,56 @@
     white-space: normal;
 }
 
+.bottom-bar--walking > .bottom-bar__side {
+    visibility: hidden;
+}
+
+/* Middle of the picture, while the player walks around. */
+.walk-dot {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 4px;
+    background-color: var(--text-on-picture);
+    opacity: 0.8;
+}
+
+/* ---------- sandbox ---------- */
+
+.sandbox__balls,
+.sandbox__row {
+    flex-direction: row;
+    margin-top: 8px;
+}
+
+.sandbox__ball {
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.sandbox__ball:hover {
+    background-color: var(--button-hover);
+}
+
+.sandbox__repeat {
+    align-self: flex-start;
+    margin: 8px 0 0 -4px;
+}
+
+.sandbox__text {
+    margin-top: 8px;
+    font-size: 20px;
+}
+
 /* ---------- prompts under the status line ---------- */
 
 .prompt-row {
@@ -444,7 +494,7 @@
 .trick-card {
     position: absolute;
     left: 16px;
-    bottom: 64px;
+    bottom: 92px; /* above the numbers of the bridge hand */
     height: 40px;
     flex-direction: row;
     align-items: center;
@@ -689,7 +739,7 @@
 }
 
 .power__track {
-    width: 160px;
+    width: 120px;
     height: 8px;
     border-radius: 4px;
     overflow: hidden;
@@ -765,11 +815,33 @@
 }
 
 .bridges__name {
-    width: 148px;
+    width: 76px;
     margin: 0 0 0 8px;
     padding: 0;
     color: var(--text);
     font-size: 24px;
+}
+
+.prompt__more {
+    flex-direction: row;
+    align-items: center;
+    margin-left: 12px;
+}
+
+.prompt__more > .key {
+    margin-right: 8px;
+}
+
+.bridges__traits {
+    position: absolute;
+    left: 4px;
+    bottom: 42px;
+    margin: 0;
+    padding: 0;
+    color: var(--text-on-picture);
+    opacity: 0.8;
+    font-size: 18px;
+    white-space: nowrap;
 }
 
 .bridges__angle {
@@ -846,4 +918,15 @@
 
 .spin-ball--locked {
     opacity: 0.45;
+}
+
+/* ---------- frames and ping ---------- */
+
+.stats {
+    position: absolute;
+    right: 24px;
+    bottom: 112px;
+    color: var(--text-on-picture);
+    font-size: 22px;
+    text-shadow: 0 1px 4px var(--shadow);
 }

@@ -7,8 +7,8 @@ using UnityEngine.UIElements;
 namespace Billiards.Presentation
 {
     /// <summary>
-    /// Realistic cueing only: the five bridge hands, the ones that are impossible from here greyed out, and
-    /// the name of the current one with the angle of the cue.
+    /// Realistic cueing only: the five bridge hands, the ones that are impossible from here greyed out, the name of
+    /// the current one, and what it allows from here.
     /// </summary>
     public sealed class BridgePicker : MonoBehaviour
     {
@@ -21,15 +21,14 @@ namespace Billiards.Presentation
         private readonly BridgeIcon[] icons = new BridgeIcon[Bridges.Length];
         private VisualElement picker;
         private Label nameLabel;
-        private Label angleLabel;
+        private Label traitsLabel;
         private int shownBridge = -1;
-        private int shownAngle = -1;
 
         private void OnEnable()
         {
             picker = document.rootVisualElement.Q<VisualElement>("bridgePicker");
             nameLabel = picker.Q<Label>("bridgeLabel");
-            angleLabel = picker.Q<Label>("elevationLabel");
+            traitsLabel = picker.Q<Label>("bridgeTraits");
             BuildButtons(picker.Q<VisualElement>("bridgeButtons"));
         }
 
@@ -43,7 +42,8 @@ namespace Billiards.Presentation
             Stance stance = game.Stance;
             for (int i = 0; i < Bridges.Length; i++) buttons[i].SetEnabled(stance.IsAvailable(Bridges[i]));
             ShowSelected((int)stance.Bridge);
-            ShowAngle(Mathf.RoundToInt(game.CueElevation));
+            string traits = BridgeTraits.Describe(stance);
+            if (traitsLabel.text != traits) traitsLabel.text = traits;
         }
 
         private void BuildButtons(VisualElement row)
@@ -74,23 +74,15 @@ namespace Billiards.Presentation
             }
         }
 
-        private void ShowAngle(int degrees)
-        {
-            if (degrees == shownAngle) return;
-
-            shownAngle = degrees;
-            angleLabel.text = degrees + "\u00B0";
-        }
-
         private static string NameOf(Bridge bridge)
         {
             switch (bridge)
             {
-                case Bridge.Open: return "Open bridge";
-                case Bridge.HighOpen: return "High bridge";
-                case Bridge.Closed: return "Closed bridge";
-                case Bridge.Rail: return "Rail bridge";
-                default: return "The rest";
+                case Bridge.Open: return "Open";
+                case Bridge.HighOpen: return "High";
+                case Bridge.Closed: return "Closed";
+                case Bridge.Rail: return "Rail";
+                default: return "Rest";
             }
         }
     }

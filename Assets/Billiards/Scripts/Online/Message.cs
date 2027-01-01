@@ -11,7 +11,10 @@ namespace Billiards.Online
     {
         Hello,
         Aim,
-        Decision
+        Decision,
+        Goodbye,
+        Ping,
+        Pong
     }
 
     /// <summary>
@@ -21,7 +24,7 @@ namespace Billiards.Online
     internal static class Message
     {
         /// <summary>Raise it with every change to a message, to the rules or to the physics.</summary>
-        public const int Version = 1;
+        public const int Version = 4;
 
         private const int MaxListLength = 64;
 
@@ -33,6 +36,15 @@ namespace Billiards.Online
         }
 
         public static int ReadHello(BinaryReader reader) => reader.ReadInt32();
+
+        // --- Small ones ---
+
+        public static byte[] Goodbye() => Write(MessageKind.Goodbye, writer => { });
+
+        /// <param name="kind">Ping asks, Pong sends the same time back.</param>
+        public static byte[] Time(MessageKind kind, float sentAt) => Write(kind, writer => writer.Write(sentAt));
+
+        public static float ReadTime(BinaryReader reader) => reader.ReadSingle();
 
         // --- Aim ---
 
@@ -152,13 +164,14 @@ namespace Billiards.Online
             writer.Write(settings.WildBalls);
             writer.Write((byte)settings.Speed);
             writer.Write(settings.RaceTo);
+            writer.Write(settings.BigTable);
         }
 
         // Who the players are is not part of it: that looks different from every computer.
         private static MatchSettings ReadSettings(BinaryReader reader)
         {
             var mode = ReadEnum<GameMode>(reader);
-            if (mode == GameMode.Challenge) throw new InvalidDataException("Challenges are for one player");
+            if (mode == GameMode.Challenge || mode == GameMode.Sandbox) throw new InvalidDataException(mode + " is for one player");
 
             return new MatchSettings
             {
@@ -170,7 +183,8 @@ namespace Billiards.Online
                 TrickPoints = reader.ReadBoolean(),
                 WildBalls = reader.ReadBoolean(),
                 Speed = ReadEnum<GameSpeed>(reader),
-                RaceTo = reader.ReadInt32()
+                RaceTo = reader.ReadInt32(),
+                BigTable = reader.ReadBoolean()
             };
         }
 

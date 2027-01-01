@@ -10,6 +10,7 @@ namespace Billiards.Game
     public sealed class TableSets : MonoBehaviour
     {
         [SerializeField] private GameObject pool;
+        [SerializeField] private GameObject bigPool;
         [SerializeField] private GameObject snooker;
 
         [Header("Light thrown back by the cloth")]
@@ -30,7 +31,8 @@ namespace Billiards.Game
         private void ShowCurrent()
         {
             bool isSnooker = Table.Spec == TableSpec.Snooker;
-            pool.SetActive(!isSnooker);
+            pool.SetActive(Table.Spec == TableSpec.Pool);
+            bigPool.SetActive(Table.Spec == TableSpec.BigPool);
             snooker.SetActive(isSnooker);
             RenderSettings.ambientGroundColor = isSnooker ? snookerBounce : poolBounce;
         }

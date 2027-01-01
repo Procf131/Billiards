@@ -23,7 +23,9 @@ namespace Billiards.Tests.AI
 
             // The table in play is global, so every test table switches to its own first.
             Table.Use(TableSpec.For(rules.Snapshot.Mode));
-            simulation = new TableSimulation(realistic ? PhysicsParams.Realistic : PhysicsParams.Default);
+            PhysicsParams physics = realistic ? PhysicsParams.Realistic : PhysicsParams.Default;
+            physics.FullHops = rules.Snapshot.Mode == GameMode.Challenge; // as in the game
+            simulation = new TableSimulation(physics);
         }
 
         /// <summary>A player who never misses, so a test fails because of the plan and not because of the stroke.</summary>

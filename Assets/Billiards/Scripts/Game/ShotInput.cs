@@ -38,6 +38,8 @@ namespace Billiards.Game
         [Tooltip("Spin change while a key is held, in tip offsets per second.")]
         [SerializeField, Min(0f)] private float spinSpeed = 1.2f;
 
+        private const float HeadTurnScale = 1.5f; // looking around may be quicker than aiming
+
         private readonly AimSteering steering = new AimSteering();
         private Vector2 lastPointer;
         private Vector2 pressPoint;
@@ -82,6 +84,9 @@ namespace Billiards.Game
 
         /// <summary>Steps of the mouse wheel in this frame: -1, 0 or +1.</summary>
         public int WheelStep => Mouse.current == null ? 0 : System.Math.Sign(Mouse.current.scroll.ReadValue().y);
+
+        /// <summary>Degrees the mouse turned the head in this frame: x = right, y = up. The cursor has to be locked.</summary>
+        public Vector2 HeadTurn => Mouse.current == null ? Vector2.zero : DegreesMoved(Mouse.current) * HeadTurnScale;
 
         /// <summary>True on the frame the player starts a shot. The caller can refuse by not calling Tick.</summary>
         public bool IsStartingShot(bool pointerBlocked)

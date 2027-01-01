@@ -60,8 +60,8 @@ namespace Billiards.Presentation
             Save();
         }
 
-        // Challenges are played alone and have records of their own.
-        private bool IsCounted => game.Settings.Mode != GameMode.Challenge;
+        // Challenges are played alone and have records of their own, and the sandbox counts nothing.
+        private bool IsCounted => game.Settings.Mode != GameMode.Challenge && game.Settings.Mode != GameMode.Sandbox;
 
         private int OpponentKind => game.Settings.ComputerPlaysPlayer2 ? 1 : 0;
 

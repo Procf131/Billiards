@@ -80,7 +80,7 @@
 .side-card__back {
     position: absolute;
     left: 0;
-    right: 0;
+    right: -240px; /* so the text ends well before the shade gets thin */
     top: 0;
     bottom: 0;
     color: var(--panel);
@@ -295,6 +295,10 @@
     white-space: normal;
 }
 
+.explanation--long {
+    height: 156px;
+}
+
 /* Words with a line under the chosen one. Only what starts something looks like a button. */
 .option {
     height: 42px;
@@ -494,7 +498,7 @@
 
 .key-row {
     width: 512px;
-    height: 41px; /* 13 rows and the note below them fill the page */
+    height: 37px; /* 14 rows and the note below them fill the page */
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -521,7 +525,7 @@
     margin: 0;
     padding: 0;
     color: var(--text);
-    font-size: 24px;
+    font-size: 22px;
 }
 
 .fixed-keys {
@@ -707,6 +711,27 @@
     align-items: center;
 }
 
+.online__invitation {
+    margin-bottom: 8px;
+}
+
+.online__code {
+    margin: 0 24px 0 0;
+    padding: 0;
+    color: var(--accent);
+    font-size: 48px;
+    letter-spacing: 6px;
+    -unity-font-style: bold;
+}
+
+.online__copy {
+    width: 120px;
+}
+
+.online__second {
+    margin-left: 16px;
+}
+
 .online__esc {
     margin-left: 16px;
 }
@@ -731,4 +756,114 @@
 
 .text-entry:focus > .unity-base-text-field__input {
     border-color: var(--accent);
+}
+
+/* ---------- guide ---------- */
+
+.guide-card {
+    width: 1240px;
+}
+
+/* On the right, also without the toggle next to it. */
+.guide-card > .card__footer > .action {
+    margin-left: auto;
+}
+
+/* Nothing may shine through behind this much text. */
+.dialog--solid {
+    background-color: var(--panel);
+}
+
+.guide-tabs {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+/* All pages are equally tall, so the buttons stay where they are. */
+.guide-page {
+    height: 712px;
+    margin-bottom: 8px;
+}
+
+.guide-page__intro {
+    margin: 0 0 16px 0;
+    padding: 0;
+    color: var(--text-strong);
+    font-size: 26px;
+    white-space: normal;
+}
+
+.guide-line {
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 0;
+    border-top-width: 1px;
+    border-color: var(--line);
+}
+
+.guide-line__sign {
+    width: 150px;
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    color: var(--accent);
+}
+
+.guide-line__sign > .bridge__icon {
+    position: relative;
+    left: 0;
+    top: 0;
+    width: 52px;
+    height: 52px;
+}
+
+.guide-page > .unity-scroll-view__vertical-scroller {
+    width: 8px;
+    border-width: 0;
+}
+
+.guide-page .unity-scroller__low-button,
+.guide-page .unity-scroller__high-button {
+    display: none;
+}
+
+.guide-page .unity-base-slider__tracker {
+    border-width: 0;
+    background-color: var(--track);
+}
+
+.guide-page .unity-base-slider__dragger {
+    width: 8px;
+    left: 0;
+    border-width: 0;
+    border-radius: 4px;
+    background-color: var(--accent);
+}
+
+.guide-line__sign > .key {
+    margin-right: 6px;
+}
+
+.guide-line__words {
+    flex-shrink: 1;
+    flex-grow: 1;
+}
+
+.guide-toggle {
+    height: 56px;
+    margin: 0;
+    color: var(--text);
+    font-size: 24px;
+}
+
+.guide-toggle > .unity-toggle__input > .unity-toggle__checkmark {
+    width: 28px;
+    height: 28px;
+    margin-right: 12px;
+    border-width: 2px;
+    border-radius: 4px;
+    border-color: var(--accent);
+    background-color: var(--button);
+    -unity-background-image-tint-color: var(--accent);
 }

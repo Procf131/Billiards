@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Billiards.Core;
 using Billiards.Game;
 using UnityEngine;
@@ -12,6 +13,7 @@ namespace Billiards.Presentation
     public sealed class ToastView : MonoBehaviour
     {
         private const long VisibleMilliseconds = 5000;
+        private const float MagnetNearby = 0.35f; // metres from the pocket: about as far as a magnet ball pulls
 
         [SerializeField] private UIDocument document;
         [SerializeField] private GameController game;
@@ -19,6 +21,7 @@ namespace Billiards.Presentation
         private Label label;
         private IVisualElementScheduledItem hideTimer;
         private bool hasSlipped;
+        private readonly List<string> potted = new List<string>();
 
         private void OnEnable()
         {
@@ -26,6 +29,7 @@ namespace Billiards.Presentation
             hideTimer = label.schedule.Execute(Hide);
             hideTimer.Pause();
             game.TurnResolved += OnTurnResolved;
+            game.SimulationEvent += OnSimulationEvent;
             game.ShotRefused += OnShotRefused;
             game.Miscued += OnMiscued;
             game.StateChanged += OnStateChanged;
@@ -35,6 +39,7 @@ namespace Billiards.Presentation
         {
             hideTimer.Pause();
             game.TurnResolved -= OnTurnResolved;
+            game.SimulationEvent -= OnSimulationEvent;
             game.ShotRefused -= OnShotRefused;
             game.Miscued -= OnMiscued;
             game.StateChanged -= OnStateChanged;
@@ -44,12 +49,41 @@ namespace Billiards.Presentation
         {
             bool wasMiscue = hasSlipped;
             hasSlipped = false;
+            string dropped = PottedText();
+            potted.Clear();
 
             // The result panel or the question at the bottom tells that story.
             if (result.Winner >= 0 || game.Match.HasChoices) return;
 
             string message = HudText.Announcement(result, game.Match, PlayerLines.SeatsOf(game));
-            if (message.Length > 0) Show(wasMiscue ? "Miscue! " + message : message, result.Foul != Foul.None);
+            if (wasMiscue) message = "Miscue! " + message;
+            if (dropped.Length > 0) message = (dropped + " " + message).TrimEnd();
+            if (message.Length > 0) Show(message, result.Foul != Foul.None);
+        }
+
+        // Nobody should have to count the balls to know what has just dropped.
+        private void OnSimulationEvent(SimEvent simEvent)
+        {
+            if (simEvent.Type != SimEventType.BallPocketed || simEvent.BallId == BallSet.Cue) return;
+            string name = BallNames.Of(simEvent.BallId, game.Settings.Mode);
+            potted.Add(IsNearMagnet(simEvent) ? name + " (magnet)" : name);
+            Show(PottedText());
+        }
+
+        private string PottedText()
+        {
+            return potted.Count == 0 ? "" : $"Potted: {string.Join(", ", potted)}.";
+        }
+
+        private bool IsNearMagnet(SimEvent pot)
+        {
+            for (int id = 1; id < BallSet.Count; id++)
+            {
+                BallState ball = game.GetBall(id);
+                bool isMagnet = ball.InPlay && ball.Kind == BallKind.Magnet && id != pot.BallId;
+                if (isMagnet && Vector2.Distance(ball.Position, pot.Position) < MagnetNearby) return true;
+            }
+            return false;
         }
 
         private void OnShotRefused(ShotRefusal refusal)

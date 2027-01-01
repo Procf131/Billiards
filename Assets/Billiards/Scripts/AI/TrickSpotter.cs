@@ -39,6 +39,8 @@ namespace Billiards.AI
         private static readonly float[] SpeedFactors = { 1f, 0.75f, 1.35f };
 
         private readonly Situation situation;
+        private readonly int onlyBall;
+        private readonly int onlyPocket;
         private readonly TrickGenerator generator;
         private readonly ShotSimulator simulator;
         private readonly BridgeHand hand;
@@ -51,9 +53,13 @@ namespace Billiards.AI
         private float windowCentre;
         private float windowHalf;
 
-        public TrickSpotter(Situation situation)
+        /// <param name="onlyBall">Only tricks that pot this ball, -1 = any.</param>
+        /// <param name="onlyPocket">Only tricks into this pocket, -1 = any.</param>
+        public TrickSpotter(Situation situation, int onlyBall = -1, int onlyPocket = -1)
         {
             this.situation = situation;
+            this.onlyBall = onlyBall;
+            this.onlyPocket = onlyPocket;
             generator = new TrickGenerator(situation);
             simulator = new ShotSimulator(situation);
             hand = new BridgeHand(situation.CopyTable(), situation);
@@ -68,8 +74,10 @@ namespace Billiards.AI
             var ideas = new List<TrickShot>();
             for (int ball = 1; ball < BallSet.Count; ball++)
             {
+                if (onlyBall >= 0 && ball != onlyBall) continue;
                 for (int pocket = 0; pocket < Table.Geometry.Pockets.Length; pocket++)
                 {
+                    if (onlyPocket >= 0 && pocket != onlyPocket) continue;
                     ideas.AddRange(generator.For(ball, pocket).Where(idea => idea.AimTolerance >= MinEstimate));
                     yield return null;
                 }

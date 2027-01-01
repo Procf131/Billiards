@@ -1,0 +1,6 @@
+# Same line endings on every computer, and no attempts to merge pictures, models or sounds.
+* text=auto
+*.png binary
+*.exr binary
+*.wav binary
+*.ttf binary

@@ -52,7 +52,11 @@ namespace Billiards.EditorTools
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = Color.black;
             camera.farClipPlane = 20f;
-            camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
+            UniversalAdditionalCameraData picture = camera.GetUniversalAdditionalCameraData();
+            picture.renderPostProcessing = true;
+            // On top of MSAA, which can't smooth highlights that are much brighter than the screen: they sparkled on the balls.
+            picture.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            picture.antialiasingQuality = AntialiasingQuality.High;
             holder.AddComponent<AudioListener>();
 
             var rig = holder.AddComponent<CameraRig>();
@@ -105,7 +109,7 @@ namespace Billiards.EditorTools
             Wiring.Set(game, "callMarker", callMarker);
 
             Wiring.Set(Child<ComputerPlayer>(root, "Computer Player"), "controller", game);
-            BuildHand(game, cue.transform);
+            BuildHand(game, cueView);
 
             var online = Child<OnlineMatch>(root, "Online Match");
             Wiring.Set(online, "game", game);
@@ -135,13 +139,17 @@ namespace Billiards.EditorTools
             Wiring.Set(effects, "flash", flash);
         }
 
-        private static void BuildHand(GameController game, Transform cue)
+        private const float FingertipRadius = 0.0085f;
+
+        private static void BuildHand(GameController game, CueView cue)
         {
             GameObject hand = GameAssets.SpawnArt("BridgeHand");
             hand.transform.SetParent(game.transform);
             var view = hand.AddComponent<BridgeHandView>();
             Wiring.Set(view, "game", game);
             Wiring.Set(view, "cue", cue);
+            Wiring.Set(view, "steepPose", hand.transform.Find(ArtBuilder.SteepHand).gameObject);
+            Wiring.SetArray(view, "tipShadows", Enumerable.Range(0, 4).Select(_ => ContactShadow.Create(hand.transform, FingertipRadius).transform).ToArray());
             Wiring.SetArray(view, "poses", System.Enum.GetNames(typeof(Bridge)).Select(pose => hand.transform.Find(pose).gameObject).ToArray());
         }
 

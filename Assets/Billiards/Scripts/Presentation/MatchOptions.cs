@@ -15,6 +15,7 @@ namespace Billiards.Presentation
         private const int OnlineOption = 2;
         private const int OnOption = 1;
         private const int RealisticOption = 1;
+        private const int BigTableOption = 1;
         private static readonly int[] RaceLengths = { 1, 3, 5 };
 
         private readonly OptionRow mode;
@@ -22,6 +23,8 @@ namespace Billiards.Presentation
         private readonly OptionRow opponent;
         private readonly OptionRow race;
         private readonly OptionRow speed;
+        private readonly OptionRow table;
+        private readonly VisualElement tableGroup;
         private readonly OptionRow calls;
         private readonly OptionRow trickPoints;
         private readonly OptionRow wildBalls;
@@ -37,6 +40,8 @@ namespace Billiards.Presentation
             opponent = Row(menu, "opponentOptions", 0);
             race = Row(menu, "raceOptions", 0);
             speed = Row(menu, "speedOptions", 0);
+            table = Row(menu, "tableOptions", BigTableOption);
+            tableGroup = menu.Q<VisualElement>("tableGroup");
             calls = Row(menu, "callOptions", (int)CallRule.EveryShot);
             trickPoints = Row(menu, "trickOptions", 0);
             wildBalls = Row(menu, "wildOptions", 0);
@@ -44,14 +49,18 @@ namespace Billiards.Presentation
             aimAid = Row(menu, "aimAidOptions", (int)AimAid.Short);
             cueing = Row(menu, "cueingOptions", 0);
 
-            all = new[] { mode, style, opponent, race, speed, calls, trickPoints, wildBalls, views, aimAid, cueing };
+            all = new[] { mode, style, opponent, race, speed, table, calls, trickPoints, wildBalls, views, aimAid, cueing };
             foreach (OptionRow row in all) row.Changed += OnChanged;
+            ShowWhatApplies();
         }
 
         public event Action Changed;
 
         /// <summary>The opponent sits at another computer.</summary>
-        public bool IsOnline => opponent.Selected == OnlineOption;
+        public bool IsOnline => opponent.Selected == OnlineOption && !IsAlone;
+
+        /// <summary>A game without an opponent.</summary>
+        public bool IsAlone => (GameMode)mode.Selected == GameMode.Challenge || (GameMode)mode.Selected == GameMode.Sandbox;
 
         public PlayStyle Style => (PlayStyle)style.Selected;
 
@@ -72,10 +81,21 @@ namespace Billiards.Presentation
                 TrickPoints = trickPoints.Selected == OnOption,
                 WildBalls = wildBalls.Selected == OnOption,
                 Speed = (GameSpeed)speed.Selected,
+                BigTable = table.Selected == BigTableOption,
                 RaceTo = RaceLengths[race.Selected]
             };
             settings.Apply(Style);
+            if (settings.Mode == GameMode.Sandbox) SetUpSandbox(ref settings);
             return settings;
+        }
+
+        // Balls are moved from above and tried from below, and there is nobody to play against.
+        private static void SetUpSandbox(ref MatchSettings settings)
+        {
+            settings.Views = ViewRule.Both;
+            settings.ComputerPlaysPlayer2 = false;
+            settings.TrickPoints = false;
+            settings.WildBalls = false;
         }
 
         public void Unbind()
@@ -92,8 +112,16 @@ namespace Billiards.Presentation
             return new OptionRow(menu.Q<VisualElement>(name), SavePrefix + name, defaultIndex);
         }
 
+        // Snooker and the challenges bring their own table.
+        private void ShowWhatApplies()
+        {
+            var game = (GameMode)mode.Selected;
+            tableGroup.SetEnabled(game == GameMode.EightBall || game == GameMode.NineBall || game == GameMode.Sandbox);
+        }
+
         private void OnChanged()
         {
+            ShowWhatApplies();
             Changed?.Invoke();
         }
     }

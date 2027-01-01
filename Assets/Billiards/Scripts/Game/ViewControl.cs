@@ -13,6 +13,9 @@ namespace Billiards.Game
 
         public ViewRule Rule { get; set; } = ViewRule.Both;
 
+        /// <summary>The player has left the cue to look at the table.</summary>
+        public bool IsWalking { get; set; }
+
         public CameraView Current
         {
             get
@@ -54,7 +57,9 @@ namespace Billiards.Game
             if (stage == TurnStage.Menu) return CameraMode.Menu;
 
             CameraView view = stage == TurnStage.PlacingCueBall ? ForPlacing : Current;
-            if (view == CameraView.TopDown || KeyBindings.IsHeld(GameAction.Peek)) return CameraMode.TopDown;
+            if (KeyBindings.IsHeld(GameAction.Peek)) return CameraMode.TopDown;
+            if (IsWalking) return CameraMode.Walk;
+            if (view == CameraView.TopDown) return CameraMode.TopDown;
 
             bool isRunning = stage == TurnStage.Simulating && isCueBallStruck;
             bool isOver = stage == TurnStage.RackOver || stage == TurnStage.MatchOver;

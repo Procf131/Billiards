@@ -3,7 +3,7 @@ using Billiards.Core;
 namespace Billiards.Game
 {
     /// <summary>
-    /// What the shooter announces for the coming shot: a pocket, a safety or a push-out. Only the player sets
+    /// What the shooter announces for the coming shot: a pocket, if wanted also the ball for it, a safety or a push-out. Only the player sets
     /// it. Aiming never changes it, and it is gone after the shot.
     /// </summary>
     internal sealed class PocketCall
@@ -28,8 +28,11 @@ namespace Billiards.Game
         /// <summary>Takes over a complete call and drops the parts that are not allowed right now.</summary>
         public void Set(ShotCall call)
         {
-            call.BallId = -1;
-            if (!needsPocket) call.PocketIndex = -1;
+            if (!needsPocket)
+            {
+                call.PocketIndex = -1;
+                call.BallId = -1;
+            }
             call.Safety &= maySafety;
             call.PushOut &= mayPushOut;
             Current = call;
@@ -40,6 +43,17 @@ namespace Billiards.Game
         {
             ShotCall call = Current;
             call.PocketIndex = call.PocketIndex == pocketIndex ? -1 : pocketIndex;
+            Set(call);
+        }
+
+        /// <summary>
+        /// Only this ball counts then, for example the second one of a combination. Without it any ball of the
+        /// shooter's may drop in the pocket. Choosing the called ball again takes it back.
+        /// </summary>
+        public void ToggleBall(int ballId)
+        {
+            ShotCall call = Current;
+            call.BallId = call.BallId == ballId ? -1 : ballId;
             Set(call);
         }
 

@@ -27,6 +27,10 @@ namespace Billiards.Presentation
         private VisualElement shoot;
         private VisualElement look;
         private VisualElement fromAbove;
+        private VisualElement walk;
+        private VisualElement bend;
+        private VisualElement aimThere;
+        private VisualElement walkDot;
         private VisualElement fineAim;
         private VisualElement flipCards;
         private VisualElement takeCard;
@@ -35,6 +39,8 @@ namespace Billiards.Presentation
         private VisualElement spin;
         private Label moveText;
         private Label callLabel;
+        private VisualElement callBall;
+        private Label callBallLabel;
         private Label stanceLabel;
         private Label wildLabel;
 
@@ -65,6 +71,10 @@ namespace Billiards.Presentation
             shoot = root.Q<VisualElement>("shootPrompt");
             look = root.Q<VisualElement>("lookPrompt");
             fromAbove = root.Q<VisualElement>("fromAbovePrompt");
+            walk = root.Q<VisualElement>("walkPrompt");
+            bend = root.Q<VisualElement>("bendPrompt");
+            aimThere = root.Q<VisualElement>("aimTherePrompt");
+            walkDot = root.Q<VisualElement>("walkDot");
             fineAim = root.Q<VisualElement>("fineAimPrompt");
             flipCards = root.Q<VisualElement>("flipPrompt");
             takeCard = root.Q<VisualElement>("takePrompt");
@@ -73,6 +83,8 @@ namespace Billiards.Presentation
             spin = root.Q<VisualElement>("spinHint");
             moveText = root.Q<Label>("moveLabel");
             callLabel = root.Q<Label>("callLabel");
+            callBall = root.Q<VisualElement>("callBall");
+            callBallLabel = root.Q<Label>("callBallLabel");
             stanceLabel = root.Q<Label>("stanceLabel");
             wild = root.Q<VisualElement>("wildPrompt");
             wildLabel = root.Q<Label>("wildLabel");
@@ -90,7 +102,9 @@ namespace Billiards.Presentation
             if (game.Stage == TurnStage.Menu) return;
 
             bool human = !game.IsWatching;
-            bool aiming = game.Stage == TurnStage.Aiming && human;
+            bool walking = game.IsWalking;
+            bool aiming = game.Stage == TurnStage.Aiming && human && !walking;
+            walkDot.EnableInClassList("hidden", !walking);
             bool cardsOpen = aiming && game.Tricks.Stage == TrickStage.Choosing;
             bool charging = aiming && game.IsCharging;
             bool choosing = aiming && !charging && !cardsOpen;
@@ -99,6 +113,9 @@ namespace Billiards.Presentation
 
             // Most important first: only the first few that apply are shown.
             shown = 0;
+            Show(walk, walking);
+            Show(bend, walking);
+            Show(aimThere, walking && human && game.Stage == TurnStage.Aiming);
             Show(flipCards, cardsOpen && game.Tricks.Offers.Count > 1);
             Show(takeCard, cardsOpen);
             Show(closeCards, cardsOpen);
@@ -134,6 +151,8 @@ namespace Billiards.Presentation
             bool isPending = game.Stage == TurnStage.Aiming || game.Stage == TurnStage.Simulating;
 
             callLabel.text = HudText.DescribeCall(game.Call);
+            callBallLabel.text = game.Call.BallId < 0 ? "any of your balls" : "only " + BallNames.Of(game.Call.BallId, game.Settings.Mode);
+            callBall.EnableInClassList("hidden", !game.Match.MustCallPocket || game.Call.Safety || game.Call.PocketIndex < 0);
             call.EnableInClassList("prompt--important", isAsking && !hasCall);
             return isAsking || (isPending && hasCall);
         }

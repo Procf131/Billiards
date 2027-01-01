@@ -90,6 +90,41 @@ namespace Billiards.Tests.Simulation
             Assert.That(Count(table, SimEventType.BallPocketed), Is.EqualTo(0));
         }
 
+        // It hits the back of the pocket, which is as high as the wooden rail, and falls in.
+        [TestCase(0)]
+        [TestCase(1)]
+        public void HoppingIntoAPocket_IsPocketedAndNotOffTheTable(int pocketIndex)
+        {
+            Vector2 pocket = Table.Geometry.Pockets[pocketIndex].Center;
+            bool isCorner = Table.Geometry.Pockets[pocketIndex].IsCorner;
+            Vector2 into = new Vector2(isCorner ? Mathf.Sign(pocket.x) : 0f, Mathf.Sign(pocket.y)).normalized;
+            for (float distance = 0.14f; distance < 0.6f; distance += 0.02f)
+            {
+                var table = new TestTable();
+                table.Simulation.PlaceBall(BallSet.Cue, pocket - into * distance);
+                table.Strike(into, 3f, default, 30f); // hops about 4 cm high
+                table.RunUntilStill();
+
+                Assert.That(Count(table, SimEventType.BallOffTable), Is.EqualTo(0), $"from {distance:F2} m");
+                Assert.That(Count(table, SimEventType.BallPocketed), Is.EqualTo(1), $"from {distance:F2} m");
+            }
+        }
+
+        // The rail forces the cue up all the time. Nobody wants a jump then, except in the challenges.
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AHardShotWithASlightlyRaisedCue_OnlyHopsWithFullHops(bool fullHops)
+        {
+            var table = new TestTable();
+            PhysicsParams physics = table.Simulation.Parameters;
+            physics.FullHops = fullHops;
+            table.Simulation.Parameters = physics;
+            table.Simulation.PlaceBall(BallSet.Cue, Start);
+            table.Strike(Vector2.right, 6f, default, 12f);
+            table.RunUntil(() => table.Cue.Position.x > Start.x + 0.2f);
+            Assert.That(table.Cue.Height > 0f, Is.EqualTo(fullHops));
+        }
+
         [Test]
         public void SmallHop_StillMeetsTheCushion()
         {

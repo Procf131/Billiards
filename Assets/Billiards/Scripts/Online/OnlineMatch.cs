@@ -30,6 +30,7 @@ namespace Billiards.Online
         private const float RepeatAimSeconds = 0.5f; // in case nothing changes: the other game may have missed the start
         private const float AimFollowRate = 14f;
         private const float NoticeableCorrection = 0.001f; // metres
+        private const float PingSeconds = 2f;
 
         [SerializeField] private GameController game;
 
@@ -44,6 +45,7 @@ namespace Billiards.Online
         private float lastAimTime;
         private AimState? remoteAim;
         private AimState shownAim;
+        private float nextPing;
 
         /// <summary>State or Problem has changed.</summary>
         public event Action Changed;
@@ -52,6 +54,12 @@ namespace Billiards.Online
 
         /// <summary>Why the last connection ended, for the player. Null if they ended it themselves.</summary>
         public string Problem { get; private set; }
+
+        /// <summary>What a friend has to type to join here: a code or an address. Null as long as there is none.</summary>
+        public string Invitation { get; private set; }
+
+        /// <summary>Milliseconds to the other game and back, or -1 if unknown.</summary>
+        public int Ping { get; private set; } = -1;
 
         /// <summary>For tests: the computer plays for the guest.</summary>
         public bool ComputerPlaysForGuest { get; set; }
@@ -71,13 +79,15 @@ namespace Billiards.Online
 
         // --- Connecting ---
 
-        public void Host(MatchSettings settings)
+        /// <param name="inSameNetwork">With an address instead of a code. Needs no internet.</param>
+        public void Host(MatchSettings settings, bool inSameNetwork)
         {
             try
             {
                 hostSettings = settings;
                 hostSettings.ComputerPlaysPlayer2 = false;
-                Begin(TcpLink.Host(), true, OnlineState.WaitingForGuest);
+                IMatchLink newLink = inSameNetwork ? TcpLink.Host() : (IMatchLink)RelayLink.Host();
+                Begin(newLink, true, OnlineState.WaitingForGuest);
             }
             catch (SocketException)
             {
@@ -85,9 +95,11 @@ namespace Billiards.Online
             }
         }
 
-        public void Join(string address)
+        /// <param name="invitation">What the host sees on the screen: a code or an address.</param>
+        public void Join(string invitation)
         {
-            Begin(TcpLink.Join(address), false, OnlineState.Connecting);
+            IMatchLink newLink = RelayLink.TryReadCode(invitation, out string code) ? RelayLink.Join(code) : (IMatchLink)TcpLink.Join(invitation);
+            Begin(newLink, false, OnlineState.Connecting);
         }
 
         public void Leave()
@@ -99,6 +111,7 @@ namespace Billiards.Online
         {
             link?.Dispose();
             link = newLink;
+            Invitation = null;
             isHost = asHost;
             hasStarted = false;
             match = 0;
@@ -110,9 +123,13 @@ namespace Billiards.Online
 
         private void Close(string problem)
         {
+            if (problem != null) Debug.Log("Online match ended: " + problem);
             bool wasPlaying = State == OnlineState.Playing;
+            if (wasPlaying && problem == null) link?.Send(Message.Goodbye());
             link?.Dispose();
             link = null;
+            Ping = -1;
+            Invitation = null;
             waiting.Clear();
             remoteAim = null;
             game.RemotePlayer = -1;
@@ -134,6 +151,12 @@ namespace Billiards.Online
         {
             if (link == null) return;
 
+            link.Tick();
+            if (link.Invitation != Invitation)
+            {
+                Invitation = link.Invitation;
+                Changed?.Invoke();
+            }
             Receive();
             if (link != null && link.State == LinkState.Closed) Close(link.Problem);
             if (State != OnlineState.Playing) return;
@@ -141,6 +164,7 @@ namespace Billiards.Online
             CarryOutDecisions();
             SendAim();
             ShowRemoteAim();
+            MeasurePing();
         }
 
         private void Receive()
@@ -169,6 +193,15 @@ namespace Billiards.Online
                 case MessageKind.Decision:
                     (Decision decision, int number) = Message.ReadDecision(reader);
                     Take(decision, number);
+                    break;
+                case MessageKind.Goodbye:
+                    Close("Your friend has left the match.");
+                    break;
+                case MessageKind.Ping:
+                    link.Send(Message.Time(MessageKind.Pong, Message.ReadTime(reader)));
+                    break;
+                case MessageKind.Pong:
+                    Ping = Mathf.RoundToInt((Time.realtimeSinceStartup - Message.ReadTime(reader)) * 1000f);
                     break;
                 default:
                     throw new InvalidDataException("Unknown message");
@@ -233,6 +266,13 @@ namespace Billiards.Online
         private void OnStateChanged()
         {
             if (State == OnlineState.Playing && hasStarted && game.Stage == TurnStage.Menu) Close(null); // the player left
+        }
+
+        private void MeasurePing()
+        {
+            if (link == null || Time.unscaledTime < nextPing) return;
+            nextPing = Time.unscaledTime + PingSeconds;
+            link.Send(Message.Time(MessageKind.Ping, Time.realtimeSinceStartup));
         }
 
         // --- Watching each other aim ---

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Billiards.Core;
 using Billiards.Online;
 using UnityEngine;
@@ -18,7 +17,11 @@ namespace Billiards.Presentation
         private Dialog dialog;
         private Label statusLabel;
         private Label hostLabel;
+        private Label invitationLabel;
+        private VisualElement invitationRow;
+        private Button copyButton;
         private Button hostButton;
+        private Button hostNearButton;
         private Button joinButton;
         private Button backButton;
         private TextField addressField;
@@ -35,7 +38,11 @@ namespace Billiards.Presentation
             dialog = new Dialog(panel);
             statusLabel = panel.Q<Label>("onlineStatusLabel");
             hostLabel = panel.Q<Label>("hostLabel");
+            invitationRow = panel.Q<VisualElement>("invitationRow");
+            invitationLabel = panel.Q<Label>("invitationLabel");
+            copyButton = panel.Q<Button>("copyButton");
             hostButton = panel.Q<Button>("hostButton");
+            hostNearButton = panel.Q<Button>("hostNearButton");
             joinButton = panel.Q<Button>("joinButton");
             backButton = panel.Q<Button>("onlineBackButton");
             addressField = panel.Q<TextField>("addressField");
@@ -45,6 +52,8 @@ namespace Billiards.Presentation
 
             online.Changed += OnChanged;
             hostButton.clicked += HostOrStop;
+            hostNearButton.clicked += HostNear;
+            copyButton.clicked += Copy;
             joinButton.clicked += JoinOrStop;
             backButton.clicked += Close;
             Refresh();
@@ -54,6 +63,8 @@ namespace Billiards.Presentation
         {
             online.Changed -= OnChanged;
             hostButton.clicked -= HostOrStop;
+            hostNearButton.clicked -= HostNear;
+            copyButton.clicked -= Copy;
             joinButton.clicked -= JoinOrStop;
             backButton.clicked -= Close;
         }
@@ -88,7 +99,18 @@ namespace Billiards.Presentation
         private void HostOrStop()
         {
             if (IsWaiting) online.Leave();
-            else online.Host(settings);
+            else online.Host(settings, false);
+        }
+
+        private void HostNear()
+        {
+            online.Host(settings, true);
+        }
+
+        private void Copy()
+        {
+            GUIUtility.systemCopyBuffer = online.Invitation;
+            copyButton.text = "Copied";
         }
 
         private void JoinOrStop()
@@ -115,17 +137,19 @@ namespace Billiards.Presentation
             statusLabel.EnableInClassList("hidden", online.Problem == null);
             hostGroup.SetEnabled(!IsConnecting);
             joinGroup.SetEnabled(!IsWaiting);
-            hostButton.text = IsWaiting ? "Stop waiting" : "Host this match";
+            hostButton.text = IsWaiting ? "Stop waiting" : "Host with a code";
+            hostNearButton.EnableInClassList("hidden", IsWaiting);
             joinButton.text = IsConnecting ? "Cancel" : "Join";
-            hostLabel.text = IsWaiting
-                ? $"Waiting for your friend. They type: {AddressText()}"
-                : $"{MenuText.ModeName(settings)}, {MenuText.GameName(settings.Mode)}. Your friend joins with the address of this computer.";
+            hostLabel.text = HostText();
+            invitationRow.EnableInClassList("hidden", online.Invitation == null);
+            invitationLabel.text = online.Invitation ?? "";
+            copyButton.text = "Copy";
         }
 
-        private static string AddressText()
+        private string HostText()
         {
-            List<string> addresses = LocalAddress.Find();
-            return addresses.Count == 0 ? "no network found" : string.Join("  or  ", addresses);
+            if (!IsWaiting) return $"{MenuText.ModeName(settings)}, {MenuText.GameName(settings.Mode)}. Your friend joins with a short code, from anywhere.";
+            return online.Invitation == null ? "Getting a code..." : "Waiting for your friend. They type:";
         }
     }
 }

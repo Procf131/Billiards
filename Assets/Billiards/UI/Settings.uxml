@@ -14,7 +14,7 @@
             <ui:VisualElement name="settingsPages">
                 <ui:VisualElement class="wide-card__page">
                     <ui:VisualElement name="keyList" class="key-list" />
-                    <ui:Label text="Fixed: the mouse aims and the wheel zooms. The left button pulls the cue back, the right one cancels a shot or calls the pocket under the mouse. Esc goes back." class="fixed-keys" />
+                    <ui:Label text="Fixed: the mouse aims and the wheel zooms. The left button pulls the cue back, the right one cancels a shot or calls the pocket or ball under the mouse. Esc goes back." class="fixed-keys" />
                 </ui:VisualElement>
 
                 <ui:VisualElement class="wide-card__page hidden">
@@ -56,6 +56,23 @@
                                 </ui:VisualElement>
                             </ui:VisualElement>
                         </ui:VisualElement>
+                        <ui:VisualElement class="option-pair">
+                            <ui:VisualElement class="option-group option-pair__item">
+                                <ui:Label text="Shaking hand (realistic cueing)" class="option-group__label" />
+                                <ui:VisualElement name="shakingOptions" class="options">
+                                    <ui:Button text="Off" class="option" />
+                                    <ui:Button text="Light" class="option" />
+                                    <ui:Button text="Real" class="option" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement class="option-group option-pair__item">
+                                <ui:Label text="FPS and ping" class="option-group__label" />
+                                <ui:VisualElement name="statsOptions" class="options">
+                                    <ui:Button text="Hide" class="option" />
+                                    <ui:Button text="Show" class="option" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
                         <ui:VisualElement class="option-group">
                             <ui:Label text="Red zone on the cue ball where the tip slips (realistic cueing)" class="option-group__label" />
                             <ui:VisualElement name="miscueZoneOptions" class="options">
@@ -81,6 +98,14 @@
                                     <ui:Button text="Low" class="option" />
                                     <ui:Button text="Full" class="option" />
                                 </ui:VisualElement>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="option-group">
+                            <ui:Label text="Cue and cushion sound (click to hear it)" class="option-group__label" />
+                            <ui:VisualElement name="hitSoundOptions" class="options">
+                                <ui:Button text="Soft" class="option" />
+                                <ui:Button text="Crisp" class="option" />
+                                <ui:Button text="Deep" class="option" />
                             </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>

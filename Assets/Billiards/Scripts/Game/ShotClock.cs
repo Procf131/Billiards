@@ -21,6 +21,7 @@ namespace Billiards.Game
         private const float ChangeRate = 9f; // soft changes, so that it looks like hurrying and not like a jump
 
         private float slowMotionLeft;
+        private bool isStarting;
 
         /// <summary>1 = real time.</summary>
         public float Factor { get; private set; } = 1f;
@@ -29,15 +30,18 @@ namespace Billiards.Game
         {
             Factor = 1f;
             slowMotionLeft = 0f;
+            isStarting = true;
         }
 
-        /// <param name="hasHit">The cue ball has hit something. Up to there every shot runs in real time.</param>
+        /// <param name="hasHit">The cue ball has hit something. Up to there nothing is skipped.</param>
         /// <param name="fastestBall">In m/s.</param>
         /// <param name="isGreatMoment">Worth slow motion, whatever the game speed.</param>
         public void Tick(GameSpeed speed, bool hasHit, float fastestBall, bool isHurried, bool isGreatMoment, float deltaTime)
         {
             slowMotionLeft = isGreatMoment ? SlowMotionAfter : slowMotionLeft - deltaTime;
-            float wanted = hasHit ? FactorOf(speed, fastestBall) : 1f;
+            float wanted = FactorOf(speed, hasHit ? fastestBall : float.MaxValue);
+            if (isStarting) Factor = wanted; // a shot that gets faster on the way looks like a mistake
+            isStarting = false;
             if (isHurried) wanted = Mathf.Max(wanted, speed == GameSpeed.Blitz ? SkipRoll : Hurry);
             if (slowMotionLeft > 0f) wanted = SlowMotion;
             Factor = Mathf.Lerp(Factor, wanted, 1f - Mathf.Exp(-ChangeRate * deltaTime));

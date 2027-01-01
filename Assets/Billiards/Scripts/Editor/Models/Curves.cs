@@ -18,6 +18,25 @@ namespace Billiards.EditorTools
             return curve.ToArray();
         }
 
+        /// <summary>
+        /// Straight bones that only bend at the joints: three points for every joint in between, rounded over this
+        /// distance to both sides.
+        /// </summary>
+        public static Vector3[] Bones(Vector3[] joints, float rounding)
+        {
+            var points = new List<Vector3> { joints[0] };
+            for (int i = 1; i < joints.Length - 1; i++)
+            {
+                Vector3 before = joints[i] + (joints[i - 1] - joints[i]).normalized * rounding;
+                Vector3 after = joints[i] + (joints[i + 1] - joints[i]).normalized * rounding;
+                points.Add(before);
+                points.Add((before + after) * 0.25f + joints[i] * 0.5f);
+                points.Add(after);
+            }
+            points.Add(joints[joints.Length - 1]);
+            return points.ToArray();
+        }
+
         private static Vector3 Blend(Vector3 before, Vector3 from, Vector3 to, Vector3 after, float t)
         {
             return 0.5f * (2f * from + (to - before) * t

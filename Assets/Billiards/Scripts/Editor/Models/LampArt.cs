@@ -13,12 +13,15 @@ namespace Billiards.EditorTools
 
         private const float Bottom = 0.8f;
 
+        /// <summary>Metres between the three shades over a 7-foot and a 9-foot table.</summary>
+        public const float Spacing = 0.56f;
+        public const float BigSpacing = 0.74f;
+
         /// <summary>Pool: three shades on a brass bar.</summary>
-        public static void AddShades(MeshBuilder builder, Vector3 table, Vector3 along)
+        public static void AddShades(MeshBuilder builder, Vector3 table, Vector3 along, float spacing = Spacing)
         {
-            const float spacing = 0.56f;
             const float barHeight = Bottom + 0.27f;
-            const float barLength = 2f * spacing + 0.2f;
+            float barLength = 2f * spacing + 0.2f;
             Vector2[] shade =
             {
                 new Vector2(0.19f, 0f), new Vector2(0.192f, 0.012f), new Vector2(0.165f, 0.06f),

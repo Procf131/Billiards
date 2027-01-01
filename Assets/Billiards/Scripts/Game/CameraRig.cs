@@ -180,6 +180,8 @@ namespace Billiards.Game
                     return choice == ShotCamera.Above ? TopDownPose : shots.Pose(choice, framing, view.aspect, roomHalfSize);
                 case CameraMode.Menu:
                     return menu.At(Time.unscaledTime);
+                case CameraMode.Walk:
+                    return subject.Walker;
                 default:
                     return TopDownPose;
             }

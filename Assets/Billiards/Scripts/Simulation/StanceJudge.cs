@@ -11,25 +11,36 @@ namespace Billiards.Simulation
     {
         // --- Numbers to tune ---
 
-        /// <summary>What each bridge is good at. Beyond its tip limits, and beyond 1 with any hand, the tip slips.</summary>
+        /// <summary>
+        /// What each bridge is good at. Beyond its tip limits, and beyond 1 with any hand, the tip slips. A hand that
+        /// lies flat doesn't shake at all; on the fingertips or with the rest it does.
+        /// </summary>
         private static Limits LimitsOf(Bridge bridge)
         {
             switch (bridge)
             {
                 //                                   steady power  follow draw  side
-                case Bridge.Open:     return new Limits(0.90f, 0.85f, 0.85f, 1.15f, 1.05f);
-                case Bridge.HighOpen: return new Limits(0.80f, 0.75f, 1.15f, 0.70f, 1.00f);
+                case Bridge.Open:     return new Limits(1.00f, 0.85f, 0.85f, 1.15f, 1.05f);
+                case Bridge.HighOpen: return new Limits(0.85f, 0.75f, 1.15f, 0.70f, 1.00f);
                 case Bridge.Closed:   return new Limits(1.00f, 1.00f, 0.80f, 0.80f, 0.75f);
-                case Bridge.Rail:     return new Limits(0.85f, 0.85f, 1.05f, 0.90f, 0.90f);
+                case Bridge.Rail:     return new Limits(1.00f, 0.85f, 1.05f, 0.90f, 0.90f);
                 default:              return new Limits(0.65f, 0.50f, 0.80f, 0.55f, 0.50f); // rest
             }
         }
 
+        // From this far off centre on, a hand that is good at that spin is worth more than full power.
+        private const float SpinThatNeedsABridge = 0.3f;
+        private const float SideThatNeedsABridge = 0.5f;
+
         // Share that is left at the highest cue angle; nothing is lost up to the easy one. Degrees.
         private const float EasyElevation = 6f;
         private const float MaxElevation = 60f;
-        private const float RaisedSteadiness = 0.4f;
         private const float RaisedPower = 0.6f;
+        private const float LowTipElevation = 18f; // from here on the tip gets low from any hand
+
+        // The same for shaking: a cue that only clears the rail is still easy to hold.
+        private const float SteadyElevation = 14f;
+        private const float RaisedSteadiness = 0.4f;
 
         // With a ball or rail in the way the tip can't get low any more. Degrees: full draw up to the first angle,
         // next to none from the second one on.
@@ -38,15 +49,13 @@ namespace Billiards.Simulation
         private const float LastBitOfDraw = 0.05f;
 
         // Metres from the outer table edge to the bridge hand.
-        private const float StrongSideReach = 0.75f;
-        private const float WeakSideReach = 0.45f;
+        private const float StrongSideReach = 0.95f;
+        private const float WeakSideReach = 0.65f;
         private const float EasyShareOfReach = 0.8f;
         private const float StretchedSteadiness = 0.75f;
 
-        // Metres behind the cue ball. A hand on the cloth needs the first, a hand on the rail gets no further than the second.
+        // Metres behind the cue ball where the hand usually stands.
         private const float HandRoom = 0.20f;
-        private const float RailBridgeRange = 0.25f;
-        private const float LowBridgeMaxElevation = 12f;
 
         // The cue is never quite level: the back hand needs room above the rail.
         private const float LevelCue = 3f;
@@ -67,6 +76,25 @@ namespace Billiards.Simulation
                 Draw = draw;
                 Side = side;
             }
+        }
+
+        /// <summary>The hand that suits this tip position, as an experienced player would put it down without thinking.</summary>
+        public static Bridge BridgeFor(Vector2 tipOffset)
+        {
+            if (tipOffset.y > SpinThatNeedsABridge) return Bridge.HighOpen;
+            if (tipOffset.y < -SpinThatNeedsABridge || Mathf.Abs(tipOffset.x) > SideThatNeedsABridge) return Bridge.Open;
+            return Bridge.Closed;
+        }
+
+        /// <summary>What a bridge allows when nothing is in the way.</summary>
+        public static Stance TraitsOf(Bridge bridge)
+        {
+            Limits limits = LimitsOf(bridge);
+            return new Stance
+            {
+                Bridge = bridge, AvailableBridges = Bit(bridge), Steadiness = limits.Steadiness, MaxPower = limits.Power,
+                MaxFollow = limits.Follow, MaxDraw = limits.Draw, MaxSide = limits.Side
+            };
         }
 
         /// <param name="wanted">Bridge the player picked. The result may hold another one if that is impossible here.</param>
@@ -94,58 +122,62 @@ namespace Billiards.Simulation
             float forced = Mathf.Max(
                 CueClearance.AngleOverRail(cueBall, aim, 0f),
                 CueClearance.AngleOverBalls(table, aim, Vector2.zero, out _));
-            if (limitsApply) ApplyLimits(ref stance, cueBall, aim, rightHanded, forced, raisedTo);
+            if (limitsApply) ApplyLimits(ref stance, table, aim, rightHanded, forced, raisedTo);
 
             // Raising the butt by choice still lets the tip get low. Something in the way does not, in any mode.
             stance.MaxDraw *= Mathf.Lerp(1f, LastBitOfDraw, Mathf.InverseLerp(FullDrawElevation, NoDrawElevation, forced));
             return stance;
         }
 
-        private static void ApplyLimits(ref Stance stance, Vector2 cueBall, Vector2 aim, bool rightHanded,
+        private static void ApplyLimits(ref Stance stance, TableSimulation table, Vector2 aim, bool rightHanded,
             float forcedElevation, float raisedTo)
         {
+            Vector2 cueBall = table.GetBall(BallSet.Cue).Position;
             float strain = ReachStrain(cueBall - aim * HandRoom, aim, rightHanded, WeakSideReach);
             float strainWithEitherHand = ReachStrain(cueBall - aim * HandRoom, aim, rightHanded, StrongSideReach);
             if (strain > EasyShareOfReach)
                 stance.Problems |= strainWithEitherHand > EasyShareOfReach ? StanceProblem.LongReach : StanceProblem.WrongHand;
 
-            stance.AvailableBridges = FindBridges(CueClearance.DistanceToCushion(cueBall, aim, out _), forcedElevation, strain > 1f);
+            float cueAngle = Mathf.Max(LevelCue, forcedElevation, raisedTo);
+            if (strain > 1f) stance.Problems |= StanceProblem.OutOfReach;
+            stance.AvailableBridges = strain > 1f ? Bit(Bridge.Rest) : FindBridges(table, aim, rightHanded, cueAngle);
             stance.Bridge = PickBridge(stance);
 
             Limits limits = LimitsOf(stance.Bridge);
-            float raised = Mathf.InverseLerp(EasyElevation, MaxElevation, Mathf.Max(forcedElevation, raisedTo));
+            float raised = Mathf.InverseLerp(EasyElevation, MaxElevation, cueAngle);
+            float unsteady = Mathf.InverseLerp(SteadyElevation, MaxElevation, cueAngle);
             float stretched = stance.Bridge == Bridge.Rest ? 0f : Mathf.InverseLerp(EasyShareOfReach, 1f, strain);
 
-            stance.Steadiness = limits.Steadiness * Mathf.Lerp(1f, RaisedSteadiness, raised)
+            stance.Steadiness = limits.Steadiness * Mathf.Lerp(1f, RaisedSteadiness, unsteady)
                 * Mathf.Lerp(1f, StretchedSteadiness, stretched);
             stance.MaxPower = limits.Power * Mathf.Lerp(1f, RaisedPower, raised);
             stance.MaxFollow = limits.Follow;
-            stance.MaxDraw = limits.Draw;
+            stance.MaxDraw = Mathf.Max(limits.Draw, Mathf.Lerp(limits.Draw, 1f, Mathf.InverseLerp(EasyElevation, LowTipElevation, cueAngle)));
             stance.MaxSide = limits.Side;
         }
 
         // --- Bridges ---
 
-        private static int FindBridges(float roomBehind, float forcedElevation, bool isOutOfReach)
+        // A bridge is possible where the hand can stand: on the cloth or on the wood, next to all balls, and with the
+        // cue lying on it. So there is only a choice where it makes a difference.
+        private static int FindBridges(TableSimulation table, Vector2 aim, bool rightHanded, float elevation)
         {
-            if (isOutOfReach) return Bit(Bridge.Rest);
-
+            float slope = Mathf.Tan(elevation * Mathf.Deg2Rad);
             int bridges = 0;
-            if (roomBehind <= RailBridgeRange) bridges |= Bit(Bridge.Rail);
-            if (roomBehind >= HandRoom)
+            for (Bridge bridge = Bridge.Open; bridge < Bridge.Rest; bridge++)
             {
-                bridges |= Bit(Bridge.HighOpen);
-                if (forcedElevation <= LowBridgeMaxElevation) bridges |= Bit(Bridge.Open) | Bit(Bridge.Closed);
+                if (HandPlacement.Find(table, aim, Table.Spec.BallRadius, slope, bridge, rightHanded).IsGood) bridges |= Bit(bridge);
             }
-            return bridges;
+            return bridges != 0 ? bridges : Bit(Bridge.HighOpen); // fingertips find a place nearly everywhere
         }
 
         private static Bridge PickBridge(in Stance stance)
         {
             if (stance.IsAvailable(stance.Bridge)) return stance.Bridge;
             if (stance.IsAvailable(Bridge.Open)) return Bridge.Open;
+            if (stance.IsAvailable(Bridge.Rail)) return Bridge.Rail;
             if (stance.IsAvailable(Bridge.HighOpen)) return Bridge.HighOpen;
-            return stance.IsAvailable(Bridge.Rail) ? Bridge.Rail : Bridge.Rest;
+            return stance.IsAvailable(Bridge.Closed) ? Bridge.Closed : Bridge.Rest;
         }
 
         private static int Bit(Bridge bridge)

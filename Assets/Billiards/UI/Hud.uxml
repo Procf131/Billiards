@@ -10,6 +10,7 @@
     <ui:Template name="Records" src="Records.uxml" />
     <ui:Template name="Challenges" src="Challenges.uxml" />
     <ui:Template name="Online" src="Online.uxml" />
+    <ui:Template name="Guide" src="Guide.uxml" />
 
     <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
 
@@ -42,6 +43,24 @@
             <ui:VisualElement name="goalPanel" class="panel goal hidden" picking-mode="Ignore">
                 <ui:Label name="challengeNameLabel" class="goal__title" picking-mode="Ignore" />
                 <ui:Label name="challengeHintLabel" class="goal__text" picking-mode="Ignore" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="sandboxPanel" class="panel goal hidden" picking-mode="Ignore">
+                <ui:Label text="Sandbox" class="goal__title" picking-mode="Ignore" />
+                <ui:VisualElement name="sandboxTools" picking-mode="Ignore">
+                    <ui:VisualElement name="sandboxBalls" class="sandbox__balls" picking-mode="Ignore" />
+                    <ui:VisualElement class="sandbox__row" picking-mode="Ignore">
+                        <ui:Button name="sandboxRackButton" text="Rack 15" class="option" focusable="false" />
+                        <ui:Button name="sandboxClearButton" text="Clear" class="option" focusable="false" />
+                        <ui:Button name="sandboxTrickButton" text="Show me a trick" class="option" focusable="false" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Button name="sandboxRepeatButton" class="toggle sandbox__repeat" focusable="false">
+                    <ui:Label name="keyRestart" class="key" picking-mode="Ignore" />
+                    <ui:Label text="Same shot again" class="toggle__label" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Label name="sandboxHelp" class="goal__text sandbox__text" picking-mode="Ignore" />
+                <ui:Label name="sandboxReport" class="goal__text sandbox__text" picking-mode="Ignore" />
             </ui:VisualElement>
 
             <ui:VisualElement class="top-bar__center" picking-mode="Ignore">
@@ -79,6 +98,10 @@
                         <ui:Label name="keyPreviousPocket" class="key" picking-mode="Ignore" />
                         <ui:Label name="keyNextPocket" class="key" picking-mode="Ignore" />
                         <ui:Label name="callLabel" class="prompt__text" picking-mode="Ignore" />
+                        <ui:VisualElement name="callBall" class="prompt__more" picking-mode="Ignore">
+                            <ui:Label name="keyCallBall" class="key" picking-mode="Ignore" />
+                            <ui:Label name="callBallLabel" class="prompt__text" picking-mode="Ignore" />
+                        </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement name="movePrompt" class="panel prompt hidden" picking-mode="Ignore">
                         <ui:Label name="keyMoveCueBall" class="key" picking-mode="Ignore" />
@@ -86,6 +109,9 @@
                     </ui:VisualElement>
                     <ui:VisualElement name="stancePrompt" class="panel prompt prompt--text-only hidden" picking-mode="Ignore">
                         <ui:Label name="stanceLabel" class="prompt__text" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="raisedPrompt" class="panel prompt prompt--text-only hidden" picking-mode="Ignore">
+                        <ui:Label name="raisedLabel" class="prompt__text" picking-mode="Ignore" />
                     </ui:VisualElement>
                     <ui:VisualElement name="wildPrompt" class="panel prompt prompt--text-only hidden" picking-mode="Ignore">
                         <ui:Label name="wildLabel" class="prompt__text" picking-mode="Ignore" />
@@ -97,6 +123,22 @@
                     <ui:VisualElement name="shootPrompt" class="panel prompt hidden" picking-mode="Ignore">
                         <ui:Label text="LMB" class="key" picking-mode="Ignore" />
                         <ui:Label text="Pull back to shoot" class="prompt__text" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="walkPrompt" class="panel prompt hidden" picking-mode="Ignore">
+                        <ui:Label name="keyFollow" class="key" picking-mode="Ignore" />
+                        <ui:Label name="keySpinLeft" class="key" picking-mode="Ignore" />
+                        <ui:Label name="keyDraw" class="key" picking-mode="Ignore" />
+                        <ui:Label name="keySpinRight" class="key" picking-mode="Ignore" />
+                        <ui:Label text="Walk" class="prompt__text" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="bendPrompt" class="panel prompt hidden" picking-mode="Ignore">
+                        <ui:Label name="keyLowerCue" class="key" picking-mode="Ignore" />
+                        <ui:Label name="keyRaiseCue" class="key" picking-mode="Ignore" />
+                        <ui:Label text="Bend down, stand up" class="prompt__text" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="aimTherePrompt" class="panel prompt hidden" picking-mode="Ignore">
+                        <ui:Label text="LMB" class="key" picking-mode="Ignore" />
+                        <ui:Label text="Aim where you look" class="prompt__text" picking-mode="Ignore" />
                     </ui:VisualElement>
                     <ui:VisualElement name="lookPrompt" class="panel prompt hidden" picking-mode="Ignore">
                         <ui:Label name="keyLook" class="key" picking-mode="Ignore" />
@@ -145,6 +187,7 @@
         </ui:VisualElement>
 
         <ui:VisualElement class="hud__table-area" picking-mode="Ignore" />
+        <ui:VisualElement name="walkDot" class="walk-dot hidden" picking-mode="Ignore" />
 
         <ui:VisualElement name="bottomBar" class="bottom-bar on-picture hidden" picking-mode="Ignore">
             <Billiards.Presentation.Fade from="Bottom" class="shade shade--bottom" />
@@ -160,13 +203,17 @@
                     <ui:Label name="keyNextBridge" class="key" picking-mode="Ignore" />
                     <ui:VisualElement name="bridgeButtons" class="bridges__row" picking-mode="Ignore" />
                     <ui:Label name="bridgeLabel" class="bridges__name" picking-mode="Ignore" />
-                    <ui:Label name="elevationLabel" class="bridges__angle" picking-mode="Ignore" />
+                    <ui:Label name="bridgeTraits" class="bridges__traits" picking-mode="Ignore" />
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="bottom-bar__center" picking-mode="Ignore">
                 <ui:Button name="viewButton" class="toggle" focusable="false">
                     <ui:Label name="keySwitchView" class="key" picking-mode="Ignore" />
                     <ui:Label name="viewLabel" class="toggle__label" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="walkButton" class="toggle" focusable="false">
+                    <ui:Label name="keyWalk" class="key" picking-mode="Ignore" />
+                    <ui:Label name="walkLabel" class="toggle__label" picking-mode="Ignore" />
                 </ui:Button>
                 <ui:VisualElement name="peekHint" class="panel prompt hidden" picking-mode="Ignore">
                     <ui:Label name="keyPeek" class="key" picking-mode="Ignore" />
@@ -188,12 +235,21 @@
                     <ui:Label name="keyRestart" class="key" picking-mode="Ignore" />
                     <ui:Label text="Restart" class="toggle__label" picking-mode="Ignore" />
                 </ui:Button>
+                <ui:Button name="helpButton" class="toggle" focusable="false">
+                    <ui:Label name="keyGuide" class="key" picking-mode="Ignore" />
+                    <ui:Label text="Help" class="toggle__label" picking-mode="Ignore" />
+                </ui:Button>
                 <ui:Button name="pauseButton" class="toggle" focusable="false">
                     <ui:Label text="Esc" class="key" picking-mode="Ignore" />
                     <ui:Label text="Pause" class="toggle__label" picking-mode="Ignore" />
                 </ui:Button>
             </ui:VisualElement>
             <ui:VisualElement class="bottom-bar__side bottom-bar__side--right" picking-mode="Ignore">
+                <ui:VisualElement name="angleHint" class="panel spin-hint hidden" picking-mode="Ignore">
+                    <ui:Label name="keyRaiseCue" class="key" picking-mode="Ignore" />
+                    <ui:Label name="keyLowerCue" class="key" picking-mode="Ignore" />
+                    <ui:Label name="angleLabel" class="prompt__text" picking-mode="Ignore" />
+                </ui:VisualElement>
                 <ui:VisualElement name="spinHint" class="panel spin-hint hidden" picking-mode="Ignore">
                     <ui:Label name="keyFollow" class="key" picking-mode="Ignore" />
                     <ui:Label name="keySpinLeft" class="key" picking-mode="Ignore" />
@@ -204,6 +260,8 @@
                 <ui:VisualElement name="spinHolder" picking-mode="Ignore" />
             </ui:VisualElement>
         </ui:VisualElement>
+
+        <ui:Label name="statsLabel" class="stats hidden" picking-mode="Ignore" />
 
         <ui:VisualElement name="perkRow" class="perk-row on-picture hidden" picking-mode="Ignore" />
         <ui:VisualElement name="trickCard" class="panel trick-card hidden" picking-mode="Ignore">
@@ -281,6 +339,7 @@
                     <ui:Label text="Esc" class="key key--on-accent" picking-mode="Ignore" />
                 </ui:Button>
                 <ui:Button name="pauseSettingsButton" text="Settings" class="action" />
+                <ui:Button name="pauseGuideButton" text="How to play" class="action" />
                 <ui:Button name="restartButton" text="Restart match" class="action" />
                 <ui:Button name="pauseMenuButton" text="Main menu" class="action" />
                 <ui:Button name="pauseQuitButton" text="Quit" class="action" />
@@ -292,5 +351,6 @@
         <ui:Instance template="Challenges" class="screen" picking-mode="Ignore" />
         <ui:Instance template="Online" class="screen" picking-mode="Ignore" />
         <ui:Instance template="Settings" class="screen" picking-mode="Ignore" />
+        <ui:Instance template="Guide" class="screen" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

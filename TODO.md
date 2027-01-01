@@ -2,10 +2,73 @@
 
 Roughly in the order that makes sense: each step uses what the one before it built.
 
+## 00. From playing alone (recording of 1 January 2027, 18:48, 22 minutes, in English)
+Everything here is built. What still needs a human: **do the hands look right, and which hit sound is best?** Both can't be tested by a
+program. If the hands still look wrong, the next step is a ready-made hand model with bones, not another round of numbers.
+
+**1. Hands (the biggest complaint in BOTH recordings)**
+- [x] 3:19, 4:45, 14:48, 18:17 Every shape looks wrong: fingers too long, closed bridge silly, "alien fingers".
+- [x] 6:57, 9:02, 11:58 The hand hangs in the air at the rail. It is attached to the cue instead of standing on the table: fingertips have to touch
+      wood or cloth, like a tent (`HandPlacement` ignores the height of the rail, `BridgeHandView` hangs the hand on the cue).
+- [x] 3:28, 16:01 Cue and fingers go through each other; with the view turned all the way to the side it gets worse.
+- [x] 17:35 No hand at all with relaxed cueing.
+
+**2. Bridges have to mean something**
+- [x] 5:34 "High bridge" looks and works like the rail bridge there. Only offer a choice where there is one.
+- [x] 6:05, 10:00 No wobble on a hand that lies firmly. Only on fingertips, at full stretch or with a steep cue.
+- [x] 9:35, 13:10 Show what each one does in numbers (spin, power, steadiness). Today the closed one is simply always best.
+
+**3. Sounds**
+- [x] 2:51, 11:09, 14:12 Cue and cushion still sound like a drum. Softer, and a few versions to choose from. Cushions are still generated.
+
+**4. Small things**
+- [x] 8:01 Call the ball as well as the pocket, also for combinations (green hits yellow, yellow drops), like ShootersPool.
+- [x] 7:42 The table feels tiny: it is a 7-foot one. Offer 9 feet.
+- [x] 2:38 The guide while playing, not only in the menus. 1:19 More detail in the menu explanations.
+- [x] 0:13 The shade of the menu does not reach far enough, text sticks out. 0:28 Balls flicker in the menu.
+- [x] 0:30 "8-ball, 9-ball and snooker" under the logo is useless. 0:45 The table in the menu should change with the game.
+- [x] 9:14, 9:23 "What is safety?" is still not clear.
+
+**5. Next big ones**
+- [x] 14:20 **Sandbox**: place balls, try every spin and angle, and use it to test the game.
+- [x] 15:25, 18:37, 19:15, 20:55 **First-person controller**: walk around the table and look from behind any ball, then come back to the shot.
+- [x] 14:52 Learn trick shots: pick a ball, and the help shows how it could go.
+- [ ] The sandbox only has the two pool tables. Snooker needs its own balls in the panel. A "zone" is not decided yet.
+- [ ] Walking: the other player sees nobody walk. Sitting down on a stool to watch would be a small next step.
+
+## 0. From the first match with a friend (recording of 1 January 2027, 36 minutes)
+Times are minutes in the recording. Played with the version before the guide and the arching hand.
+
+**Annoying, and small to fix**
+- [x] 3:52, 18:33, 18:50 The hand vanishes at the rail. It is switched off together with the cue when that fades (`BridgeHandView`, CueVisibility).
+- [x] 3:05, 11:09 Balls fly off the table too easily. A cue that the rail forces up makes a hard shot hop, although nobody wanted a jump.
+- [x] 24:22, 26:36 Every hand except the closed one shakes too much. Calm it down a lot, and add a switch. (`CueSway`, `StanceJudge.LimitsOf`)
+- [x] 10:11 No frame limit (vSyncCount is 0): 270 frames per second and a graphics card at 100%, also in the menu. Add a limit and a counter for
+      frames and ping.
+- [x] 23:44, 27:09 Nobody notices which ball dropped, or why. Say it: "Yellow 1 potted", "pulled in by the magnet".
+- [x] 36:05 "The connection was lost" although the friend left on purpose. Say goodbye before closing.
+- [x] 14:24 In Fast, a soft shot starts slowly and then speeds up. Keep one speed for the whole shot.
+- [x] 2:49, 6:58 Thumb and index finger still bend strangely.
+
+**Bigger**
+- [ ] 12:24, 14:44, 15:06, 30:17 Trick play: find really crazy paths, and find something far more often. (Picking the ball works: call it first.)
+- [ ] 25:30 More special balls than normal ones if you like: a setting for how many.
+- [ ] 17:16 The host changes mode and rules without a new code.
+- [ ] 27:40 Help for each player separately, for example lines only for the beginner.
+- [x] 8:50 Recorded sounds instead of generated ones. Only ball on ball is good as it is.
+- [ ] 11:24 The HUD is fine but has no style of its own. 15:36 Light and camera movement look generated too: pick one art style (comic?) and
+      build light, colours, HUD and camera around it.
+
+**Ideas**
+- [ ] 9:34 Random events that nobody expects: a tiger shows up and every ball rolls into a pocket.
+- [ ] 9:45 A mode where the eight on the break sets off something big.
+- [ ] 5:58, 17:45 Something to do while the other one plays: walk around, darts, or look through their eyes.
+
+**Liked, don't touch:** the dots on the cushions (14:02), ball on ball (8:58), the magnet (21:05), cameras to choose from (23:16), fast forward (17:54).
+
 ## 1. Online play with a friend
 - [x] Host and join with an address: same network, a virtual private network, or an open port (7787).
-- [ ] **Join codes instead of addresses**, so that it works from any network. Needs the project linked to a Unity account and the package
-      `com.unity.services.multiplayer`. In the code it is one new `IMatchLink`.
+- [x] Join codes through Unity's servers, so that it works from any network.
 - [ ] Coming back into a match after the connection broke. Today it ends.
 - [ ] Names and a short text chat.
 
@@ -28,16 +91,16 @@ Roughly in the order that makes sense: each step uses what the one before it bui
       the night is over. 20-30 minutes per run, no grinding between runs.
 
 ## 5. Sandbox
-- [ ] Pick a table and a zone, place balls anywhere, and shoot however you like: no rules, no turns, every help free.
-      `TableSimulation.PlaceBall` and the free placing of the white are already there. This is also most of the level editor above.
-- [ ] Decide first what a zone is: a different room, or a marked area of the table to practise in.
+- [x] Place balls anywhere and shoot however you like: no rules, no turns, free trick cards, and every shot again from the same position.
+- [ ] Save a position under a name. This is also most of the level editor above.
+- [ ] Decide what a zone is: a different room, or a marked area of the table to practise in.
 
 ## 6. Later
 - [ ] **Everybody shoots at once**: each player has a cue ball and nobody waits. Fun with friends, but needs its own rules.
 - [ ] **Differently shaped tables**: L, hexagon, round, with obstacles. Needs an outline made of a list of corners instead of six
       mirrored cushions.
 - [ ] **Over-the-shoulder view**: needs player characters with an aiming pose.
-- [ ] **Things to do while waiting**, with a first-person controller: walk around, darts, jukebox, arcade machine.
+- [ ] **Things to do while waiting**: walking around works (`Game/Walker.cs`), so next darts, a jukebox or an arcade machine.
 - [ ] **Career**: opponents with their own style and table (the bank-shot wizard, the speed demon).
 
 ## What other games do (looked up on 1 January 2027, Steam store pages)
@@ -57,8 +120,8 @@ Roughly in the order that makes sense: each step uses what the one before it bui
       not affected (0 of 144).
 
 ## Known limits of the picture
-- [ ] The bridge hand is the heaviest model (95,000 triangles, five poses). `Cell` in `Editor/Models/HandArt.cs` makes it lighter.
+- [ ] The bridge hand is the heaviest model (about 95,000 triangles, six poses). `Cell` in `Editor/Models/HandArt.cs` makes it lighter.
 - [ ] Bar stools and lamps in the background are very simple shapes.
 
 ## Code
-- [ ] `GameController` has about 520 lines. The next thing to move out is buying help and the trick cards.
+- [ ] `GameController` has about 850 lines, which is too much. Move out first: buying help and the trick cards, then walking and the sandbox.

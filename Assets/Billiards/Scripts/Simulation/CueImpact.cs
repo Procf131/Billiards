@@ -22,6 +22,10 @@ namespace Billiards.Simulation
         // A slipping tip leaves the ball early.
         private const float MiscueSpeed = 0.35f;
 
+        // Degrees: no hop up to the first angle, a full one from the second on.
+        private const float FlatShot = 12f;
+        private const float JumpShot = 28f;
+
         /// <summary>True if the tip hits too far off centre and slips: a weak hit that leaves the aim line.</summary>
         public static bool IsMiscue(in CueStrike strike)
         {
@@ -83,11 +87,18 @@ namespace Billiards.Simulation
 
             ball.Velocity = Rotate(TableSpace.ToTable(push), p.Squirt * strike.TipOffset.x);
             ball.AngularVelocity = Vector3.Cross(contact, push) * BallMotion.InverseInertia;
-            if (push.y < 0f) BallFlight.Bounce(ref ball, -push.y, p);
+            if (push.y < 0f) BallFlight.Bounce(ref ball, -push.y * (p.FullHops ? 1f : ShareOfHop(strike.Elevation)), p);
             else ball.RiseSpeed = push.y; // a low miscue scoops the ball up
 
             bool tipIsPast = IsMiscue(strike);
             return tipIsPast ? default : new FollowThrough(BallFlight.Centre(ball) + contact, cue, strike);
+        }
+
+        // A real ball hops at every angle. But the rail forces the cue up all the time, and a hard shot that leaves the
+        // table although nobody wanted a jump is no fun. So only a cue that was clearly raised lifts the ball.
+        private static float ShareOfHop(float elevation)
+        {
+            return Mathf.InverseLerp(FlatShot, JumpShot, elevation);
         }
 
         /// <summary>Where the tip touches the ball, measured from the ball's centre.</summary>

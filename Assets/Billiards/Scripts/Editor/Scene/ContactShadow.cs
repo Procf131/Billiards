@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 namespace Billiards.EditorTools
 {
     /// <summary>
-    /// The dark spot under a ball. Shadow maps are too coarse for the last few millimetres around the contact
+    /// The dark spot under a ball or a fingertip. Shadow maps are too coarse for the last few millimetres around the contact
     /// point, so this is a flat picture of how much light a sphere takes away from the cloth it stands on.
     /// </summary>
     internal static class ContactShadow
@@ -17,13 +17,20 @@ namespace Billiards.EditorTools
 
         public static GameObject AddTo(GameObject ball)
         {
+            GameObject quad = Create(ball.transform, Table.Spec.BallRadius);
+            quad.transform.localPosition = Vector3.down * (Table.Spec.BallRadius - HeightAboveCloth);
+            return quad;
+        }
+
+        /// <param name="radius">Of the round thing that touches the table.</param>
+        public static GameObject Create(Transform parent, float radius)
+        {
             GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
             Object.DestroyImmediate(quad.GetComponent<Collider>());
             quad.name = "Contact Shadow";
-            quad.transform.SetParent(ball.transform);
-            quad.transform.SetLocalPositionAndRotation(
-                Vector3.down * (Table.Spec.BallRadius - HeightAboveCloth), Quaternion.Euler(90f, 0f, 0f));
-            quad.transform.localScale = Vector3.one * (2f * SizeInRadii * Table.Spec.BallRadius);
+            quad.transform.SetParent(parent);
+            quad.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.Euler(90f, 0f, 0f));
+            quad.transform.localScale = Vector3.one * (2f * SizeInRadii * radius);
 
             var renderer = quad.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = LoadMaterial();

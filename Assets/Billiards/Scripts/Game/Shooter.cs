@@ -31,7 +31,6 @@ namespace Billiards.Game
 
         // Each player decides for their own turns.
         private readonly bool[] linesHidden = new bool[2];
-        private readonly Bridge[] bridges = { Bridge.Open, Bridge.Open };
 
         private MatchSession match;
 
@@ -73,7 +72,7 @@ namespace Billiards.Game
             get
             {
                 if (!match.Settings.RealisticCue || match.Has(Perk.SteadyHand)) return 0f;
-                float wander = Mathf.Max(0.001f, CueSway.WanderOf(stroke.Stance.Steadiness));
+                float wander = Mathf.Max(0.001f, CueSway.WanderOf(Steadiness));
                 return Mathf.InverseLerp(stroke.SlipLimit - wander, stroke.SlipLimit + wander, stroke.Tip.magnitude);
             }
         }
@@ -95,7 +94,6 @@ namespace Billiards.Game
             set
             {
                 stroke.Bridge = value;
-                bridges[Player] = value;
                 JudgeStance();
                 Changed?.Invoke();
             }
@@ -114,6 +112,9 @@ namespace Billiards.Game
 
         private int Player => match.Snapshot.CurrentPlayer;
         private Vector2 CueBall => match.Balls.GetBall(BallSet.Cue).Position;
+
+        // The player decides how much of an unsteady hand they want to feel.
+        private float Steadiness => Mathf.Lerp(1f, stroke.Stance.Steadiness, PlayerOptions.Shaking);
 
         private bool UsesLines => LinesVisible && match.Settings.AimAid != AimAid.Off;
 
@@ -134,7 +135,6 @@ namespace Billiards.Game
             tricks.Stop(); // not earlier: the trick has to be known until its shot was judged
             pocketCall.BeginTurn(match.Snapshot, match.Settings.Calls);
             stroke.Reset();
-            stroke.Bridge = bridges[Player];
         }
 
         public void BeginAiming()
@@ -207,9 +207,9 @@ namespace Billiards.Game
             ShotCall before = Call;
             AimPrediction aim = AimPredictor.Predict(match.Balls, stroke.Direction);
             AimedBall = aim.Hit == AimHit.Ball ? aim.BallId : -1;
-            callControls.Tick(match.Balls, aim, stroke.Direction, view, pointerBlocked);
+            callControls.Tick(match.Balls, aim, stroke.Direction, view, pointerBlocked, match.Rules.IsLegalFirstContact);
 
-            bool changed = Call.PocketIndex != before.PocketIndex || Call.Safety != before.Safety || Call.PushOut != before.PushOut;
+            bool changed = Call.PocketIndex != before.PocketIndex || Call.BallId != before.BallId || Call.Safety != before.Safety || Call.PushOut != before.PushOut;
             if (changed) Changed?.Invoke();
         }
 
@@ -230,7 +230,7 @@ namespace Billiards.Game
             float power = 0f;
             bool isReleased = !isLooking && input.Tick(CueBall, view, pointerBlocked, out power);
             stroke.NeverSlips = match.Has(Perk.SteadyHand);
-            if (input.IsPulling) sway.Tick(stroke.NeverSlips ? 1f : stroke.Stance.Steadiness, deltaTime);
+            if (input.IsPulling) sway.Tick(stroke.NeverSlips ? 1f : Steadiness, deltaTime);
             else if (!isReleased) sway.Reset(); // a released shot goes exactly where the cue was last seen
             stroke.TipWander = sway.TipWander;
 
@@ -276,6 +276,27 @@ namespace Billiards.Game
             if (!isSameCall) SetCall(aim.Call);
         }
 
+        /// <summary>Points the cue at a place on the table.</summary>
+        public void AimAtPoint(Vector2 point)
+        {
+            Vector2 direction = point - CueBall;
+            if (direction.magnitude < Table.Spec.BallRadius) return;
+            AimAt(direction.normalized);
+            LookDirection = stroke.Direction;
+            input.TakeAim(stroke.Direction);
+        }
+
+        /// <summary>Sets everything up as it was for this shot, except for the power.</summary>
+        public void Repeat(PlayedShot shot)
+        {
+            AimAt(shot.Strike.Direction);
+            LookDirection = stroke.Direction;
+            input.TakeAim(stroke.Direction);
+            stroke.Tip = shot.Strike.TipOffset;
+            JudgeStance(); // a low tip can need a steeper cue
+            stroke.RaiseTo(shot.CueElevation);
+        }
+
         public void SetCall(ShotCall call)
         {
             pocketCall.Set(call);
@@ -299,7 +320,7 @@ namespace Billiards.Game
 
         private void SetUpTrick(SuggestedShot trick)
         {
-            pocketCall.Set(new ShotCall { PocketIndex = trick.PocketIndex }); // dropped if nothing has to be called
+            pocketCall.Set(new ShotCall { BallId = -1, PocketIndex = trick.PocketIndex }); // dropped if nothing has to be called
             stroke.RaiseTo(trick.Strike.Elevation);
             foreach (Bridge bridge in Enum.GetValues(typeof(Bridge)))
             {

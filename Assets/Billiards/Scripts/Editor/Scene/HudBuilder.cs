@@ -37,6 +37,7 @@ namespace Billiards.EditorTools
             Add<ShotControls>(hud, document, game);
             Add<SpinControl>(hud, document, game);
             Add<BridgePicker>(hud, document, game);
+            Add<SandboxPanel>(hud, document, game);
             Add<ChoicePanel>(hud, document, game);
             Add<HudPointer>(hud, document, game);
             Add<KeyCaps>(hud, document);
@@ -65,8 +66,12 @@ namespace Billiards.EditorTools
             Wiring.Set(records, "keeper", keeper);
 
             var toast = Add<ToastView>(hud, document, game);
-            SettingsPanel settings = BuildSettings(hud, document, toast);
-            Wiring.Set(Add<PauseMenu>(hud, document, game), "settings", settings);
+            SettingsPanel settings = BuildSettings(hud, document, toast, sounds);
+            var guide = Add<GuidePanel>(hud, document);
+            Add<CueAngleHint>(hud, document, game);
+            var pause = Add<PauseMenu>(hud, document, game);
+            Wiring.Set(pause, "settings", settings);
+            Wiring.Set(pause, "guide", guide);
             var menu = Add<MainMenu>(hud, document, game);
             Wiring.Set(menu, "settings", settings);
             Wiring.Set(menu, "records", records);
@@ -75,6 +80,8 @@ namespace Billiards.EditorTools
             var online = Add<OnlinePanel>(hud, document);
             Wiring.Set(online, "online", Object.FindFirstObjectByType<OnlineMatch>());
             Wiring.Set(menu, "online", online);
+            Wiring.Set(Add<FrameStats>(hud, document, game), "online", Object.FindFirstObjectByType<OnlineMatch>());
+            Wiring.Set(menu, "guide", guide);
             return toast;
         }
 
@@ -93,7 +100,7 @@ namespace Billiards.EditorTools
             return menu;
         }
 
-        private static SettingsPanel BuildSettings(GameObject hud, UIDocument document, ToastView toast)
+        private static SettingsPanel BuildSettings(GameObject hud, UIDocument document, ToastView toast, SoundPlayer sounds)
         {
             var keys = Add<KeySettings>(hud, document);
             Add<PlaySettings>(hud, document);
@@ -105,6 +112,7 @@ namespace Billiards.EditorTools
             var sound = Add<SoundControls>(hud, document);
             Wiring.Set(sound, "toast", toast);
             Wiring.Set(sound, "keySettings", keys);
+            Wiring.Set(sound, "player", sounds);
 
             var panel = Add<SettingsPanel>(hud, document);
             Wiring.Set(panel, "keySettings", keys);

@@ -1,33 +1,39 @@
 using Billiards.Core;
+using Billiards.Simulation;
 using UnityEngine;
 
 namespace Billiards.Game
 {
     /// <summary>
-    /// Puts the bridge hand under the cue in the low view. The hand stays where it is while the cue slides back
-    /// and forth on it, so its place follows from the line of the cue and the cue ball, not from the tip.
+    /// Shows the bridge hand in the low view. The hand stands on the cloth or on the wood, where HandPlacement finds
+    /// room for it, and the cue lies on the hand. It stays there while the cue slides back and forth.
     /// </summary>
     public sealed class BridgeHandView : MonoBehaviour
     {
-        // Distance from the cue ball to the hand, in metres; further back the cue would wobble in real life.
-        private const float MaxDistance = 0.32f;
-        private const float RailHeight = 0.048f;
-        private const float HandLength = 0.06f; // needs this much cloth in front of the cushion
+        /// <summary>The child of a hand that is its arm. It turns around the wrist.</summary>
+        public const string ArmName = "Arm";
+
         private const float HideAboveHeight = 0.9f; // from above it would only cover the table
+        private const float MostAir = 0.03f; // no hand reaches up to a cue that runs higher than this above it
+        private const float ShadowHeight = 0.0012f; // just above the cloth, so that the two don't flicker
+
+        // The rest stands at least this far behind the cue ball and holds the cue this high.
+        private const float ClosestRest = 0.165f;
+        private const float FurthestRest = 0.32f;
+        private const float RestHeight = 0.056f;
 
         [SerializeField] private GameController game;
-        [SerializeField] private Transform cue;
+        [SerializeField] private CueView cue;
         [Tooltip("One child per value of the Bridge enum, in the same order.")]
         [SerializeField] private GameObject[] poses;
-
-        // Closest to the cue ball for each pose, in the order of Bridge. The fingertips stay a ball's width behind
-        // it, and a pose that stands higher stays further back, so that it never hides the ball.
-        private readonly float[] minDistances = { 0.165f, 0.2f, 0.2f, 0.24f, 0.165f };
-
-        // Height of the cue's axis above the surface that each pose was modelled for, in the order of Bridge.
-        private readonly float[] axisHeights = { 0.048f, 0.066f, 0.052f, 0.0125f, 0.056f };
+        [Tooltip("The high bridge for a steep cue.")]
+        [SerializeField] private GameObject steepPose;
+        [Tooltip("Dark spots where the fingertips touch. Without them the hand seems to float.")]
+        [SerializeField] private Transform[] tipShadows;
 
         private Transform view;
+        private Vector3 carrier; // the point that carries the cue
+        private bool carriesCue;
 
         private void Awake()
         {
@@ -36,69 +42,74 @@ namespace Billiards.Game
 
         private void LateUpdate()
         {
+            // With relaxed cueing the bridge changes nothing, so there is no hand either.
             bool isVisible = cue.gameObject.activeInHierarchy && view.position.y < HideAboveHeight
-                && PlayerOptions.ShowHand && game.CueVisibility > 0.5f; // it goes when the cue fades
-            if (isVisible && game.Stage == TurnStage.Aiming) Place();
-            if (!isVisible || game.Stage == TurnStage.PlacingCueBall) Show(null);
+                && PlayerOptions.ShowHand && game.Settings.RealisticCue && game.Stage != TurnStage.PlacingCueBall;
+            if (!isVisible)
+            {
+                carriesCue = false;
+                Show(null);
+                return;
+            }
+
+            if (game.Stage == TurnStage.Aiming) Place();
+            if (carriesCue) cue.LieOn(carrier);
         }
 
         private void Place()
         {
-            Vector2 cueBall = game.GetBall(BallSet.Cue).Position;
-            Vector2 backwards = -TableSpace.ToTable(cue.forward).normalized;
-            float slope = -cue.forward.y / new Vector2(cue.forward.x, cue.forward.z).magnitude;
-            float heightAtBall = cue.position.y - Vector2.Distance(cueBall, TableSpace.ToTable(cue.position)) * slope;
-
-            Bridge bridge = game.Stance.Bridge;
-            float distance = DistanceFor(bridge, heightAtBall, slope, 0f);
-            if (bridge == Bridge.Rail || !FitsOnCloth(cueBall + backwards * distance))
+            bool isRest = game.Stance.Bridge == Bridge.Rest;
+            HandPlace place = isRest ? PlaceForRest() : game.PlaceForHand(cue.HeightAtBall, cue.Slope);
+            carriesCue = isRest || place.IsFree && place.Gap < MostAir;
+            if (!carriesCue)
             {
-                bridge = Bridge.Rail;
-                distance = Mathf.Clamp(
-                    DistanceFor(bridge, heightAtBall, slope, RailHeight),
-                    DistanceToWood(cueBall, backwards, 0.35f),
-                    DistanceToWood(cueBall, backwards, 0.95f));
+                Show(null);
+                return;
             }
 
-            float axis = heightAtBall + distance * slope;
-            transform.SetPositionAndRotation(
-                TableSpace.ToWorld(cueBall + backwards * distance, axis - axisHeights[(int)bridge]),
-                Quaternion.LookRotation(TableSpace.ToWorld(-backwards)));
+            Vector2 forward = game.AimDirection;
+            var right = new Vector2(forward.y, -forward.x);
+            // For side spin the hand moves over, so that the cue keeps its direction.
+            Vector2 spot = game.GetBall(BallSet.Cue).Position - forward * place.Distance + right * cue.SideOffset;
+            float axis = cue.HeightAtBall + place.Distance * cue.Slope;
+            carrier = TableSpace.ToWorld(spot, axis - Mathf.Min(0f, place.Gap));
+
+            Quaternion rotation = Quaternion.LookRotation(TableSpace.ToWorld(forward)) * Quaternion.Euler(place.Tilt, 0f, 0f);
+            Vector3 up = rotation * Vector3.up * (isRest ? RestHeight : place.CueHeight);
+            transform.SetPositionAndRotation(TableSpace.ToWorld(spot, axis - place.Gap) - up, rotation);
             transform.localScale = new Vector3(PlayerOptions.LeftHanded ? -1f : 1f, 1f, 1f);
-            Show(poses[(int)bridge]);
+
+            GameObject pose = !isRest && place.IsSteep ? steepPose : poses[(int)game.Stance.Bridge];
+            Show(pose);
+            if (isRest) return;
+            PlaceShadows(place);
+            pose.transform.Find(ArmName).localRotation = Quaternion.Euler(-place.Tilt, 0f, 0f); // the wrist bends, the arm stays low
         }
 
-        /// <summary>Where the cue has just the height that this pose holds it at.</summary>
-        private float DistanceFor(Bridge bridge, float heightAtBall, float slope, float surface)
+        private void PlaceShadows(in HandPlace place)
         {
-            float wanted = surface + axisHeights[(int)bridge] - heightAtBall;
-            return Mathf.Clamp(wanted / Mathf.Max(slope, 0.01f), minDistances[(int)bridge], MaxDistance);
+            for (int i = 0; i < tipShadows.Length; i++)
+            {
+                tipShadows[i].gameObject.SetActive(i < place.Tips.Count);
+                if (i >= place.Tips.Count) continue;
+                Vector3 tip = transform.TransformPoint(place.Tips[i]);
+                tipShadows[i].SetPositionAndRotation(new Vector3(tip.x, place.Surface + ShadowHeight, tip.z), Quaternion.Euler(90f, 0f, 0f));
+            }
         }
 
-        private static bool FitsOnCloth(Vector2 point)
+        /// <summary>The stick with the holder goes where the cue has just the right height for it.</summary>
+        private HandPlace PlaceForRest()
         {
-            return Mathf.Abs(point.x) < Table.Spec.HalfLength - HandLength
-                && Mathf.Abs(point.y) < Table.Spec.HalfWidth - HandLength;
-        }
-
-        /// <summary>Along the cue to a point on the wooden rail.</summary>
-        /// <param name="across">0 = at the cushion, 1 = at the outer edge.</param>
-        private static float DistanceToWood(Vector2 from, Vector2 direction, float across)
-        {
-            float beyondNose = Table.Spec.CushionDepth + Table.Spec.RailWidth * across;
-            float x = DistanceOnAxis(from.x, direction.x, Table.Spec.HalfLength + beyondNose);
-            float y = DistanceOnAxis(from.y, direction.y, Table.Spec.HalfWidth + beyondNose);
-            return Mathf.Min(x, y);
-        }
-
-        private static float DistanceOnAxis(float from, float direction, float edge)
-        {
-            return Mathf.Abs(direction) < 0.001f ? float.PositiveInfinity : (Mathf.Sign(direction) * edge - from) / direction;
+            float distance = Mathf.Clamp((RestHeight - cue.HeightAtBall) / Mathf.Max(cue.Slope, 0.01f), ClosestRest, FurthestRest);
+            return new HandPlace { Distance = distance, Gap = Mathf.Min(0f, cue.HeightAtBall + distance * cue.Slope - RestHeight) };
         }
 
         private void Show(GameObject pose)
         {
             foreach (GameObject candidate in poses) candidate.SetActive(candidate == pose);
+            steepPose.SetActive(steepPose == pose);
+            if (pose != null) return;
+            foreach (Transform shadow in tipShadows) shadow.gameObject.SetActive(false);
         }
     }
 }

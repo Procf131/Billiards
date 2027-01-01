@@ -14,6 +14,8 @@ namespace Billiards.Game
         // CueStrike.TipOffset of length 1 is half the ball radius off centre.
         private static float MaxTipOffset => Table.Spec.BallRadius * 0.5f;
 
+        private const float TipInFrontOfHand = 0.035f;
+
         [Header("Distance from tip to ball, in metres")]
         [SerializeField, Min(0f)] private float restGap = 0.03f;
         [SerializeField, Min(0f)] private float fullPowerGap = 0.24f;
@@ -41,6 +43,17 @@ namespace Billiards.Game
         private float elevation;
         private float strikeStartGap;
         private float strikeTime;
+        private float gap;
+        private Vector3 contact; // where the tip meets the ball
+
+        /// <summary>How much the cue rises per metre towards the butt.</summary>
+        public float Slope => Mathf.Tan(elevation * Mathf.Deg2Rad);
+
+        /// <summary>Height of the cue's line above the middle of the cue ball.</summary>
+        public float HeightAtBall => contact.y - Vector2.Distance(TableSpace.ToTable(contact), cueBall) * Slope;
+
+        /// <summary>How far to the right of the cue ball's middle the cue points, in metres. Side spin needs that.</summary>
+        public float SideOffset => spin.x * MaxTipOffset;
 
         private void Awake()
         {
@@ -100,24 +113,36 @@ namespace Billiards.Game
             return false;
         }
 
+        /// <summary>
+        /// Lays the drawn cue on the bridge hand: the butt comes up a little if the hand is higher than the cue, and
+        /// the tip is not pulled back behind the hand. Only the picture changes; the ball gets the angle that was aimed.
+        /// </summary>
+        /// <param name="hand">The point of the hand that carries the cue.</param>
+        public void LieOn(Vector3 hand)
+        {
+            Vector3 line = contact - hand;
+            float longest = Mathf.Max(restGap, line.magnitude - TipInFrontOfHand);
+            Quaternion rotation = Quaternion.LookRotation(line, Vector3.up);
+            transform.SetPositionAndRotation(contact - line.normalized * Mathf.Min(gap, longest), rotation);
+        }
+
         public void Hide()
         {
             gameObject.SetActive(false);
         }
 
         // The cue moves along its own axis, so it clears everything StanceJudge has checked, however far back it is.
-        private void SetGap(float gap)
+        private void SetGap(float newGap)
         {
+            gap = newGap;
             Quaternion rotation = Quaternion.LookRotation(TableSpace.ToWorld(direction), Vector3.up)
                 * Quaternion.AngleAxis(elevation, Vector3.right); // tip down, butt up
 
             float radius = Table.Spec.BallRadius;
             Vector2 offset = spin * MaxTipOffset;
             float depth = Mathf.Sqrt(radius * radius - offset.sqrMagnitude); // the surface curves away from the tip
-            Vector3 contact = rotation * new Vector3(offset.x, offset.y, -depth);
-
-            Vector3 tip = TableSpace.ToWorld(cueBall, radius) + contact + rotation * Vector3.back * gap;
-            transform.SetPositionAndRotation(tip, rotation);
+            contact = TableSpace.ToWorld(cueBall, radius) + rotation * new Vector3(offset.x, offset.y, -depth);
+            transform.SetPositionAndRotation(contact + rotation * Vector3.back * gap, rotation);
         }
     }
 }

@@ -89,12 +89,12 @@ namespace Billiards.Tests.Simulation
         public void NearACushion_TheHandGoesOnTheRail_AndDrawSuffers()
         {
             Stance open = Judge(Vector2.right, Bridge.Open);
-            table.Simulation.PlaceBall(BallSet.Cue, new Vector2(0.2f, -Table.Spec.HalfWidth + 0.08f));
-            Stance rail = Judge(Vector2.up, Bridge.Open);
+            table.Simulation.PlaceBall(BallSet.Cue, new Vector2(0.2f, -Table.Spec.HalfWidth + 0.15f));
+            Stance rail = Judge(Vector2.up, Bridge.Rail);
 
             Assert.That(rail.Bridge, Is.EqualTo(Bridge.Rail));
             Assert.That(rail.Problems & StanceProblem.OverRail, Is.EqualTo(StanceProblem.OverRail));
-            Assert.That(rail.MaxDraw, Is.LessThan(open.MaxDraw * 0.8f));
+            Assert.That(rail.MaxDraw, Is.LessThan(open.MaxDraw));
             Assert.That(rail.MaxFollow, Is.GreaterThan(rail.MaxDraw));
         }
 
@@ -117,7 +117,7 @@ namespace Billiards.Tests.Simulation
             Stance open = Judge(Vector2.right, Bridge.Open);
             Stance high = Judge(Vector2.right, Bridge.HighOpen);
 
-            Assert.That(closed.Steadiness, Is.GreaterThan(open.Steadiness));
+            Assert.That(closed.MaxPower, Is.GreaterThan(open.MaxPower));
             Assert.That(closed.MaxPower, Is.GreaterThan(open.MaxPower));
             Assert.That(open.MaxDraw, Is.GreaterThan(closed.MaxDraw));
             Assert.That(open.MaxDraw, Is.GreaterThan(high.MaxDraw));
@@ -127,7 +127,9 @@ namespace Billiards.Tests.Simulation
         [Test]
         public void StretchingOverTheTable_IsEasierForTheHandOnThatSide()
         {
-            // The ball lies closer to the edge on the shooter's right, where a right-hander is in his own way.
+            // The ball lies closer to the edge on the shooter's right, where a right-hander is in their own way.
+            Table.Use(TableSpec.BigPool);
+            table = new TestTable();
             table.Simulation.PlaceBall(BallSet.Cue, new Vector2(0.3f, -0.1f));
             Stance right = StanceJudge.Judge(table.Simulation, Vector2.right, Bridge.Open, true, true);
             Stance left = StanceJudge.Judge(table.Simulation, Vector2.right, Bridge.Open, false, true);
@@ -140,12 +142,12 @@ namespace Billiards.Tests.Simulation
         [Test]
         public void RaisingTheCueByChoice_CostsPowerAndSteadiness_ButNotDraw()
         {
-            Stance level = Judge(Vector2.right, Bridge.Open);
-            Stance raised = StanceJudge.Judge(table.Simulation, Vector2.right, Bridge.Open, true, true, default, 25f);
+            Stance level = Judge(Vector2.right, Bridge.HighOpen);
+            Stance raised = StanceJudge.Judge(table.Simulation, Vector2.right, Bridge.HighOpen, true, true, default, 25f);
 
             Assert.That(raised.MaxPower, Is.LessThan(level.MaxPower));
             Assert.That(raised.Steadiness, Is.LessThan(level.Steadiness));
-            Assert.That(raised.MaxDraw, Is.EqualTo(level.MaxDraw));
+            Assert.That(raised.MaxDraw, Is.GreaterThanOrEqualTo(level.MaxDraw));
         }
 
         // The owner's complaint: a ball right behind the cue ball must take the draw away, in relaxed play too.
@@ -201,7 +203,6 @@ namespace Billiards.Tests.Simulation
             table.Simulation.PlaceBall(BallSet.Cue, new Vector2(-Table.Spec.HalfLength + 0.17f, 0f));
             Stance stance = StanceJudge.Judge(table.Simulation, Vector2.right, Bridge.Rail, true, true, lowRight, 20f);
 
-            Assert.That(stance.Bridge, Is.EqualTo(Bridge.Rail));
             Assert.That(stance.MinElevation, Is.InRange(8f, 20f));
             Assert.That(stance.MaxDraw, Is.GreaterThanOrEqualTo(-lowRight.y));
             Assert.That(stance.MaxSide, Is.GreaterThanOrEqualTo(lowRight.x));

@@ -43,6 +43,9 @@ namespace Billiards.Game
         Watch,
 
         /// <summary>Low over the table, behind the main menu.</summary>
-        Menu
+        Menu,
+
+        /// <summary>Through the eyes of a player who walks around the table.</summary>
+        Walk
     }
 }

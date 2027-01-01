@@ -15,5 +15,8 @@ namespace Billiards.Game
 
         /// <summary>Time that passed for the balls in this frame. Differs from real time at other game speeds.</summary>
         public float BallTime;
+
+        /// <summary>What the walking player sees.</summary>
+        internal CameraPose Walker;
     }
 }

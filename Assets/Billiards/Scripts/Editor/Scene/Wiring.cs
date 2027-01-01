@@ -33,6 +33,12 @@ namespace Billiards.EditorTools
             });
         }
 
+        /// <summary>For a list of plain classes, whose fields are set afterwards.</summary>
+        public static void SetSize(Object target, string field, int size)
+        {
+            Edit(target, field, property => property.arraySize = size);
+        }
+
         private static void Edit(Object target, string field, Action<SerializedProperty> change)
         {
             var serialized = new SerializedObject(target);

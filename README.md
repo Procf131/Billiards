@@ -30,10 +30,12 @@ House rules work with every mode: calling pockets, trick points, wild balls.
 | R, C | Raise and lower the cue. Raised and hit in the middle, the cue ball jumps |
 | B | Next bridge hand (realistic) |
 | Space | Pick the cue ball up again, as long as you have ball in hand |
-| Q E, F, P | Change the called pocket, call a safety (8-ball), call a push-out (9-ball) |
+| Ctrl | Walk around the table: W A S D, mouse, C and R to bend down. Click to aim at what you look at |
+| Q E, Z, F, P | Call the pocket, call the ball too, call a safety (8-ball), call a push-out (9-ball) |
 | 1 to 5 | Buy help with trick points |
 | G, M, Esc | Aim lines, mute, pause |
-| T | Restart a challenge at any time |
+| H | How to play, at any time |
+| T | Restart a challenge at any time, or play the same shot again in the sandbox |
 
 All keys except Esc can be changed in Settings.
 
@@ -66,8 +68,8 @@ the match itself: referee, balls, score, bought help. `Shooter` holds everything
 animation and advances `TableSimulation` every frame. `ShotRecorder` collects what happened into a `ShotReport`. When all balls
 rest, `IPoolRules.Resolve` turns it into a `TurnResult`, and `GameController` starts the next turn.
 
-**Which table is on:** `Table.Spec` and `Table.Geometry` describe the table in use; `Table.Use(spec)` changes it. Pool and snooker
-differ only in that.
+**Which table is on:** `Table.Spec` and `Table.Geometry` describe the table in use; `Table.Use(spec)` changes it. The 7-foot, the
+9-foot and the snooker table differ only in that. Challenges always use the 7-foot one.
 
 **Why no PhysX:** pool needs spin, exact contact points and the same result on every machine. A rigidbody at 50 Hz moves a hard
 shot 20 cm per step, more than three ball widths. The simulation runs in fixed 1 ms steps and finds the exact moment of each
@@ -82,13 +84,17 @@ Balls, rules and scores never travel, because both computers work them out thems
 |---|---|
 | `OnlineMatch` | Sends what is decided here, carries out what arrives once this game is ready for it, shows the other player's aim |
 | `Message` | Decisions and aim as bytes. Raise `Message.Version` with every change to messages, rules or physics |
-| `IMatchLink`, `TcpLink` | The connection. `TcpLink` is a direct one on port 7787. Another way to connect is one new class |
+| `IMatchLink` | What `OnlineMatch` knows about a connection. Another way to connect is one new class |
+| `RelayLink` | Join codes: both games talk to Unity's servers, so it works from any network |
+| `TcpLink` | A direct connection with an address, port 7787. Same network, no internet needed |
 
 - **Who decides what:** the host is player 1 and deals the racks. Everything else is decided by the player whose turn it is.
 - **Different machines:** a calculation can differ in the last digit, so the shooter's table counts. After every shot the other game
   takes over its result (`ShotOutcome`) and warns in the log if it was more than 1 mm off.
 - **No protection against cheating:** the games trust each other. Fine among friends, not for ranked play.
-- **Testing alone:** start a second window with `Billiards.exe -join 127.0.0.1 -bot`; the computer plays for the guest.
+- **Testing alone:** start a second window with `Billiards.exe -join <code or 127.0.0.1> -bot`; the computer plays for the guest.
+- **Unity account:** join codes use the project "Billiards" in the organization chunkyyGames (Project Settings > Services). The dashboard at
+  cloud.unity.com shows how much is used. Players sign in anonymously: no name, no account.
 
 ## Change things
 
@@ -98,6 +104,13 @@ Balls, rules and scores never travel, because both computers work them out thems
 | Tune cameras, aim lines, input feel | Inspector of `Main Camera` and `Game` in the scene |
 | Make the computer better or worse | `Computer Player` object: aim error 0.3 is hard, 0.6 is the default, 1.0 is easy |
 | Change the aim lines or the marks on the cushions | `Game/ShortGuide.cs`, `PathGuide.cs`, `CushionGuide.cs`. `Shooter.ShownAid` decides who sees which |
+| Replace a sound | Put a file with the same name into `Audio/Recorded` (see `CREDITS.txt` there), then **Billiards > Rebuild Scene** |
+| Explain something to the players | `Presentation/GuideTopic.cs`: one entry per line of the guide. `IsNeeded` decides before which matches a page appears |
+| Change where the bridge hand stands | `Simulation/HandPlacement.cs` finds a place on cloth or wood where it touches no ball. `StanceJudge.LimitsOf` says what each hand is good at |
+| Change the shape of a hand | `Tools/hand_poses.py` finds the joint angles and writes `HandPose.cs` and `HandShape.cs`, then **Billiards > Rebuild Art**. Don't move single joints by hand |
+| Change what the sandbox can do | `Game/Sandbox.cs` (balls, repeat), `TableEditor.cs` (mouse), `ShotMeter.cs` (numbers), `Presentation/SandboxPanel.cs` |
+| Change walking | `Game/Walker.cs`: eye height, speed, how far you can lean in |
+| Add another set of hit sounds | A folder in `Audio/Recorded`, its name in `SoundSceneBuilder.HitSets`, a button in `Settings.uxml` |
 | Add a challenge level | `Rules/ChallengeCatalog.cs`: balls, goal, hint. The menu and the stars follow |
 | Add a special ball | Name in `Core/BallKind.cs`, effect in `Simulation/SpecialBalls.cs`, glow in `Palette.WildColor`, text in `WildText.cs`, and the list in `Rules/WildRack.cs` |
 | Use a real recording for a sound | Put `ball_hit_hard_1.wav` and so on into `Audio/Recorded`, then **Billiards > Rebuild Scene** |

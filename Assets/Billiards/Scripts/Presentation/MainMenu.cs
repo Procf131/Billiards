@@ -14,6 +14,7 @@ namespace Billiards.Presentation
         [SerializeField] private RecordsPanel records;
         [SerializeField] private ChallengeMenu challenges;
         [SerializeField] private OnlinePanel online;
+        [SerializeField] private GuidePanel guide;
 
         private VisualElement menu;
         private Dialog dialog;
@@ -37,6 +38,7 @@ namespace Billiards.Presentation
         private Button houseRulesButton;
         private Button houseRulesBackButton;
         private Button settingsButton;
+        private Button guideButton;
         private Button recordsButton;
         private Button quitButton;
 
@@ -95,6 +97,7 @@ namespace Billiards.Presentation
             houseRulesButton = menu.Q<Button>("houseRulesButton");
             houseRulesBackButton = menu.Q<Button>("houseRulesBackButton");
             settingsButton = menu.Q<Button>("menuSettingsButton");
+            guideButton = menu.Q<Button>("menuGuideButton");
             recordsButton = menu.Q<Button>("recordsButton");
             quitButton = menu.Q<Button>("menuQuitButton");
         }
@@ -107,6 +110,7 @@ namespace Billiards.Presentation
             houseRulesButton.clicked += OpenHouseRules;
             houseRulesBackButton.clicked += CloseHouseRules;
             settingsButton.clicked += OpenSettings;
+            guideButton.clicked += OpenGuide;
             recordsButton.clicked += OpenRecords;
             quitButton.clicked += ApplicationExit.Quit;
 
@@ -123,6 +127,7 @@ namespace Billiards.Presentation
             houseRulesButton.clicked -= OpenHouseRules;
             houseRulesBackButton.clicked -= CloseHouseRules;
             settingsButton.clicked -= OpenSettings;
+            guideButton.clicked -= OpenGuide;
             recordsButton.clicked -= OpenRecords;
             quitButton.clicked -= ApplicationExit.Quit;
 
@@ -141,19 +146,25 @@ namespace Billiards.Presentation
         {
             MatchSettings settingsSoFar = options.ToSettings();
             bool isChallenge = settingsSoFar.Mode == GameMode.Challenge;
-            opponentRow.SetEnabled(!isChallenge);
-            startButton.text = isChallenge ? "Choose a challenge" : options.IsOnline ? "Play online" : "Start";
+            opponentRow.SetEnabled(!options.IsAlone);
+            startButton.text = isChallenge ? "Choose a challenge" : settingsSoFar.Mode == GameMode.Sandbox ? "Open the sandbox" : options.IsOnline ? "Play online" : "Start";
             callGroup.SetEnabled(settingsSoFar.Mode == GameMode.EightBall);
             customGroup.EnableInClassList("hidden", options.Style != PlayStyle.Custom);
             houseRulesSummary.text = MenuText.HouseRules(settingsSoFar);
+            game.ShowInMenu(settingsSoFar);
         }
 
         private void StartMatch()
         {
             MatchSettings settingsNow = options.ToSettings();
             if (settingsNow.Mode == GameMode.Challenge) challenges.Open(settingsNow, startButton);
-            else if (options.IsOnline) online.Open(settingsNow, startButton);
-            else game.StartMatch(settingsNow);
+            else if (options.IsOnline) guide.ExplainBefore(settingsNow, () => online.Open(settingsNow, startButton), startButton);
+            else guide.ExplainBefore(settingsNow, () => game.StartMatch(settingsNow), startButton);
+        }
+
+        private void OpenGuide()
+        {
+            guide.Open(options.ToSettings(), guideButton);
         }
 
         private void OpenSettings()

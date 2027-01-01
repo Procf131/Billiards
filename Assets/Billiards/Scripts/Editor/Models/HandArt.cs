@@ -16,22 +16,22 @@ namespace Billiards.EditorTools
         public const int TrimSubmesh = 2;
 
         private const float Cell = 0.0028f;
-        private const float FingerRadius = 0.0084f;
+        private const float FingerRadius = 0.0083f;
         private const float GloveThickness = 0.0008f;
         private const int GlovedFingers = 2;
-        private const int StepsPerBone = 3;
+        private const float JointRounding = 0.007f;
 
-        // Thickness from knuckle to tip, as a share of FingerRadius, one value per point of the smooth curve.
-        // Wider at the two joints, narrower in between: without that, fingers look like sausages.
-        private static readonly float[] FingerShape = { 1.1f, 0.99f, 0.97f, 1.07f, 0.95f, 0.91f, 0.97f, 0.9f, 0.84f, 0.74f };
-        private static readonly float[] ThumbShape = { 1.4f, 1.3f, 1.18f, 1.2f, 1.04f, 1.03f, 1.14f, 1.1f, 1.02f, 0.84f };
+        // Thickness from knuckle to tip, as a share of FingerRadius, one value per point of Curves.Bones: wider at the
+        // two joints and narrower in between, as real fingers are.
+        private static readonly float[] FingerShape = { 1.12f, 1.0f, 1.06f, 0.99f, 0.94f, 0.98f, 0.93f, 0.76f };
+        private static readonly float[] ThumbShape = { 1.5f, 1.24f, 1.24f, 1.16f, 1.07f, 1.14f, 1.1f, 0.84f };
 
         /// <summary>How far along its first bone a bare finger comes out of the glove.</summary>
         private const float HemPosition = 0.28f;
 
         // The heads of the bones show on the back of a hand that is stretched out.
         private const float KnuckleRadius = 0.0092f;
-        private static readonly Vector3 KnuckleHeight = new Vector3(0f, 0.0038f, -0.002f);
+        private static readonly Vector3 KnuckleHeight = new Vector3(0f, 0.0022f, -0.003f);
 
         private readonly MeshBuilder builder;
         private readonly HandPose pose;
@@ -44,8 +44,8 @@ namespace Billiards.EditorTools
         {
             this.builder = builder;
             this.pose = pose;
-            thumb = Curves.Through(pose.Thumb, StepsPerBone);
-            fingers = Array.ConvertAll(pose.Fingers, finger => Curves.Through(finger, StepsPerBone));
+            thumb = Curves.Bones(pose.Thumb, JointRounding);
+            fingers = Array.ConvertAll(pose.Fingers, finger => Curves.Bones(finger, JointRounding));
         }
 
         public static void Build(MeshBuilder builder, HandPose pose)
@@ -53,15 +53,23 @@ namespace Billiards.EditorTools
             var hand = new HandArt(builder, pose);
             hand.AddSurfaces();
             hand.AddHems();
-            hand.AddSeams();
             hand.AddNails();
-            hand.AddArm();
+        }
+
+        /// <summary>
+        /// The elastic band of the glove and the arm behind it, which leads out of the picture. A model of its own with
+        /// the wrist at the origin: when the hand tips up, the wrist bends and the arm stays low.
+        /// </summary>
+        public static void BuildArm(MeshBuilder builder, HandPose pose)
+        {
+            builder.UseSubmesh(0);
+            new HandArt(builder, pose).AddArm();
         }
 
         private void AddSurfaces()
         {
             var bounds = new Bounds();
-            bounds.SetMinMax(new Vector3(-0.15f, -0.01f, -0.17f), new Vector3(0.045f, 0.09f, 0.095f));
+            bounds.SetMinMax(new Vector3(-0.15f, -0.01f, -0.17f), new Vector3(0.045f, 0.1f, 0.095f) + Vector3.up * Mathf.Max(0f, pose.Wrist.y - 0.06f));
             builder.UseSubmesh(GloveSubmesh);
             SurfaceMesher.Add(builder, Glove, bounds, Cell);
             builder.UseSubmesh(SkinSubmesh);
@@ -117,7 +125,7 @@ namespace Billiards.EditorTools
             {
                 palm = Melt(palm, RoundCone(point, Vector3.Lerp(pose.Wrist, finger[0], 0.15f), finger[0], 0.0175f, 0.0102f), 0.011f);
             }
-            foreach (Vector3[] finger in pose.Fingers) palm = Melt(palm, (point - finger[0] - KnuckleHeight).magnitude - KnuckleRadius, 0.007f);
+            foreach (Vector3[] finger in pose.Fingers) palm = Melt(palm, (point - finger[0] - KnuckleHeight).magnitude - KnuckleRadius, 0.011f);
             // The skin between thumb and index finger.
             palm = Melt(palm, RoundCone(point, Vector3.Lerp(pose.Thumb[0], pose.Thumb[1], 0.55f), pose.Fingers[0][0], 0.0105f, 0.0092f), 0.013f);
             return Melt(palm, RoundCone(point, pose.Wrist, pose.Thumb[0], 0.019f, 0.017f), 0.014f);
@@ -201,54 +209,17 @@ namespace Billiards.EditorTools
             });
         }
 
-        /// <summary>One seam along the back of every covered finger, two across the back of the hand.</summary>
-        private void AddSeams()
-        {
-            AddSeam(thumb[(StepsPerBone + 1)..]); // its root is buried in the palm
-            for (int i = 0; i < GlovedFingers; i++) AddSeam(fingers[i]);
-
-            Vector3 wrist = pose.Wrist + new Vector3(0f, 0.01f, -0.012f);
-            AddSeam(new[] { wrist, Between(0, 1, 0.5f), Between(0, 1, 1f) });
-            AddSeam(new[] { wrist, Between(1, 2, 0.5f), Between(1, 2, 1f) });
-
-            Vector3 Between(int a, int b, float along)
-            {
-                Vector3 web = (pose.Fingers[a][0] + pose.Fingers[b][0]) * 0.5f + new Vector3(0f, 0f, 0.006f);
-                return Vector3.Lerp(wrist, web, along);
-            }
-        }
-
-        /// <summary>A cord on the surface of the glove, on the side facing up and away from the cue.</summary>
-        private void AddSeam(Vector3[] guide)
-        {
-            Vector3[] fine = Curves.Through(guide, 6);
-            var points = new Vector3[fine.Length];
-            for (int i = 0; i < fine.Length; i++)
-            {
-                var fromCue = new Vector3(fine[i].x, fine[i].y - pose.CueHeight, 0f);
-                Vector3 outwards = (Vector3.up + fromCue.normalized * 0.7f).normalized;
-                points[i] = OnGlove(fine[i] + outwards * 0.012f);
-            }
-            AddCord(points, 0.0007f, Swatch.GloveSeam);
-        }
-
-        /// <summary>Walks along the gradient to the surface.</summary>
-        private Vector3 OnGlove(Vector3 point)
-        {
-            for (int i = 0; i < 6; i++) point -= SurfaceMesher.NormalOf(Glove, point, 0.001f) * Glove(point);
-            return point;
-        }
-
-        /// <summary>The elastic band of the glove and the arm behind it, which leads out of the picture.</summary>
         private void AddArm()
         {
             const float bandLength = 0.028f;
-            Vector3 front = pose.Wrist + new Vector3(-0.002f, 0f, -0.012f);
-            Vector3 axis = new Vector3(-0.34f, 0.3f, -1f).normalized;
+            float length = pose.Arm.magnitude;
+            Vector3 axis = pose.Arm.normalized;
+            Vector3 front = axis * 0.012f;
 
             // Distance from the front, half the width, half the height. A wrist is much wider than thick.
             AddTube(front, axis, Swatch.GloveCuff, new[]
             {
+                new Vector3(-0.014f, 0f, 0f), new Vector3(-0.011f, 0.014f, 0.011f), new Vector3(-0.005f, 0.0225f, 0.018f), // round inside the wrist
                 new Vector3(0f, 0.0255f, 0.0205f), new Vector3(0.002f, 0.0282f, 0.0228f),
                 new Vector3(bandLength, 0.0285f, 0.0235f), new Vector3(bandLength + 0.001f, 0.026f, 0.021f)
             });
@@ -256,8 +227,8 @@ namespace Billiards.EditorTools
             {
                 new Vector3(bandLength - 0.004f, 0.0262f, 0.0212f), new Vector3(bandLength - 0.002f, 0.0315f, 0.0262f),
                 new Vector3(bandLength + 0.012f, 0.0325f, 0.0272f), new Vector3(bandLength + 0.02f, 0.032f, 0.0268f),
-                new Vector3(0.14f, 0.039f, 0.034f), new Vector3(0.24f, 0.045f, 0.04f),
-                new Vector3(0.262f, 0.036f, 0.032f), new Vector3(0.27f, 0f, 0f)
+                new Vector3(0.14f, 0.039f, 0.034f), new Vector3(length - 0.03f, 0.045f, 0.04f),
+                new Vector3(length - 0.008f, 0.036f, 0.032f), new Vector3(length, 0f, 0f)
             });
         }
 
@@ -267,7 +238,6 @@ namespace Billiards.EditorTools
             const int sides = 32;
             Vector3 right = Vector3.Cross(Vector3.up, axis).normalized;
             Vector3 up = Vector3.Cross(axis, right);
-            builder.UseSubmesh(TrimSubmesh);
             builder.AddGrid(rings.Length, sides + 1, (row, side) =>
             {
                 Vector2 circle = Shapes.OnCircle(side * 360f / sides);

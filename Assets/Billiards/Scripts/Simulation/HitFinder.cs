@@ -80,16 +80,17 @@ namespace Billiards.Simulation
         private static void CheckPockets(in BallState ball, ref Hit earliest)
         {
             bool fliesOver = ball.Height > Table.Spec.BallRadius;
-            if (fliesOver) return;
-
             Pocket[] pockets = Table.Geometry.Pockets;
             for (int i = 0; i < pockets.Length; i++)
             {
+                if (fliesOver && !TableArea.HitsTheBackOf(pockets[i], ball)) continue;
+
                 Vector2 offset = ball.Position - pockets[i].Center;
                 float radius = pockets[i].Radius;
 
                 // A jumping ball can come down inside the circle; all others have to cross its edge first.
-                bool isAbove = BallFlight.IsAirborne(ball) && offset.sqrMagnitude < radius * radius;
+                bool isAbove = BallFlight.IsAirborne(ball)
+                    && (offset.sqrMagnitude < radius * radius || TableArea.HitsTheBackOf(pockets[i], ball));
                 float time = 0f;
                 if (!isAbove && !Sweep.ToCircle(offset, ball.Velocity, radius, out time)) continue;
                 if (time >= earliest.Time) continue;

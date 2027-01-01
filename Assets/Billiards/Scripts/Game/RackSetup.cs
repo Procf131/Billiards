@@ -17,7 +17,7 @@ namespace Billiards.Game
 
         public static TableSpec TableFor(MatchSettings settings)
         {
-            return LevelOf(settings)?.Spec ?? TableSpec.For(settings.Mode);
+            return LevelOf(settings)?.Spec ?? TableSpec.For(settings.Mode, settings.BigTable);
         }
 
         public static IPoolRules CreateRules(MatchSettings settings, int breakingPlayer)
@@ -25,6 +25,7 @@ namespace Billiards.Game
             switch (settings.Mode)
             {
                 case GameMode.Challenge: return new ChallengeRules(LevelOf(settings));
+                case GameMode.Sandbox: return new SandboxRules();
                 case GameMode.NineBall: return new NineBallRules(breakingPlayer);
                 case GameMode.Snooker: return new SnookerRules(breakingPlayer);
                 default: return new EightBallRules(breakingPlayer, settings.Calls);
@@ -41,7 +42,15 @@ namespace Billiards.Game
                 return simulation;
             }
 
-            Vector2[] positions = RackBuilder.Build(settings.Mode, seed);
+            if (settings.Mode == GameMode.Sandbox) // one ball to start with, the player adds the rest
+            {
+                TableSpec table = TableFor(settings);
+                simulation.PlaceBall(BallSet.Cue, table.CueSpot);
+                simulation.PlaceBall(1, table.FootSpot);
+                return simulation;
+            }
+
+            Vector2[] positions = RackBuilder.Build(settings.Mode, seed, TableFor(settings));
             for (int id = 0; id < positions.Length; id++) simulation.PlaceBall(id, positions[id]);
             if (settings.WildBalls) MakeWild(simulation, settings.Mode, positions, seed);
             return simulation;

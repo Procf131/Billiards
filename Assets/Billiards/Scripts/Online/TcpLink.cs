@@ -18,6 +18,7 @@ namespace Billiards.Online
         private const int MaxMessageBytes = 64 * 1024;
         private const int ConnectMilliseconds = 8000;
         private const int KeepAliveMilliseconds = 2000;
+        private const int FarewellMilliseconds = 250;
 
         // Longer than that without any sign of life means that the other computer is gone.
         private const int SilenceMilliseconds = 12000;
@@ -30,20 +31,24 @@ namespace Billiards.Online
         private TcpClient client;
         private volatile LinkState state = LinkState.Waiting;
         private volatile string problem;
+        private volatile bool isLeaving;
+        private Thread writer;
 
         private TcpLink(TcpListener listener)
         {
             this.listener = listener;
         }
 
-        public LinkState State => state;
+        public LinkState State => isLeaving ? LinkState.Closed : state;
         public string Problem => problem;
+        public string Invitation { get; private set; }
 
         /// <summary>Waits for one guest. Throws a SocketException if the port is taken.</summary>
         public static TcpLink Host(int port = DefaultPort)
         {
             var link = new TcpLink(new TcpListener(IPAddress.Any, port));
             link.listener.Start(1);
+            link.Invitation = string.Join("  or  ", LocalAddress.Find());
             link.Run(link.Accept);
             return link;
         }
@@ -63,6 +68,11 @@ namespace Billiards.Online
             int colon = address.LastIndexOf(':');
             bool hasPort = colon > 0 && int.TryParse(address.Substring(colon + 1), out int port) && port > 0 && port <= ushort.MaxValue;
             return hasPort ? (address.Substring(0, colon), int.Parse(address.Substring(colon + 1))) : (address, DefaultPort);
+        }
+
+        public void Tick()
+        {
+            // The threads do everything.
         }
 
         public void Send(byte[] message)
@@ -85,14 +95,21 @@ namespace Billiards.Online
 
         public void Dispose()
         {
+            // The writing thread sends what is left. It gets a moment for that, also when the program ends.
+            isLeaving = true;
+            if (state == LinkState.Open && writer != null)
+            {
+                toSend.CompleteAdding();
+                writer.Join(FarewellMilliseconds);
+            }
             Close(null);
         }
 
         // --- Threads ---
 
-        private void Run(Action work)
+        private Thread Run(Action work)
         {
-            new Thread(() =>
+            var thread = new Thread(() =>
             {
                 try
                 {
@@ -103,7 +120,9 @@ namespace Billiards.Online
                     // All of them: whatever goes wrong here ends the connection, but it must never end the game.
                     Close(state == LinkState.Open ? "The connection was lost." : "No connection: nobody is hosting at this address.");
                 }
-            }) { IsBackground = true, Name = "Billiards link" }.Start();
+            }) { IsBackground = true, Name = "Billiards link" };
+            thread.Start();
+            return thread;
         }
 
         private void Accept()
@@ -136,7 +155,7 @@ namespace Billiards.Online
                 client.SendTimeout = SilenceMilliseconds;
                 state = LinkState.Open;
             }
-            Run(Write);
+            writer = Run(Write);
             Read();
         }
 
@@ -158,13 +177,14 @@ namespace Billiards.Online
 
         private void Write()
         {
-            var writer = new BinaryWriter(client.GetStream());
+            var stream = new BinaryWriter(client.GetStream());
             while (state == LinkState.Open)
             {
                 if (!toSend.TryTake(out byte[] message, KeepAliveMilliseconds)) message = Array.Empty<byte>();
-                writer.Write(message.Length);
-                writer.Write(message);
-                writer.Flush();
+                if (message.Length == 0 && toSend.IsCompleted) return; // leaving, and everything is sent
+                stream.Write(message.Length);
+                stream.Write(message);
+                stream.Flush();
             }
         }
 

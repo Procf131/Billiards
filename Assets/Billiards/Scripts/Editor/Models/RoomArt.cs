@@ -48,6 +48,13 @@ namespace Billiards.EditorTools
             LampArt.AddShades(builder, SecondTable.position, Vector3.forward);
         }
 
+        public static void BuildBigPoolOverhead(MeshBuilder builder)
+        {
+            AddCeiling(builder);
+            LampArt.AddShades(builder, Vector3.zero, Vector3.right, LampArt.BigSpacing);
+            LampArt.AddShades(builder, SecondTable.position, Vector3.forward);
+        }
+
         /// <summary>The snooker table is so long that the second table has to go.</summary>
         public static void BuildSnookerOverhead(MeshBuilder builder)
         {

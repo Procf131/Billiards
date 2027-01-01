@@ -12,7 +12,8 @@ namespace Billiards.Presentation
         public static string Describe(StanceProblem problems, int ballInTheWay, GameMode mode)
         {
             if ((problems & StanceProblem.OverBall) != 0) return "Cue raised over " + BallNames.Of(ballInTheWay, mode);
-            if ((problems & StanceProblem.LongReach) != 0) return "Out of reach, use the rest";
+            if ((problems & StanceProblem.OutOfReach) != 0) return "Out of reach: you take the rest";
+            if ((problems & StanceProblem.LongReach) != 0) return "Long reach: your hand shakes";
             if ((problems & StanceProblem.WrongHand) != 0) return "Awkward side for your hand";
             if ((problems & StanceProblem.OverRail) != 0) return "Cue raised over the rail";
             return "";

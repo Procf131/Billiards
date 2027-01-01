@@ -11,6 +11,17 @@ namespace Billiards.Game
         // Clicking slightly beside a pocket still counts.
         private const float ClickTolerance = 1.3f;
 
+        public static int BallAt(TableSimulation simulation, Vector2 point, System.Func<int, bool> isWanted, bool includeWhite = false)
+        {
+            const float reach = 1.4f; // balls are small targets for a mouse
+            for (int id = includeWhite ? BallSet.Cue : BallSet.Cue + 1; id < BallSet.Count; id++)
+            {
+                BallState ball = simulation.GetBall(id);
+                if (ball.InPlay && (ball.Position - point).magnitude < Table.Spec.BallRadius * reach && isWanted(id)) return id;
+            }
+            return -1;
+        }
+
         public static int PocketAt(Vector2 point)
         {
             Pocket[] pockets = Table.Geometry.Pockets;

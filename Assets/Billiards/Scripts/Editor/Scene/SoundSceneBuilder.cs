@@ -12,8 +12,13 @@ namespace Billiards.EditorTools
         // Serialized field on SoundPlayer, file name without strength and number of the take.
         private static readonly (string field, string file)[] Layered =
         {
-            ("ballHit", "ball_hit"), ("cueStrike", "cue_strike"), ("cushion", "cushion")
+            ("ballHit", "ball_hit")
         };
+
+        private static readonly (string field, string file)[] Hits = { ("cueStrike", "cue_strike"), ("cushion", "cushion") };
+
+        /// <summary>Folders with their own hits, in the order of the buttons in Settings.uxml. The last one is the ordinary folder.</summary>
+        private static readonly string[] HitSets = { "Soft/", "Crisp/", "" };
 
         private static readonly (string field, string file)[] Takes =
         {
@@ -56,13 +61,24 @@ namespace Billiards.EditorTools
                     Wiring.SetArray(player, $"{field}.{strength}.clips", AllTakes($"{file}_{strength}"));
                 }
             }
+            Wiring.SetSize(player, "hitSounds", HitSets.Length);
+            for (int i = 0; i < HitSets.Length; i++)
+            {
+                foreach ((string field, string file) in Hits)
+                {
+                    foreach (string strength in Strengths)
+                    {
+                        Wiring.SetArray(player, $"hitSounds.Array.data[{i}].{field}.{strength}.clips", AllTakes($"{HitSets[i]}{file}_{strength}"));
+                    }
+                }
+            }
             foreach ((string field, string file) in Takes) Wiring.SetArray(player, $"{field}.clips", AllTakes(file));
             foreach ((string field, string file) in Single) Wiring.Set(player, field, Clip(file));
             return player;
         }
 
         /// <summary>
-        /// A small hall. Levels are in hundredths of a decibel. The echo starts late and quiet enough to leave
+        /// A small room with carpet, barely noticeable. Levels are in hundredths of a decibel. The echo starts late and quiet enough to leave
         /// the click itself dry. One zone covers the whole room, so it works in every camera view.
         /// </summary>
         private static void AddRoomEcho(GameObject root)
@@ -71,11 +87,11 @@ namespace Billiards.EditorTools
             zone.minDistance = 30f;
             zone.maxDistance = 40f;
             zone.reverbPreset = AudioReverbPreset.User;
-            zone.room = -1300;
+            zone.room = -2300;
             zone.roomHF = -600; // carpet and cloth swallow the high part
-            zone.decayTime = 0.75f;
+            zone.decayTime = 0.45f;
             zone.decayHFRatio = 0.6f;
-            zone.reflections = -1400;
+            zone.reflections = -2200;
             zone.reflectionsDelay = 0.008f;
             zone.reverb = -200;
             zone.reverbDelay = 0.015f;

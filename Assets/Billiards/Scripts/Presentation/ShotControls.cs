@@ -19,6 +19,8 @@ namespace Billiards.Presentation
         private Button viewButton;
         private Label viewLabel;
         private VisualElement peekHint;
+        private Button walkButton;
+        private Label walkLabel;
         private Button aimLinesButton;
         private Button safetyButton;
         private Button pushOutButton;
@@ -30,12 +32,15 @@ namespace Billiards.Presentation
             viewButton = bottomBar.Q<Button>("viewButton");
             viewLabel = bottomBar.Q<Label>("viewLabel");
             peekHint = bottomBar.Q<VisualElement>("peekHint");
+            walkButton = bottomBar.Q<Button>("walkButton");
+            walkLabel = bottomBar.Q<Label>("walkLabel");
             aimLinesButton = bottomBar.Q<Button>("aimLinesButton");
             safetyButton = bottomBar.Q<Button>("safetyButton");
             pushOutButton = bottomBar.Q<Button>("pushOutButton");
 
             game.StateChanged += Refresh;
             viewButton.clicked += ToggleView;
+            walkButton.clicked += game.ToggleWalk;
             aimLinesButton.clicked += ToggleAimLines;
             safetyButton.clicked += ToggleSafety;
             pushOutButton.clicked += TogglePushOut;
@@ -55,6 +60,7 @@ namespace Billiards.Presentation
         {
             game.StateChanged -= Refresh;
             viewButton.clicked -= ToggleView;
+            walkButton.clicked -= game.ToggleWalk;
             aimLinesButton.clicked -= ToggleAimLines;
             safetyButton.clicked -= ToggleSafety;
             pushOutButton.clicked -= TogglePushOut;
@@ -67,6 +73,7 @@ namespace Billiards.Presentation
             bottomBar.EnableInClassList("hidden", isHidden);
             if (isHidden) return;
 
+            bottomBar.EnableInClassList("bottom-bar--walking", game.IsWalking); // without a cue there is nothing to set
             RefreshViews();
             RefreshCalls();
         }
@@ -75,10 +82,13 @@ namespace Billiards.Presentation
         {
             // The button says where the key leads, not where the player already is.
             viewLabel.text = game.ShownView == CameraView.TopDown ? "Sights view" : "Top view";
-            viewButton.EnableInClassList("hidden", !game.CanSwitchView);
-            peekHint.EnableInClassList("hidden", game.Settings.Views != ViewRule.SightsOnly);
+            viewButton.EnableInClassList("hidden", !game.CanSwitchView || game.IsWalking);
+            peekHint.EnableInClassList("hidden", game.Settings.Views != ViewRule.SightsOnly || game.IsWalking);
+            walkLabel.text = game.IsWalking ? "Back to the cue" : "Walk";
+            walkButton.EnableInClassList("hidden", game.Settings.Views == ViewRule.TopDownOnly);
+            walkButton.EnableInClassList("toggle--on", game.IsWalking);
 
-            aimLinesButton.EnableInClassList("hidden", game.Settings.AimAid == AimAid.Off);
+            aimLinesButton.EnableInClassList("hidden", game.Settings.AimAid == AimAid.Off || game.IsWalking);
             aimLinesButton.EnableInClassList("toggle--on", game.AimLinesVisible);
         }
 

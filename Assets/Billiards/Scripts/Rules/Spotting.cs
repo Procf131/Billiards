@@ -22,7 +22,7 @@ namespace Billiards.Rules
         /// <param name="cueBall">Null while the cue ball is in hand: then it is in nobody's way.</param>
         public static Vector2 FindSpot(int ballId, GameMode mode, Func<Vector2, bool> isFree, Vector2? cueBall)
         {
-            TableSpec table = TableSpec.For(mode);
+            TableSpec table = mode == GameMode.Snooker ? TableSpec.Snooker : Table.Spec; // pool is played on two sizes
             Vector2 ownSpot = mode == GameMode.Snooker ? SnookerSet.SpotOf(ballId) : table.FootSpot;
             if (IsAvailable(ownSpot, isFree, cueBall, table)) return ownSpot;
 

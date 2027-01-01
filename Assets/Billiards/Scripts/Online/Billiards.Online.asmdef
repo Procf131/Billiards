@@ -4,7 +4,12 @@
     "references": [
         "Billiards.Core",
         "Billiards.Progress",
-        "Billiards.Game"
+        "Billiards.Game",
+        "Unity.Collections",
+        "Unity.Networking.Transport",
+        "Unity.Services.Core",
+        "Unity.Services.Authentication",
+        "Unity.Services.Multiplayer"
     ],
     "includePlatforms": [],
     "autoReferenced": true

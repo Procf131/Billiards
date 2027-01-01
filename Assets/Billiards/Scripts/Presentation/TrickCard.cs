@@ -47,7 +47,7 @@ namespace Billiards.Presentation
         {
             TrickPlay tricks = game.Tricks;
             bool isAiming = game.Stage == TurnStage.Aiming && !game.IsWatching;
-            bool isPutAway = tricks.Stage == TrickStage.None && tricks.Offers.Count > 0;
+            bool isPutAway = tricks.Stage == TrickStage.None && tricks.Offers.Count > 0 && !game.IsSandbox; // there it costs nothing to look again
             bool isVisible = isAiming && (tricks.Stage != TrickStage.None || isPutAway);
 
             card.EnableInClassList("hidden", !isVisible);
@@ -86,7 +86,7 @@ namespace Billiards.Presentation
             switch (stage)
             {
                 case TrickStage.Searching: detailsLabel.text = "Looking for tricks on this table..."; break;
-                case TrickStage.NothingFound: detailsLabel.text = $"No good trick on this table. You get {PerkBank.PriceOf(Perk.TrickPlay)} points back."; break;
+                case TrickStage.NothingFound: detailsLabel.text = game.IsSandbox ? "No good trick here. Aim at another ball or move one." : $"No good trick on this table. You get {PerkBank.PriceOf(Perk.TrickPlay)} points back."; break;
                 default: detailsLabel.text = $"Press {KeyMap.LabelOf(GameAction.Perk2)} to see the tricks again"; break;
             }
         }

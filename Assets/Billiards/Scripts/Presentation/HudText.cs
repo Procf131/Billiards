@@ -21,6 +21,7 @@ namespace Billiards.Presentation
         public static string Status(TurnStage stage, MatchSnapshot match, Seats seats)
         {
             if (match.Mode == GameMode.Challenge) return ChallengeStatus(stage, match);
+            if (match.Mode == GameMode.Sandbox) return stage == TurnStage.PlacingCueBall ? "Place the cue ball" : "";
 
             PlayerLines player = PlayerLines.Of(match.CurrentPlayer, seats);
             switch (stage)

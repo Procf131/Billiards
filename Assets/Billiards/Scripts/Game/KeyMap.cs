@@ -32,7 +32,10 @@ namespace Billiards.Game
         Perk4,
         Perk5,
         Mute,
-        Restart
+        Restart,
+        CallBall,
+        Guide,
+        Walk
     }
 
     /// <summary>Which key triggers which action. Changes are kept between sessions. Escape is fixed: it always means back.</summary>
@@ -45,6 +48,7 @@ namespace Billiards.Game
             { GameAction.SwitchView, Key.V },
             { GameAction.Peek, Key.Tab },
             { GameAction.Look, Key.LeftAlt },
+            { GameAction.Walk, Key.LeftCtrl },
             { GameAction.FineAim, Key.LeftShift },
             { GameAction.AimLines, Key.G },
             { GameAction.Follow, Key.W },
@@ -58,6 +62,7 @@ namespace Billiards.Game
             { GameAction.MoveCueBall, Key.Space },
             { GameAction.NextPocket, Key.E },
             { GameAction.PreviousPocket, Key.Q },
+            { GameAction.CallBall, Key.Z },
             { GameAction.Safety, Key.F },
             { GameAction.PushOut, Key.P },
             { GameAction.Perk1, Key.Digit1 },
@@ -66,7 +71,8 @@ namespace Billiards.Game
             { GameAction.Perk4, Key.Digit4 },
             { GameAction.Perk5, Key.Digit5 },
             { GameAction.Mute, Key.M },
-            { GameAction.Restart, Key.T }
+            { GameAction.Restart, Key.T },
+            { GameAction.Guide, Key.H }
         };
 
         private static readonly Dictionary<GameAction, Key> Keys = Load();

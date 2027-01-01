@@ -10,7 +10,10 @@ namespace Billiards.Core
         Snooker,
 
         /// <summary>One player, a fixed layout and a goal. The level is MatchSettings.Level.</summary>
-        Challenge
+        Challenge,
+
+        /// <summary>One player, no rules: balls can be put anywhere, and every shot can be repeated.</summary>
+        Sandbox
     }
 
     /// <summary>8-ball: for which shots the player has to name the pocket.</summary>
@@ -102,6 +105,9 @@ namespace Billiards.Core
         public bool WildBalls;
 
         public GameSpeed Speed;
+
+        /// <summary>Pool only: 9 feet instead of 7. Challenges have their own table.</summary>
+        public bool BigTable;
 
         /// <summary>Challenge mode only: which level, counted from 0.</summary>
         public int Level;

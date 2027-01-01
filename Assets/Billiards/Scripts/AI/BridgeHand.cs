@@ -10,8 +10,6 @@ namespace Billiards.AI
     /// </summary>
     public sealed class BridgeHand
     {
-        private const float SpinThatNeedsABridge = 0.3f;
-
         // Up to a few degrees the cue counts as level. 20 degrees more, or half the steadiness, double every error.
         private const float LevelElevation = 6f;
         private const float ElevationThatDoublesError = 20f;
@@ -31,7 +29,7 @@ namespace Billiards.AI
         public ShotCandidate TakeStance(ShotCandidate shot)
         {
             table.PlaceBall(BallSet.Cue, shot.CuePosition);
-            Stance stance = StanceJudge.Judge(table, shot.Direction, PreferredBridge(shot.TipOffset),
+            Stance stance = StanceJudge.Judge(table, shot.Direction, StanceJudge.BridgeFor(shot.TipOffset),
                 situation.RightHanded, situation.RealisticCue, shot.TipOffset, shot.RaisedBy);
 
             float cueAngle = stance.MinElevation + shot.RaisedBy;
@@ -48,13 +46,6 @@ namespace Billiards.AI
             shot.ErrorScale = ErrorScale(stance, cueAngle);
             shot.RisksDoubleHit = CueImpact.RisksDoubleHit(table, situation.StrikeFor(shot));
             return shot;
-        }
-
-        private static Bridge PreferredBridge(Vector2 tipOffset)
-        {
-            if (tipOffset.y > SpinThatNeedsABridge) return Bridge.HighOpen;
-            if (tipOffset.y < -SpinThatNeedsABridge) return Bridge.Open;
-            return Bridge.Closed;
         }
 
         private static float ErrorScale(Stance stance, float cueAngle)

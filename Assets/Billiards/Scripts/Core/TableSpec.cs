@@ -9,7 +9,7 @@ namespace Billiards.Core
     /// </summary>
     public sealed class TableSpec
     {
-        /// <summary>7-foot "bar box" with 2 1/4" balls. The small size keeps numbers readable from above.</summary>
+        /// <summary>7-foot "bar box" with 2 1/4" balls. The challenges are laid out for this size.</summary>
         public static readonly TableSpec Pool = new TableSpec
         {
             BallRadius = 0.028575f,
@@ -29,6 +29,28 @@ namespace Billiards.Core
             HeadStringX = -0.965f * 0.5f,
             CueSpot = new Vector2(-0.965f * 0.5f, 0f),
             FootSpot = new Vector2(0.965f * 0.5f, 0f)
+        }.Finish();
+
+        /// <summary>9-foot tournament table: the same balls, cushions and pockets, and a third more room.</summary>
+        public static readonly TableSpec BigPool = new TableSpec
+        {
+            BallRadius = 0.028575f,
+            HalfLength = 1.27f,
+            HalfWidth = 0.635f,
+            CushionDepth = 0.05f,
+            CushionHeight = 0.036f,
+            RailWidth = 0.1f,
+            CornerMouth = 0.120f,
+            SideMouth = 0.135f,
+            CornerFacingAngle = 142f,
+            SideFacingAngle = 104f,
+            CornerPocketRadius = 0.060f,
+            CornerPocketOffset = 0.025f,
+            SidePocketRadius = 0.058f,
+            SidePocketOffset = 0.052f,
+            HeadStringX = -1.27f * 0.5f,
+            CueSpot = new Vector2(-1.27f * 0.5f, 0f),
+            FootSpot = new Vector2(1.27f * 0.5f, 0f)
         }.Finish();
 
         /// <summary>
@@ -104,9 +126,11 @@ namespace Billiards.Core
         /// <summary>Cushions, collision edges and pockets that follow from the numbers above.</summary>
         public TableGeometry Geometry { get; private set; }
 
-        public static TableSpec For(GameMode mode)
+        /// <param name="bigPool">9 feet instead of 7 for pool. Snooker has only one size.</param>
+        public static TableSpec For(GameMode mode, bool bigPool = false)
         {
-            return mode == GameMode.Snooker ? Snooker : Pool;
+            if (mode == GameMode.Snooker) return Snooker;
+            return bigPool ? BigPool : Pool;
         }
 
         /// <summary>

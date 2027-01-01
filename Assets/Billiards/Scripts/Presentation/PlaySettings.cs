@@ -10,7 +10,9 @@ namespace Billiards.Presentation
         // All in the order of the buttons in Settings.uxml.
         private static readonly float[] Sensitivities = { 0.5f, 0.75f, 1f, 1.5f, 2f };
         private static readonly float[] Distances = { 0.6f, 0.8f, 1f, 1.2f, 1.4f };
+        private static readonly float[] Shakings = { 0f, 0.35f, 1f };
         private const int LeftOption = 1;
+        private const int ShowOption = 1;
         private const int HideOption = 1;
 
         [SerializeField] private UIDocument document;
@@ -18,6 +20,8 @@ namespace Billiards.Presentation
         private OptionRow hand;
         private OptionRow showHand;
         private OptionRow miscueZone;
+        private OptionRow shaking;
+        private OptionRow stats;
         private OptionRow sensitivity;
         private OptionRow shotCamera;
         private OptionRow distance;
@@ -32,6 +36,8 @@ namespace Billiards.Presentation
             hand = Row(root, "handOptions", PlayerOptions.LeftHanded ? LeftOption : 0);
             showHand = Row(root, "showHandOptions", PlayerOptions.ShowHand ? 0 : HideOption);
             miscueZone = Row(root, "miscueZoneOptions", PlayerOptions.ShowMiscueZone ? 0 : HideOption);
+            shaking = Row(root, "shakingOptions", NearestIndex(Shakings, PlayerOptions.Shaking));
+            stats = Row(root, "statsOptions", PlayerOptions.ShowStats ? ShowOption : 0);
             sensitivity = Row(root, "sensitivityOptions", NearestIndex(Sensitivities, PlayerOptions.Sensitivity));
             shotCamera = Row(root, "shotCameraOptions", (int)PlayerOptions.ShotCamera);
             distance = Row(root, "distanceOptions", NearestIndex(Distances, PlayerOptions.ShotCameraDistance));
@@ -39,6 +45,8 @@ namespace Billiards.Presentation
             hand.Changed += ApplyHand;
             showHand.Changed += ApplyShowHand;
             miscueZone.Changed += ApplyMiscueZone;
+            shaking.Changed += ApplyShaking;
+            stats.Changed += ApplyStats;
             sensitivity.Changed += ApplySensitivity;
             shotCamera.Changed += ApplyShotCamera;
             distance.Changed += ApplyDistance;
@@ -50,12 +58,16 @@ namespace Billiards.Presentation
             hand.Changed -= ApplyHand;
             showHand.Changed -= ApplyShowHand;
             miscueZone.Changed -= ApplyMiscueZone;
+            shaking.Changed -= ApplyShaking;
+            stats.Changed -= ApplyStats;
             sensitivity.Changed -= ApplySensitivity;
             shotCamera.Changed -= ApplyShotCamera;
             distance.Changed -= ApplyDistance;
             hand.Unbind();
             showHand.Unbind();
             miscueZone.Unbind();
+            shaking.Unbind();
+            stats.Unbind();
             sensitivity.Unbind();
             shotCamera.Unbind();
             distance.Unbind();
@@ -84,6 +96,16 @@ namespace Billiards.Presentation
         private void ApplyShowHand()
         {
             PlayerOptions.ShowHand = showHand.Selected != HideOption;
+        }
+
+        private void ApplyShaking()
+        {
+            PlayerOptions.Shaking = Shakings[shaking.Selected];
+        }
+
+        private void ApplyStats()
+        {
+            PlayerOptions.ShowStats = stats.Selected == ShowOption;
         }
 
         private void ApplyMiscueZone()

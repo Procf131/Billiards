@@ -4,28 +4,28 @@
          the mouse. The buttons of a row are in the order of the matching enum, see MatchOptions.cs. -->
     <ui:VisualElement name="mainMenu" class="dialog dialog--side">
         <ui:VisualElement name="menuCard" class="side-card">
-            <Billiards.Presentation.Fade from="Left" full="0.72" class="side-card__back" />
+            <Billiards.Presentation.Fade from="Left" full="0.68" class="side-card__back" />
             <ui:VisualElement name="title" picking-mode="Ignore" />
             <ui:VisualElement class="title-rule" picking-mode="Ignore" />
-            <ui:Label text="8-ball, 9-ball and snooker" class="subtitle" />
             <ui:VisualElement class="side-card__body">
                 <ui:VisualElement class="option-group">
                     <ui:Label text="Game" class="option-group__label" />
                     <ui:VisualElement name="modeOptions" class="options">
-                        <ui:Button text="8-ball" tooltip="Clear your solids or stripes, then sink the eight." class="option" />
-                        <ui:Button text="9-ball" tooltip="Always hit the lowest ball first. Whoever sinks the nine wins." class="option" />
-                        <ui:Button text="Snooker" tooltip="Red, colour, red, colour on the big table. Most points win the frame." class="option" />
-                        <ui:Button text="Challenge" tooltip="Alone against the table: trick shots to solve, from easy to crazy." class="option" />
+                        <ui:Button text="8-ball" tooltip="One player takes the solids, the other the stripes. Whoever clears their seven balls and then sinks the black eight wins. The best game to start with." class="option" />
+                        <ui:Button text="9-ball" tooltip="Nine balls. The white always has to touch the lowest number first, but any ball that drops counts. Whoever sinks the nine wins, even with a lucky combination. Short and quick." class="option" />
+                        <ui:Button text="Snooker" tooltip="The 12-foot table with small pockets. First a red, then a colour, and again. Every ball has a value from 1 to 7, and the most points win the frame. Slow and exact." class="option" />
+                        <ui:Button text="Challenge" tooltip="Alone against the table. Every level is one shot to solve: banks, combinations, jumps and curves, from easy to crazy." class="option" />
+                        <ui:Button text="Sandbox" tooltip="Your own table. Put balls wherever you like, try any spin and cue angle, and repeat a shot as often as you want. It measures every shot and can show you trick shots." class="option" />
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement class="option-group">
                     <ui:Label text="Mode" class="option-group__label" />
                     <ui:VisualElement name="styleOptions" class="options options--wrapped">
-                        <ui:Button text="Classic" tooltip="Both views, short aim lines, and a cue that goes where you aim." class="option" />
-                        <ui:Button text="Top-down" tooltip="Everything from above, with short aim lines." class="option" />
-                        <ui:Button text="Guided" tooltip="Long lines show the whole path of both balls. The easiest way in." class="option" />
-                        <ui:Button text="Realistic" tooltip="Down the cue with no lines. Bridge hand and spin behave like in real life." class="option" />
-                        <ui:Button text="Custom" tooltip="Your own mix. Set views, lines and cueing under House rules." class="option" />
+                        <ui:Button text="Classic" tooltip="Look down the cue or from above, whenever you like. Short lines show the first contact. The cue goes exactly where you aim, so only the angle counts." class="option" />
+                        <ui:Button text="Top-down" tooltip="The whole table from above, like most pool games. Short lines show the first contact. Best for quick games." class="option" />
+                        <ui:Button text="Guided" tooltip="Both views, and long lines show the whole path of the white and of the ball you hit. Good for learning how balls run." class="option" />
+                        <ui:Button text="Realistic" tooltip="You stand at the table: only the view down the cue, no lines. Your front hand limits spin and power, a hit too far off centre slips, and a steep cue makes your hand shake." class="option" />
+                        <ui:Button text="Custom" tooltip="Your own mix of views, lines and cueing. Set it under House rules below." class="option" />
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="opponentRow" class="option-pair">
@@ -34,7 +34,7 @@
                         <ui:VisualElement name="opponentOptions" class="options">
                             <ui:Button text="2 players" tooltip="Two people taking turns at this computer." class="option" />
                             <ui:Button text="Computer" tooltip="You against the computer." class="option" />
-                            <ui:Button text="Online" tooltip="A friend at another computer, in the same network or connected to it." class="option" />
+                            <ui:Button text="Online" tooltip="A friend at another computer. They join with a short code." class="option" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement class="option-group option-pair__item option-pair__item--narrow">
@@ -46,15 +46,24 @@
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement class="option-group">
-                    <ui:Label text="Speed" class="option-group__label" />
-                    <ui:VisualElement name="speedOptions" class="options">
-                        <ui:Button text="Normal" tooltip="Balls roll as long as they do in real life." class="option" />
-                        <ui:Button text="Fast" tooltip="Balls come to rest about twice as fast." class="option" />
-                        <ui:Button text="Blitz" tooltip="Hardly any waiting between two shots." class="option" />
+                <ui:VisualElement class="option-pair">
+                    <ui:VisualElement class="option-group option-pair__item">
+                        <ui:Label text="Speed" class="option-group__label" />
+                        <ui:VisualElement name="speedOptions" class="options">
+                            <ui:Button text="Normal" tooltip="Balls roll as long as they do in real life." class="option" />
+                            <ui:Button text="Fast" tooltip="Balls come to rest about twice as fast." class="option" />
+                            <ui:Button text="Blitz" tooltip="Hardly any waiting between two shots." class="option" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="tableGroup" class="option-group option-pair__item option-pair__item--narrow">
+                        <ui:Label text="Table" class="option-group__label" />
+                        <ui:VisualElement name="tableOptions" class="options">
+                            <ui:Button text="7 ft" tooltip="The small table from bars. Short ways and easier pots, but balls get in each other's way." class="option" />
+                            <ui:Button text="9 ft" tooltip="The big table from tournaments. Longer shots, and more room for the white." class="option" />
+                        </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:Label name="menuExplanation" class="explanation" />
+                <ui:Label name="menuExplanation" class="explanation explanation--long" />
             </ui:VisualElement>
             <ui:Button name="houseRulesButton" class="action action--summary">
                 <ui:Label text="House rules" class="action__label" picking-mode="Ignore" />
@@ -62,6 +71,7 @@
             </ui:Button>
             <ui:Button name="startButton" text="Start" class="action action--primary action--large" />
             <ui:VisualElement class="action-row">
+                <ui:Button name="menuGuideButton" text="How to play" class="action" />
                 <ui:Button name="menuSettingsButton" text="Settings" class="action" />
                 <ui:Button name="recordsButton" text="Records" class="action" />
                 <ui:Button name="menuQuitButton" text="Quit" class="action" />
@@ -69,7 +79,7 @@
         </ui:VisualElement>
 
         <ui:VisualElement name="houseRulesCard" class="side-card hidden">
-            <Billiards.Presentation.Fade from="Left" full="0.72" class="side-card__back" />
+            <Billiards.Presentation.Fade from="Left" full="0.68" class="side-card__back" />
             <ui:Label text="House rules" class="card__title" />
             <ui:Label text="They count for both players." class="card__text" />
             <ui:VisualElement class="side-card__body">

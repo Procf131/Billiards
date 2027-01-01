@@ -28,6 +28,7 @@ namespace Billiards.Game
     {
         private const float SnapDegrees = 1.5f;
         private const float SearchSeconds = 3.5f; // then nothing more will come
+        private const float NoticeSeconds = 5f; // so long the players are told that there is nothing
 
         // Slow motion while the ball of the trick rolls into its pocket.
         private const float DropDistance = 0.16f; // in metres, from the centre of the pocket
@@ -53,7 +54,7 @@ namespace Billiards.Game
 
         // --- Finding and choosing ---
 
-        internal void Search(ITrickSpotter spotter)
+        internal void Search(ITrickSpotter spotter, int ball = -1, int pocket = -1)
         {
             Stop();
             Stage = TrickStage.Searching;
@@ -62,7 +63,7 @@ namespace Billiards.Game
             spotter.FindTrickShots(shot =>
             {
                 if (number == searchNumber) Add(shot); // otherwise the table has changed since
-            });
+            }, ball, pocket);
             Changed?.Invoke();
         }
 
@@ -78,8 +79,15 @@ namespace Billiards.Game
 
         internal void Tick(float deltaTime)
         {
-            if (Stage != TrickStage.Searching) return;
+            bool isWaiting = Stage == TrickStage.Searching || Stage == TrickStage.NothingFound;
+            if (!isWaiting) return;
+
             searchTime += deltaTime;
+            if (Stage == TrickStage.NothingFound)
+            {
+                if (searchTime > SearchSeconds + NoticeSeconds) Enter(TrickStage.None);
+                return;
+            }
             if (searchTime <= SearchSeconds) return;
 
             FoundNothing?.Invoke();

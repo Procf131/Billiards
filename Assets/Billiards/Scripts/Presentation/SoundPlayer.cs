@@ -30,8 +30,8 @@ namespace Billiards.Presentation
 
         [Header("On the table")]
         [SerializeField] private LayeredSound ballHit;
-        [SerializeField] private LayeredSound cueStrike;
-        [SerializeField] private LayeredSound cushion;
+        [Tooltip("In the order of the buttons in Settings.uxml.")]
+        [SerializeField] private HitSounds[] hitSounds;
         [SerializeField] private SoundTakes pocketEmpty;
         [SerializeField] private SoundTakes pocketFull;
         [SerializeField] private SoundTakes ballLand;
@@ -52,6 +52,11 @@ namespace Billiards.Presentation
         private int filledPockets; // bit n: a ball went into pocket n in this rack
         private float hitWindowStart = float.NegativeInfinity;
         private int hitsInWindow;
+
+        /// <summary>Which of the hit sounds is in use.</summary>
+        public int HitSound { get; set; }
+
+        private HitSounds Hits => hitSounds[HitSound];
 
         private Vector2 CueBall => game.GetBall(BallSet.Cue).Position;
 
@@ -83,6 +88,13 @@ namespace Billiards.Presentation
             voices.PlayInterface(uiClick, 0.6f);
         }
 
+        /// <summary>A shot of medium strength and a cushion, to hear what was picked.</summary>
+        public void PlaySample()
+        {
+            PlayLayered(Hits.CueStrike, 2.5f, 0.7f, Vector2.zero);
+            PlayLayered(Hits.Cushion, 2f, 0.6f, Vector2.zero, 0.45f);
+        }
+
         public void PlayPerk()
         {
             voices.PlayInterface(perk, 0.7f);
@@ -96,7 +108,7 @@ namespace Billiards.Presentation
         private void OnCueStruck(float power)
         {
             if (game.ShotNumber <= 1) filledPockets = 0; // a new rack
-            PlayLayered(cueStrike, game.SpeedForPower(power), Mathf.Lerp(0.25f, 1f, power), CueBall);
+            PlayLayered(Hits.CueStrike, game.SpeedForPower(power), Mathf.Lerp(0.25f, 1f, power), CueBall);
         }
 
         // On top of the normal strike: the tip scraping off the ball.
@@ -115,7 +127,7 @@ namespace Billiards.Presentation
                     if (simEvent.Speed > SilentSpeed) PlayBallHit(simEvent, loudness);
                     break;
                 case SimEventType.BallHitCushion:
-                    if (simEvent.Speed > SilentSpeed) PlayLayered(cushion, simEvent.Speed, loudness, simEvent.Position);
+                    if (simEvent.Speed > SilentSpeed) PlayLayered(Hits.Cushion, simEvent.Speed, loudness, simEvent.Position);
                     break;
                 case SimEventType.BallPocketed:
                     PlayPocket(simEvent, loudness);

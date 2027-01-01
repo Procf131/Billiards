@@ -1,4 +1,5 @@
 using System;
+using Billiards.Core;
 using UnityEngine;
 
 namespace Billiards.Game
@@ -23,9 +24,11 @@ namespace Billiards.Game
 
         public CameraPose At(float time)
         {
+            // Further away from a bigger table, but not in proportion: the camera has to stay below the lamp.
+            float scale = Mathf.Sqrt(Table.Spec.HalfLength / TableSpec.Pool.HalfLength);
             float sway = swayDegrees * Mathf.Sin(time * 2f * Mathf.PI / swaySeconds);
             var pose = new CameraPose { Yaw = heading + sway, Pitch = elevation, FieldOfView = fieldOfView };
-            pose.Position = lookAt + pose.Rotation * Vector3.back * distance;
+            pose.Position = lookAt * scale + pose.Rotation * Vector3.back * (distance * scale);
             return pose;
         }
     }

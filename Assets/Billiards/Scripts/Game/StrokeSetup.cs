@@ -20,11 +20,19 @@ namespace Billiards.Game
         private Vector2 wantedTip;
         private float wantedPower;
         private bool isRealistic;
+        private Bridge? chosenBridge;
 
         public Vector2 Direction { get; set; } = Vector2.right;
 
-        /// <summary>The player's choice. Stance.Bridge is the one really used.</summary>
-        public Bridge Bridge { get; set; } = Bridge.Open;
+        /// <summary>
+        /// The player's choice for this shot, and until there is one the hand that suits the spin. Stance.Bridge is the
+        /// one really used.
+        /// </summary>
+        public Bridge Bridge
+        {
+            get => chosenBridge ?? StanceJudge.BridgeFor(Tip);
+            set => chosenBridge = value;
+        }
 
         public Stance Stance { get; private set; } = Stance.Free;
 
@@ -72,9 +80,10 @@ namespace Billiards.Game
         /// <summary>Bought help: the tip holds wherever it hits.</summary>
         public bool NeverSlips { get; set; }
 
-        /// <summary>For a new turn. The bridge stays: it is a habit, not part of one shot.</summary>
+        /// <summary>For a new turn.</summary>
         public void Reset()
         {
+            chosenBridge = null;
             wantedTip = Vector2.zero;
             wantedPower = 0f;
             RaisedBy = 0f;

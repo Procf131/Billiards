@@ -26,6 +26,8 @@ namespace Billiards.Core
         public float Squirt;
         [Tooltip("Speed that goes into spin instead: at the edge of a safe hit the ball leaves at 1 / (1 + this) of the speed of a centre hit.")]
         public float SpinCost;
+        [Tooltip("On: the cue ball hops at every cue angle, as in real life. Off: only when the cue is clearly raised. The challenges are built on real hops.")]
+        public bool FullHops;
         [Tooltip("Below this speed a ball is considered stopped.")]
         public float StopSpeed;
 

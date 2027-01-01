@@ -41,6 +41,8 @@ namespace Billiards.Game
         /// Starts looking at the table as it is now. Calls back once per trick, up to three times, the most
         /// impressive first, over about 1.5 seconds. Asking again drops the search before.
         /// </summary>
-        void FindTrickShots(Action<SuggestedShot> found);
+        /// <param name="ball">Tricks that pot this ball, -1 = any. If there is none, others are offered.</param>
+        /// <param name="pocket">And only into this pocket, -1 = any.</param>
+        void FindTrickShots(Action<SuggestedShot> found, int ball, int pocket);
     }
 }

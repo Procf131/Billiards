@@ -1,5 +1,6 @@
 using System;
 using Billiards.Core;
+using Billiards.Game;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -10,6 +11,9 @@ namespace Billiards.EditorTools
     public static class ArtBuilder
     {
         private const string HiddenFromTopDown = "HiddenFromTopDown";
+
+        /// <summary>The hand in the prefab that the high bridge uses for a steep cue.</summary>
+        public const string SteepHand = "Steep";
 
         [MenuItem("Billiards/Rebuild Art")]
         public static void BuildAll()
@@ -22,11 +26,14 @@ namespace Billiards.EditorTools
             Mesh cue = BuildCue(materials);
             BuildBridgeHand(materials);
             BuildTable("Table", TableSpec.Pool, TableStyle.Pool, materials.ForTable);
+            BuildTable("Table_Big", TableSpec.BigPool, TableStyle.Pool, materials.ForTable);
             BuildTable("Table_Snooker", TableSpec.Snooker, TableStyle.Snooker, materials.ForSnookerTable);
 
             Mesh room = ArtAssets.SaveMesh("Room", RoomArt.BuildRoom);
-            BuildRoom("Room", room, ArtAssets.SaveMesh("RoomOverhead", RoomArt.BuildPoolOverhead), cue, materials, root =>
-                AddPart(root, "SecondTable", RoomArt.SecondTable, SaveTableMesh("SecondTable", TableSpec.Pool, TableStyle.DistantPool), materials.ForDistantTable));
+            Mesh secondTable = SaveTableMesh("SecondTable", TableSpec.Pool, TableStyle.DistantPool);
+            void AddSecondTable(GameObject root) => AddPart(root, "SecondTable", RoomArt.SecondTable, secondTable, materials.ForDistantTable);
+            BuildRoom("Room", room, ArtAssets.SaveMesh("RoomOverhead", RoomArt.BuildPoolOverhead), cue, materials, AddSecondTable);
+            BuildRoom("Room_Big", room, ArtAssets.SaveMesh("RoomOverhead_Big", RoomArt.BuildBigPoolOverhead), cue, materials, AddSecondTable);
             BuildRoom("Room_Snooker", room, ArtAssets.SaveMesh("RoomOverhead_Snooker", RoomArt.BuildSnookerOverhead), cue, materials);
 
             AssetDatabase.SaveAssets();
@@ -95,25 +102,32 @@ namespace Billiards.EditorTools
             return mesh;
         }
 
-        /// <summary>One child per bridge, named like the enum. Only the first is switched on.</summary>
+        /// <summary>One child per bridge, named like the enum, and one more for a steep cue. Only the first is switched on.</summary>
         private static void BuildBridgeHand(ArtMaterials materials)
         {
-            (Bridge bridge, Material[] materials, Action<MeshBuilder> build)[] models =
+            (string name, HandPose pose)[] hands =
             {
-                (Bridge.Open, materials.ForHand, builder => HandArt.Build(builder, HandPose.Open)),
-                (Bridge.HighOpen, materials.ForHand, builder => HandArt.Build(builder, HandPose.HighOpen)),
-                (Bridge.Closed, materials.ForHand, builder => HandArt.Build(builder, HandPose.Closed)),
-                (Bridge.Rail, materials.ForHand, builder => HandArt.Build(builder, HandPose.Rail)),
-                (Bridge.Rest, new[] { materials.Trim }, RestArt.Build)
+                (nameof(Bridge.Open), HandPose.Open), (nameof(Bridge.HighOpen), HandPose.HighOpen), (nameof(Bridge.Closed), HandPose.Closed),
+                (nameof(Bridge.Rail), HandPose.Rail), (SteepHand, HandPose.Steep)
             };
+            Mesh arm = ArtAssets.SaveMesh("BridgeArm", builder => HandArt.BuildArm(builder, HandPose.Open), true);
+            Mesh steepArm = ArtAssets.SaveMesh("BridgeArm_Steep", builder => HandArt.BuildArm(builder, HandPose.Steep), true);
             ArtAssets.SavePrefab("BridgeHand", root =>
             {
-                foreach ((Bridge bridge, Material[] used, Action<MeshBuilder> build) in models)
+                foreach ((string name, HandPose pose) in hands)
                 {
-                    GameObject child = ArtAssets.GetOrAddChild(root, bridge.ToString());
-                    ArtAssets.SetModel(child, ArtAssets.SaveMesh($"Bridge_{bridge}", build, true), ShadowCastingMode.On, used);
-                    child.SetActive(bridge == Bridge.Open);
+                    GameObject hand = ArtAssets.GetOrAddChild(root, name);
+                    ArtAssets.SetModel(hand, ArtAssets.SaveMesh($"Bridge_{name}", builder => HandArt.Build(builder, pose), true), ShadowCastingMode.On, materials.ForHand);
+                    hand.SetActive(pose == HandPose.Open);
+
+                    GameObject armPart = ArtAssets.GetOrAddChild(hand, BridgeHandView.ArmName);
+                    armPart.transform.localPosition = pose.Wrist;
+                    ArtAssets.SetModel(armPart, pose == HandPose.Steep ? steepArm : arm, ShadowCastingMode.On, materials.Matte);
                 }
+
+                GameObject rest = ArtAssets.GetOrAddChild(root, nameof(Bridge.Rest));
+                ArtAssets.SetModel(rest, ArtAssets.SaveMesh("Bridge_Rest", RestArt.Build, true), ShadowCastingMode.On, materials.Trim);
+                rest.SetActive(false);
             });
         }
 

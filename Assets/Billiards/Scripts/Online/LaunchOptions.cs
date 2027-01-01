@@ -5,7 +5,7 @@ namespace Billiards.Online
 {
     /// <summary>
     /// Starts the program straight into an online match, for testing with two windows:
-    /// Billiards.exe -join 127.0.0.1 [-bot]. With -bot the computer plays for the guest.
+    /// Billiards.exe -join (address or code) [-bot]. With -bot the computer plays for the guest.
     /// </summary>
     public sealed class LaunchOptions : MonoBehaviour
     {
@@ -18,6 +18,7 @@ namespace Billiards.Online
             if (join < 0 || join + 1 >= arguments.Length) return;
 
             online.ComputerPlaysForGuest = Array.IndexOf(arguments, "-bot") >= 0;
+            RelayLink.Profile = "second"; // this is a second copy on the same computer
             online.Join(arguments[join + 1]);
         }
     }

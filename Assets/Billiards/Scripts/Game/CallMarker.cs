@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Billiards.Game
 {
-    /// <summary>Thin ring around the called pocket, and a glow in every pocket that catches balls like a magnet.</summary>
+    /// <summary>Thin rings around the called pocket and ball, and a glow in every pocket that catches balls like a magnet.</summary>
     public sealed class CallMarker : MonoBehaviour
     {
         private const int MaxPockets = 6;
@@ -22,10 +22,12 @@ namespace Billiards.Game
 
         private readonly GuideRing[] glows = new GuideRing[MaxPockets];
         private GuideRing ring;
+        private GuideRing ballRing;
 
         private void Awake()
         {
             ring = new GuideRing(transform, "Called Pocket", ringMaterial, cameraRig);
+            ballRing = new GuideRing(transform, "Called Ball", ringMaterial, cameraRig);
             for (int i = 0; i < glows.Length; i++) glows[i] = new GuideRing(transform, "Magnet " + i, ringMaterial, cameraRig);
         }
 
@@ -42,6 +44,17 @@ namespace Billiards.Game
                 if (isMagnetic && (calledPocket < 0 || calledPocket == i)) Glow(glows[i], pockets[i]);
                 else glows[i].Hide();
             }
+        }
+
+        public void ShowBall(Vector2 ball)
+        {
+            float radius = Table.Spec.BallRadius;
+            ballRing.Draw(TableSpace.ToWorld(ball, radius), radius * 1.5f, widthInPixels, Palette.Brass);
+        }
+
+        public void HideBall()
+        {
+            ballRing.Hide();
         }
 
         private void Glow(GuideRing glow, Pocket pocket)

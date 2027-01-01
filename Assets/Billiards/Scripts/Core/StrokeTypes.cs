@@ -34,7 +34,10 @@ namespace Billiards.Core
         LongReach = 4,
 
         /// <summary>The table is in the way for this player's stronger hand.</summary>
-        WrongHand = 8
+        WrongHand = 8,
+
+        /// <summary>Too far even with a stretched arm: only the rest gets there.</summary>
+        OutOfReach = 16
     }
 
     /// <summary>What a player can physically do with the cue from one position. A new one for every aim direction.</summary>

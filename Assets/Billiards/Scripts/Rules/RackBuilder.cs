@@ -25,10 +25,11 @@ namespace Billiards.Rules
         private const float PinkGap = 0.001f;
 
         /// <summary>Table-space positions indexed by ball id: 16 for 8-ball, 10 for 9-ball, 22 for snooker.</summary>
-        public static Vector2[] Build(GameMode mode, int seed)
+        /// <param name="table">Null = the ordinary one for this game.</param>
+        public static Vector2[] Build(GameMode mode, int seed, TableSpec table = null)
         {
             var random = new System.Random(seed);
-            TableSpec table = TableSpec.For(mode);
+            table ??= TableSpec.For(mode);
             switch (mode)
             {
                 case GameMode.NineBall:
@@ -38,7 +39,8 @@ namespace Billiards.Rules
                 case GameMode.Snooker:
                     return PlaceSnookerBalls(table, random);
                 case GameMode.Challenge:
-                    throw new System.ArgumentException("A challenge brings its own layout: ChallengeLevel.Balls.");
+                case GameMode.Sandbox:
+                    throw new System.ArgumentException(mode + " has no rack of its own.");
                 default:
                     return Place(EightBallOrder(random), TriangleRows, table.FootSpot, table, random);
             }

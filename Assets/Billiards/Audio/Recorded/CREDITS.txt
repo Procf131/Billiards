@@ -1,0 +1,8 @@
+Recordings from freesound.org, all Creative Commons 0 (free for any use, no credit required). Cut and filtered for the game.
+
+pocket_*      "B_1 pool ball falling.wav" by Yarmonics (recorded by Stuart Bowditch), https://freesound.org/people/Yarmonics/sounds/441857/
+              "Pool_Table_Ball_Hit.WAV" by AmberdeMeillon, https://freesound.org/people/AmberdeMeillon/sounds/443067/
+cue_strike_*  "SPRTIndor_Billiards Cue Strike x 3" by harrisonlace, https://freesound.org/people/harrisonlace/sounds/886454/
+              "S02-22 Billiards cue stick hits ball.wav" by craigsmith, https://freesound.org/people/craigsmith/sounds/675330/
+
+Soft/, Crisp/ The same two cue recordings, cut short and without the bass. The cushions are those hits, played slower.

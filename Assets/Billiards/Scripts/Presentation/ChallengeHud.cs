@@ -21,7 +21,7 @@ namespace Billiards.Presentation
         [SerializeField] private ChallengeMenu menu;
         [SerializeField] private SoundPlayer sounds;
 
-        private readonly StarRow stars = new StarRow();
+        private StarRow stars;
         private VisualElement goalPanel;
         private VisualElement shotsPanel;
         private Label nameLabel;
@@ -93,6 +93,7 @@ namespace Billiards.Presentation
 
             VisualElement holder = panel.Q<VisualElement>("resultStars");
             holder.Clear();
+            stars = new StarRow();
             stars.AddToClassList("stars--large");
             holder.Add(stars);
         }

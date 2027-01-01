@@ -13,7 +13,7 @@ namespace Billiards.Presentation
         [SerializeField] private UIDocument document;
         [SerializeField] private GameController game;
 
-        private readonly StarRow stars = new StarRow();
+        private StarRow stars;
         private VisualElement card;
         private Label nameLabel;
         private Label detailsLabel;
@@ -29,6 +29,7 @@ namespace Billiards.Presentation
             pointsLabel = card.Q<Label>("trickPointsLabel");
             powerWindow = root.Q<VisualElement>("powerWindow");
             card.Q<StarRow>()?.RemoveFromHierarchy();
+            stars = new StarRow();
             card.Insert(card.IndexOf(nameLabel) + 1, stars);
 
             game.StateChanged += Refresh;

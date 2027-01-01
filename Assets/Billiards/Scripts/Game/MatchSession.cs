@@ -24,7 +24,7 @@ namespace Billiards.Game
             this.physics = physics;
             score = new MatchScore(settings.RaceTo, firstBreaker);
             Perks = settings.TrickPoints ? new PerkBank(settings.RealisticCue) : null;
-            Rules = RackSetup.CreateRules(settings.Mode, settings.Calls, firstBreaker);
+            Rules = RackSetup.CreateRules(settings, firstBreaker);
             Balls = new TableSimulation(physics);
         }
 
@@ -63,8 +63,8 @@ namespace Billiards.Game
 
         public void RackBalls(int seed)
         {
-            Table.Use(TableSpec.For(Settings.Mode));
-            Balls = RackSetup.CreateRack(physics, Settings.Mode, seed);
+            Table.Use(RackSetup.TableFor(Settings));
+            Balls = RackSetup.CreateRack(physics, Settings, seed);
             ShotNumber = 0;
         }
 
@@ -72,7 +72,7 @@ namespace Billiards.Game
         public void StartNextRack(int seed)
         {
             score.AlternateBreak();
-            Rules = RackSetup.CreateRules(Settings.Mode, Settings.Calls, score.BreakingPlayer);
+            Rules = RackSetup.CreateRules(Settings, score.BreakingPlayer);
             RackBalls(seed);
         }
 

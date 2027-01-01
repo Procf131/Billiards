@@ -103,6 +103,11 @@ namespace Billiards.EditorTools
 
             Wiring.Set(Child<ComputerPlayer>(root, "Computer Player"), "controller", game);
             BuildHand(game, cue.transform);
+
+            var goal = Child<GoalMarker>(root, "Challenge Goal");
+            Wiring.Set(goal, "game", game);
+            Wiring.Set(goal, "cameraRig", cameraRig);
+            Wiring.Set(goal, "ringMaterial", lines);
             return game;
         }
 

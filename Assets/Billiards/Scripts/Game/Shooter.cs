@@ -187,6 +187,9 @@ namespace Billiards.Game
         }
 
         // While the cards are open, mouse and pocket keys belong to them.
+        /// <summary>The ball a human shooter would hit first, or -1.</summary>
+        public int AimedBall { get; private set; } = -1;
+
         private void ReadCards(bool pointerBlocked)
         {
             int step = KeyBindings.PocketStep - input.WheelStep;
@@ -201,6 +204,7 @@ namespace Billiards.Game
         {
             ShotCall before = Call;
             AimPrediction aim = AimPredictor.Predict(match.Balls, stroke.Direction);
+            AimedBall = aim.Hit == AimHit.Ball ? aim.BallId : -1;
             callControls.Tick(match.Balls, aim, stroke.Direction, view, pointerBlocked);
 
             bool changed = Call.PocketIndex != before.PocketIndex || Call.Safety != before.Safety || Call.PushOut != before.PushOut;
@@ -219,6 +223,7 @@ namespace Billiards.Game
 
         private bool ReadAim(CameraView view, bool pointerBlocked, float deltaTime)
         {
+            input.OnlyNudges = tricks.Stage == TrickStage.Ready;
             bool isLooking = input.TickLook(false, deltaTime);
             float power = 0f;
             bool isReleased = !isLooking && input.Tick(CueBall, view, pointerBlocked, out power);

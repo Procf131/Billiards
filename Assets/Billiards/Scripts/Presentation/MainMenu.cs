@@ -23,7 +23,11 @@ namespace Billiards.Presentation
         private VisualElement callGroup;
         private VisualElement customGroup;
         private VisualElement opponentRow;
+        private VisualElement guides;
         private VisualElement trickGuide;
+        private VisualElement wildGuide;
+        private VisualElement trickGroup;
+        private VisualElement wildGroup;
         private Label menuExplanation;
         private Label houseRulesExplanation;
         private Label houseRulesSummary;
@@ -77,6 +81,11 @@ namespace Billiards.Presentation
             opponentRow = menu.Q<VisualElement>("opponentRow");
             trickGuide = menu.Q<VisualElement>("trickGuide");
             TrickGuide.Build(menu.Q<VisualElement>("trickGuideList"));
+            guides = menu.Q<VisualElement>("guides");
+            wildGuide = menu.Q<VisualElement>("wildGuide");
+            WildGuide.Build(menu.Q<VisualElement>("wildGuideList"));
+            trickGroup = menu.Q<VisualElement>("trickGroup");
+            wildGroup = menu.Q<VisualElement>("wildGroup");
         }
 
         private void BindButtons()
@@ -136,7 +145,6 @@ namespace Billiards.Presentation
             callGroup.SetEnabled(settingsSoFar.Mode == GameMode.EightBall);
             customGroup.EnableInClassList("hidden", options.Style != PlayStyle.Custom);
             houseRulesSummary.text = MenuText.HouseRules(settingsSoFar);
-            trickGuide.EnableInClassList("invisible", !settingsSoFar.TrickPoints);
         }
 
         private void StartMatch()
@@ -172,7 +180,25 @@ namespace Billiards.Presentation
         {
             menuCard.EnableInClassList("hidden", isVisible);
             houseRulesCard.EnableInClassList("hidden", !isVisible);
-            trickGuide.EnableInClassList("hidden", !isVisible);
+            guides.EnableInClassList("hidden", !isVisible);
+            if (!isVisible) return;
+
+            MatchSettings settingsSoFar = options.ToSettings();
+            ShowGuide(settingsSoFar.WildBalls ? wildGuide : settingsSoFar.TrickPoints ? trickGuide : null);
+        }
+
+        // There is room for one at a time: the one for the rule the player points at.
+        private void ShowGuide(VisualElement guide)
+        {
+            trickGuide.EnableInClassList("hidden", guide != trickGuide);
+            wildGuide.EnableInClassList("hidden", guide != wildGuide);
+        }
+
+        private void PointAt(VisualElement element)
+        {
+            Explain(element?.tooltip);
+            if (trickGroup.Contains(element)) ShowGuide(trickGuide);
+            else if (wildGroup.Contains(element)) ShowGuide(wildGuide);
         }
 
         // Escape, sent by UI Toolkit to the focused button.
@@ -183,18 +209,18 @@ namespace Billiards.Presentation
 
         private void OnFocusIn(FocusInEvent evt)
         {
-            Explain((evt.target as VisualElement)?.tooltip);
+            PointAt(evt.target as VisualElement);
         }
 
         private void OnPointerOver(PointerOverEvent evt)
         {
-            Explain((evt.target as VisualElement)?.tooltip);
+            PointAt(evt.target as VisualElement);
         }
 
-        // Elements without an explanation leave the last one standing.
+        // Over anything without an explanation of its own, the chosen mode is explained.
         private void Explain(string text)
         {
-            if (string.IsNullOrEmpty(text)) return;
+            if (string.IsNullOrEmpty(text)) text = options.StyleExplanation;
 
             menuExplanation.text = text;
             houseRulesExplanation.text = text;

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Billiards.Simulation
 {
     /// <summary>
-    /// Two equal balls. The push goes along the line of centres; that alone decides relaxed play. If one of them
+    /// Two balls of the same size. The push goes along the line of centres; that alone decides relaxed play. If one of them
     /// jumps, that line is tilted, so a ball that clips another one's top is thrown up by it.
     /// With BallFriction the surfaces also rub: a cut or side spin then "throws" the object ball a few degrees
     /// off that line. It is off by default, because the aim guide would no longer show where the ball goes.
@@ -21,11 +21,13 @@ namespace Billiards.Simulation
             Vector3 normal = (BallFlight.Centre(b) - BallFlight.Centre(a)).normalized;
             float closingSpeed = Vector3.Dot(BallFlight.Velocity(a) - BallFlight.Velocity(b), normal);
 
-            // Equal masses share the change of relative speed, half each.
+            // Equal masses share the change of relative speed, half each; a heavier ball changes less.
+            float weightA = SpecialBalls.InverseMass(a);
+            float weightB = SpecialBalls.InverseMass(b);
             float restitution = TableSimulation.BounceFor(closingSpeed, p.BallRestitution);
-            float push = 0.5f * (1f + restitution) * closingSpeed;
-            BallFlight.Push(ref a, normal * -push);
-            BallFlight.Push(ref b, normal * push);
+            float push = (1f + restitution) * closingSpeed / (weightA + weightB);
+            BallFlight.Push(ref a, normal * (-push * weightA));
+            BallFlight.Push(ref b, normal * (push * weightB));
 
             if (p.BallFriction > 0f) Rub(ref a, ref b, normal, push, p);
             return closingSpeed;
@@ -42,16 +44,19 @@ namespace Billiards.Simulation
             float slipSpeed = slip.magnitude;
             if (slipSpeed == 0f) return;
 
-            // 1/7 of the slip stops the rubbing completely: both balls move and both spin.
+            // For two equal balls 1/7 of the slip stops the rubbing completely: both move and both spin.
+            float weightA = SpecialBalls.InverseMass(a);
+            float weightB = SpecialBalls.InverseMass(b);
+            float fullStop = 2f / (7f * (weightA + weightB));
             float friction = p.BallFriction * (FastRubShare + (1f - FastRubShare) * Mathf.Exp(-RubSpeedFalloff * slipSpeed));
-            Vector3 rub = slip * Mathf.Min(1f / 7f, friction * push / slipSpeed);
+            Vector3 rub = slip * Mathf.Min(fullStop, friction * push / slipSpeed);
 
             // The vertical part would lift one ball a little; the table keeps both down, so it only spins them.
-            a.Velocity -= TableSpace.ToTable(rub);
-            b.Velocity += TableSpace.ToTable(rub);
+            a.Velocity -= TableSpace.ToTable(rub) * weightA;
+            b.Velocity += TableSpace.ToTable(rub) * weightB;
             Vector3 spin = Vector3.Cross(contact, rub) * BallMotion.InverseInertia;
-            a.AngularVelocity -= spin;
-            b.AngularVelocity -= spin;
+            a.AngularVelocity -= spin * weightA;
+            b.AngularVelocity -= spin * weightB;
         }
     }
 }

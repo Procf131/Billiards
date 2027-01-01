@@ -18,7 +18,8 @@ namespace Billiards.EditorTools
         private static readonly (string field, string file)[] Takes =
         {
             ("pocketEmpty", "pocket_empty"), ("pocketFull", "pocket_full"), ("ballLand", "ball_land"),
-            ("ballOffTable", "ball_off_table"), ("doubleHit", "double_hit"), ("miscue", "miscue")
+            ("ballOffTable", "ball_off_table"), ("doubleHit", "double_hit"), ("miscue", "miscue"),
+            ("blast", "blast")
         };
 
         private static readonly (string field, string file)[] Single =

@@ -113,6 +113,18 @@ namespace Billiards.EditorTools
             return Synth.Finish(buffer, 0.8f);
         }
 
+        /// <summary>A bomb ball: a deep punch that falls in pitch, a burst of air and a rumble in the room.</summary>
+        public static float[] Blast(Random random)
+        {
+            float[] buffer = Synth.NewBuffer(1.2f);
+            Synth.AddSweep(buffer, 0f, Between(random, 150f, 175f), 38f, 1f, 0.16f);
+            Synth.AddNoise(buffer, 0f, 1800f, 1.6f, 0.05f, random.Next());
+            Synth.AddNoise(buffer, 0.01f, 260f, 2.4f, 0.28f, random.Next());
+            BallClick.AddSingle(buffer, 0f, 0.0006f, 0.5f);
+            RoomEcho.Add(buffer, random);
+            return Synth.Finish(buffer, 0.9f);
+        }
+
         /// <summary>The tip catches the cue ball a second time: a quick hard tick right behind the first tap.</summary>
         public static float[] DoubleHit(Random random)
         {

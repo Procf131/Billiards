@@ -34,6 +34,7 @@ namespace Billiards.Presentation
             var parts = new List<string>();
             if (settings.Mode == GameMode.EightBall) parts.Add(NameOf(settings.Calls));
             if (settings.TrickPoints) parts.Add("trick points");
+            if (settings.WildBalls) parts.Add("wild balls");
             return parts.Count == 0 ? "standard" : string.Join(", ", parts);
         }
 

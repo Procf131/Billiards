@@ -9,12 +9,14 @@ Roughly in the order that makes sense: each step uses what the one before it bui
       when somebody drops out. Unity Relay and Lobby are free at this size but need the project linked to a Unity account.
 
 ## 2. Trick shot challenges
-- [ ] Set layouts with a goal and three stars, alone or against each other. Every layout is checked by the simulation, so it is
-      always possible. Includes one-shot clears ("Chinese tiger") as secret levels.
+- [x] Levels with a goal and three stars, alone.
+- [ ] Against each other: the same level, whoever needs fewer shots.
+- [ ] A level editor: place the balls in the game, play the shot once, and it becomes a level.
 
-## 3. Special balls and a wild mode for two
-- [ ] Balls that do something: bomb (pushes its neighbours away when hit hard), ghost (comes back once), heavy, magnet, golden (double
-      points), splitter, swapper. A normal rack with three of them mixed in is a party mode; the same balls feed the run below.
+## 3. Wild balls
+- [x] Six special balls in every rack: bomb, iron, magnet, ghost, rubber (House rules > Wild balls).
+- [ ] More kinds: golden (worth double), splitter (becomes two), swapper (trades places with the white). They need the rules to know
+      about them; the first five did not.
 - [ ] Table events between racks: bigger pockets, tilted table, slow cloth, one pocket closed.
 
 ## 4. Roguelike run

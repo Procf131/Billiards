@@ -58,6 +58,20 @@ namespace Billiards.Core
             return BallColors[ballId > BallSet.Eight ? ballId - BallSet.Eight : ballId];
         }
 
+        /// <summary>The glow that marks a special ball. None of them is the colour of a pool ball.</summary>
+        public static Color WildColor(BallKind kind)
+        {
+            switch (kind)
+            {
+                case BallKind.Bomb: return Hex(0xFF4A1C);
+                case BallKind.Iron: return Hex(0xC4D2E0);
+                case BallKind.Magnet: return Hex(0x2FB4FF);
+                case BallKind.Ghost: return Hex(0xE6FFF4);
+                case BallKind.Rubber: return Hex(0xFF4FD8);
+                default: return Color.clear;
+            }
+        }
+
         private static Color Hex(int rgb)
         {
             return new Color(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f);

@@ -43,7 +43,14 @@ namespace Billiards.Game
 
             Vector2[] positions = RackBuilder.Build(settings.Mode, seed);
             for (int id = 0; id < positions.Length; id++) simulation.PlaceBall(id, positions[id]);
+            if (settings.WildBalls) MakeWild(simulation, settings.Mode, positions, seed);
             return simulation;
+        }
+
+        private static void MakeWild(TableSimulation simulation, GameMode mode, Vector2[] positions, int seed)
+        {
+            BallKind[] kinds = WildRack.Choose(mode, positions, seed);
+            for (int id = 0; id < kinds.Length; id++) simulation.SetKind(id, kinds[id]);
         }
 
         /// <summary>Puts balls back on the table one after the other, in the order the referee gave.</summary>

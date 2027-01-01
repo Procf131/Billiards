@@ -77,6 +77,9 @@ namespace Billiards.Core
         public Vector3 AngularVelocity;
         public bool InPlay;
 
+        /// <summary>Normal, except in a match with wild balls.</summary>
+        public BallKind Kind;
+
         /// <summary>How far the ball is above its place on the cloth, in metres. 0 unless it jumps.</summary>
         public float Height;
 
@@ -128,7 +131,10 @@ namespace Billiards.Core
         /// The cue tip, still moving forward after the stroke, touched the cue ball a second time. Happens when an
         /// object ball is so close that the cue ball cannot get out of the way.
         /// </summary>
-        CueHitAgain
+        CueHitAgain,
+
+        /// <summary>The cue ball set off a bomb (BallId). Speed is that of the hit.</summary>
+        BallExploded
     }
 
     /// <summary>Something that happened during simulation, in time order.</summary>

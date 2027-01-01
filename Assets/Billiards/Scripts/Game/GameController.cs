@@ -12,7 +12,9 @@ namespace Billiards.Game
     /// Runs the match: decides which stage the turn is in and ticks the other components in a fixed order.
     /// None of them has its own Update. This is the only class the HUD, the sound and the computer talk to.
     /// MatchSession holds the match itself, Shooter everything about aiming.
+    /// Wakes up first, because the others subscribe to it in OnEnable.
     /// </summary>
+    [DefaultExecutionOrder(-100)]
     public sealed class GameController : MonoBehaviour
     {
         private const int ComputerPlayer = 1;
@@ -109,6 +111,9 @@ namespace Billiards.Game
         /// <summary>The cue ball is held up so close that the tip can hit it twice. DoubleHitBall does it; -1 = a cushion.</summary>
         public bool RisksDoubleHit => shooter.RisksDoubleHit;
         public int DoubleHitBall => shooter.DoubleHitBall;
+
+        /// <summary>The ball a human shooter would hit first, or -1.</summary>
+        public int AimedBall => shooter.AimedBall;
 
         /// <summary>Cards with trick shots for the player who bought that help.</summary>
         public TrickPlay Tricks => shooter.Tricks;

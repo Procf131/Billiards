@@ -22,6 +22,7 @@ namespace Billiards.Presentation
         private VisualElement call;
         private VisualElement move;
         private VisualElement stance;
+        private VisualElement wild;
         private VisualElement cancel;
         private VisualElement shoot;
         private VisualElement look;
@@ -35,12 +36,14 @@ namespace Billiards.Presentation
         private Label moveText;
         private Label callLabel;
         private Label stanceLabel;
+        private Label wildLabel;
 
         private StanceProblem shownProblems;
         private int shownBallInTheWay = -1;
         private bool shownSlip;
         private bool shownDoubleHit;
         private int shownCloseBall;
+        private BallKind shownKind;
         private int shown;
 
         private int shots;
@@ -70,6 +73,8 @@ namespace Billiards.Presentation
             moveText = root.Q<Label>("moveLabel");
             callLabel = root.Q<Label>("callLabel");
             stanceLabel = root.Q<Label>("stanceLabel");
+            wild = root.Q<VisualElement>("wildPrompt");
+            wildLabel = root.Q<Label>("wildLabel");
             game.CueStruck += OnCueStruck;
         }
 
@@ -103,6 +108,7 @@ namespace Billiards.Presentation
             Show(move, choosing && game.CanMoveCueBall);
             moveText.EnableInClassList("hidden", HasLearned);
             Show(stance, RefreshStance(aiming && !cardsOpen));
+            Show(wild, RefreshWildBall(choosing));
             Show(shoot, teaching);
             bool mayStudyTable = game.Stage == TurnStage.Choosing && human;
             bool canLookAround = game.View == CameraView.Sights;
@@ -151,6 +157,19 @@ namespace Billiards.Presentation
                 stance.EnableInClassList("prompt--danger", shownDoubleHit);
             }
             return shownDoubleHit || shownSlip || shownProblems != StanceProblem.None;
+        }
+
+        // Explains the special ball the cue points at. Without aim lines the player has to know what is hit.
+        private bool RefreshWildBall(bool choosing)
+        {
+            bool isWanted = choosing && game.Settings.WildBalls && game.Settings.AimAid != AimAid.Off && game.AimedBall > 0;
+            BallKind kind = isWanted ? game.GetBall(game.AimedBall).Kind : BallKind.Normal;
+            if (kind != shownKind)
+            {
+                shownKind = kind;
+                if (kind != BallKind.Normal) wildLabel.text = $"{kind} ball. {WildText.ExplanationOf(kind)}";
+            }
+            return kind != BallKind.Normal;
         }
 
         // A foul that is about to happen matters more than a shot that is only difficult.

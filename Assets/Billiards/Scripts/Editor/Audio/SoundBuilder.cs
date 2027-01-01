@@ -45,6 +45,7 @@ namespace Billiards.EditorTools
             BuildTakes("ball_off_table", 3, SoundRecipes.BallOffTable);
             BuildTakes("double_hit", 3, SoundRecipes.DoubleHit);
             BuildTakes("miscue", 3, SoundRecipes.Miscue);
+            BuildTakes("blast", 2, SoundRecipes.Blast);
 
             Build("ui_click", SoundRecipes.UiClick());
             Build("win", SoundRecipes.Win());

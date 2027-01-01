@@ -62,16 +62,21 @@ namespace Billiards.Simulation
             return balls[ballId];
         }
 
-        /// <summary>Puts a ball in play, at rest.</summary>
+        /// <summary>Puts a ball in play, at rest. It stays the kind of ball it was.</summary>
         public void PlaceBall(int ballId, Vector2 position)
         {
-            balls[ballId] = new BallState { Id = ballId, Position = position, InPlay = true };
+            balls[ballId] = new BallState { Id = ballId, Position = position, InPlay = true, Kind = balls[ballId].Kind };
+        }
+
+        public void SetKind(int ballId, BallKind kind)
+        {
+            balls[ballId].Kind = kind;
         }
 
         /// <summary>Takes a ball off the table. It keeps its last position.</summary>
         public void RemoveBall(int ballId)
         {
-            balls[ballId] = new BallState { Id = ballId, Position = balls[ballId].Position };
+            balls[ballId] = new BallState { Id = ballId, Position = balls[ballId].Position, Kind = balls[ballId].Kind };
         }
 
         /// <summary>
@@ -159,6 +164,7 @@ namespace Billiards.Simulation
                     continue;
                 }
                 BallMotion.ApplyCloth(ref balls[id], parameters, StepSeconds);
+                SpecialBalls.Pull(ref balls[id], balls, StepSeconds);
                 touchedInFlight[id] = 0;
             }
             if (cue.IsMoving) cue.Brake(StepSeconds);
@@ -193,7 +199,7 @@ namespace Billiards.Simulation
                 for (int b = 0; b < balls.Length; b++)
                 {
                     bool isAlreadyChecked = b < a && Travels(b);
-                    if (b != a && balls[b].InPlay && !isAlreadyChecked)
+                    if (b != a && balls[b].InPlay && !isAlreadyChecked && SpecialBalls.CanTouch(balls[a], balls[b]))
                         HitFinder.CheckBalls(balls[a], balls[b], ref earliest);
                 }
             }
@@ -291,14 +297,20 @@ namespace Billiards.Simulation
 
             Vector2 contact = (balls[idA].Position + balls[idB].Position) * 0.5f;
             Report(SimEventType.BallHitBall, idA, idB, contact, speed, events);
+
+            if (idA != BallSet.Cue || balls[idB].Kind != BallKind.Bomb || speed < SpecialBalls.BlastHitSpeed) return;
+            SpecialBalls.Explode(balls, idB);
+            Report(SimEventType.BallExploded, idB, -1, balls[idB].Position, speed, events);
         }
 
         private void HitCushion(int ballId, Vector2 normal, PhysicsParams parameters, List<SimEvent> events)
         {
             ref BallState ball = ref balls[ballId];
             if (ballId != BallSet.Cue && pocketHelp.IsNear(ball.Position, out _)) parameters.CushionRestitution = 0f;
+            float speedBefore = ball.Velocity.magnitude;
             float speed = CushionCollision.Resolve(ref ball, normal, parameters);
             if (speed < SoftHitSpeed) return;
+            if (ball.Kind == BallKind.Rubber) SpecialBalls.SpringBack(ref ball, speedBefore);
 
             Vector2 contact = ball.Position - normal * Table.Spec.BallRadius;
             Report(SimEventType.BallHitCushion, ballId, -1, contact, speed, events);

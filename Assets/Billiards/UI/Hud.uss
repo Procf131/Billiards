@@ -156,10 +156,24 @@
     -unity-text-align: middle-left;
 }
 
-/* Makes room for the third row. */
+/* Makes room for the third row: 34 + 30 + 24 and the marker have to fit into 103. */
+.player--tricks {
+    padding-bottom: 8px;
+}
+
+.player--tricks > .player__main > .player__info > .player__heading,
+.player--tricks > .player__main > .player__score > .player__racks {
+    height: 34px;
+}
+
 .player--tricks > .player__main > .player__info > .player__points {
-    height: 36px;
-    font-size: 32px;
+    height: 30px;
+    font-size: 30px;
+}
+
+.player--tricks > .player__main > .player__info > .pip-row,
+.player--tricks > .player__main > .player__score > .player__lines {
+    height: 30px;
 }
 
 .player__score {

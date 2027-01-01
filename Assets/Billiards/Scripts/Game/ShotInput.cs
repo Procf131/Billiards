@@ -56,6 +56,12 @@ namespace Billiards.Game
         /// </summary>
         public bool IsCharging => charging || cancelFrame == Time.frameCount;
 
+        /// <summary>
+        /// Top view: the mouse only nudges the cue and doesn't pull it over to where it points. For an aim that
+        /// was set up by something else and should not be lost with the first movement.
+        /// </summary>
+        public bool OnlyNudges { get; set; }
+
         /// <summary>LMB is held and a shot is being built up.</summary>
         public bool IsPulling => charging;
 
@@ -181,7 +187,7 @@ namespace Billiards.Game
             if (toMouse.magnitude < Table.Spec.BallRadius) return; // the direction would be erratic
 
             if (KeyBindings.IsHeld(GameAction.FineAim)) steering.FollowMouse(toMouse, fineAimScale, 0f);
-            else steering.FollowMouse(toMouse, 1f, 1f - Mathf.Exp(-travel / catchUpTravel));
+            else steering.FollowMouse(toMouse, 1f, OnlyNudges ? 0f : 1f - Mathf.Exp(-travel / catchUpTravel));
         }
 
         private void SteerInSights(Vector2 degrees)

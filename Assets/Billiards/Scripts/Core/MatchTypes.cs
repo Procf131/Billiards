@@ -95,6 +95,9 @@ namespace Billiards.Core
         /// <summary>Players earn points for difficult shots and can spend them on help with the next one.</summary>
         public bool TrickPoints;
 
+        /// <summary>Six balls of every rack can do something special (BallKind). Not in challenges.</summary>
+        public bool WildBalls;
+
         public GameSpeed Speed;
 
         /// <summary>Challenge mode only: which level, counted from 0.</summary>

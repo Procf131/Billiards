@@ -26,12 +26,11 @@ namespace Billiards.Tests.Game
         }
 
         [Test]
-        public void TheSameShotIsHarderWithRealisticCueing()
+        public void OnlyRealisticCueingMakesTheHandUnsteadyOverABall()
         {
             stroke.Judge(WithBallBehind(), realistic: false, rightHanded: true);
-            float relaxed = stroke.Power;
+            Assert.That(stroke.Stance.Steadiness, Is.EqualTo(1f));
             stroke.Judge(WithBallBehind(), realistic: true, rightHanded: true);
-            Assert.That(stroke.Power, Is.LessThan(relaxed));
             Assert.That(stroke.Stance.Steadiness, Is.LessThan(0.8f));
         }
 

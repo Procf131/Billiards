@@ -85,6 +85,9 @@
                     <ui:VisualElement name="stancePrompt" class="panel prompt prompt--text-only hidden" picking-mode="Ignore">
                         <ui:Label name="stanceLabel" class="prompt__text" picking-mode="Ignore" />
                     </ui:VisualElement>
+                    <ui:VisualElement name="wildPrompt" class="panel prompt prompt--text-only hidden" picking-mode="Ignore">
+                        <ui:Label name="wildLabel" class="prompt__text" picking-mode="Ignore" />
+                    </ui:VisualElement>
                     <ui:VisualElement name="cancelPrompt" class="panel prompt hidden" picking-mode="Ignore">
                         <ui:Label text="RMB" class="key" picking-mode="Ignore" />
                         <ui:Label text="Cancel" class="prompt__text" picking-mode="Ignore" />

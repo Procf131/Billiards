@@ -104,11 +104,28 @@ namespace Billiards.EditorTools
             Wiring.Set(Child<ComputerPlayer>(root, "Computer Player"), "controller", game);
             BuildHand(game, cue.transform);
 
+            BuildWildEffects(game, cameraRig, root, lines);
+
             var goal = Child<GoalMarker>(root, "Challenge Goal");
             Wiring.Set(goal, "game", game);
             Wiring.Set(goal, "cameraRig", cameraRig);
             Wiring.Set(goal, "ringMaterial", lines);
             return game;
+        }
+
+        private static void BuildWildEffects(GameController game, CameraRig cameraRig, GameObject root, Material lines)
+        {
+            var effects = Child<WildBallEffects>(root, "Wild Ball Effects");
+            Wiring.Set(effects, "game", game);
+            Wiring.Set(effects, "cameraRig", cameraRig);
+            Wiring.Set(effects, "ringMaterial", lines);
+
+            var flash = Child<Light>(effects.gameObject, "Flash");
+            flash.type = LightType.Point;
+            flash.color = Palette.WildColor(BallKind.Bomb);
+            flash.range = 1.5f;
+            flash.enabled = false;
+            Wiring.Set(effects, "flash", flash);
         }
 
         private static void BuildHand(GameController game, Transform cue)

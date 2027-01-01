@@ -4,7 +4,8 @@ using UnityEngine;
 namespace Billiards.Game
 {
     /// <summary>
-    /// Draws one ball: follows the simulation, rolls the model and plays the drop into a pocket.
+    /// Draws one ball: follows the simulation, rolls the model and plays the end of a ball that drops into a
+    /// pocket or flies off the table.
     /// Only the body turns and shrinks, so the contact shadow next to it stays flat on the cloth.
     /// </summary>
     public sealed class BallView : MonoBehaviour
@@ -12,6 +13,7 @@ namespace Billiards.Game
         [SerializeField] private Renderer body;
         [Tooltip("Dark spot on the cloth where the ball touches it. Without it the balls seem to float.")]
         [SerializeField] private GameObject contactShadow;
+        [SerializeField] private WildBallLook wildLook;
 
         [Tooltip("The model has its numbers on top and bottom. In a new rack they are tilted by up to this many degrees.")]
         [SerializeField, Range(0f, 180f)] private float maxNumberTilt = 45f;
@@ -20,6 +22,26 @@ namespace Billiards.Game
         [SerializeField, Min(0.01f)] private float dropDuration = 0.35f;
         [SerializeField, Min(0f)] private float dropDepth = 0.12f;
         [SerializeField, Range(0f, 1f)] private float droppedScale = 0.6f;
+
+        [Header("Jumps")]
+        [Tooltip("At this height the shadow on the cloth is gone, in metres.")]
+        [SerializeField, Min(0.01f)] private float shadowFadeHeight = 0.12f;
+        [Tooltip("How much larger the shadow gets until then.")]
+        [SerializeField, Min(1f)] private float shadowGrowth = 1.8f;
+        [Tooltip("The cloth is at 0.")]
+        [SerializeField] private float floorHeight = -0.8f;
+
+        private static readonly int Tint = Shader.PropertyToID("_Color"); // the shadow uses Sprites/Default
+        private const float Gravity = 9.81f;
+        private const float MaxFallSeconds = 1.2f; // the players wait for it, so it can't take forever
+
+        private Renderer shadow;
+        private MaterialPropertyBlock shadowFade;
+        private Color shadowColor;
+        private Vector3 shadowPlace;
+        private Vector3 shadowScale;
+        private Vector3 flight;
+        private bool isFalling;
 
         private Vector3 fullScale;
         private Vector3 angularVelocity;
@@ -33,6 +55,11 @@ namespace Billiards.Game
         private void Awake()
         {
             fullScale = body.transform.localScale;
+            shadow = contactShadow.GetComponent<Renderer>();
+            shadowColor = shadow.sharedMaterial.GetColor(Tint);
+            shadowFade = new MaterialPropertyBlock();
+            shadowPlace = contactShadow.transform.localPosition;
+            shadowScale = contactShadow.transform.localScale;
         }
 
         public void SetMaterial(Material material)
@@ -52,16 +79,27 @@ namespace Billiards.Game
         public void Drop(Vector2 pocketCenter)
         {
             IsDropping = true;
+            isFalling = false;
             dropTime = 0f;
             dropStart = position;
             dropEnd = pocketCenter;
         }
 
+        /// <summary>The ball has left the table and falls to the floor with the speed it had.</summary>
+        public void FlyOff()
+        {
+            IsDropping = true;
+            isFalling = true;
+            dropTime = 0f;
+        }
+
         public void Tick(BallState state, float deltaTime)
         {
             if (state.InPlay) FollowSimulation(state);
+            else if (IsDropping && isFalling) Fall(deltaTime);
             else if (IsDropping) AnimateDrop(deltaTime);
 
+            if (!state.InPlay) wildLook.Show(BallKind.Normal);
             gameObject.SetActive(state.InPlay || IsDropping);
             contactShadow.SetActive(state.InPlay);
             Roll(deltaTime);
@@ -72,8 +110,32 @@ namespace Billiards.Game
             IsDropping = false;
             position = state.Position;
             angularVelocity = state.AngularVelocity;
-            transform.position = TableSpace.ToWorld(position, Table.Spec.BallRadius);
+            flight = TableSpace.ToWorld(state.Velocity, state.RiseSpeed);
+            transform.position = TableSpace.ToWorld(position, Table.Spec.BallRadius + state.Height);
             body.transform.localScale = fullScale;
+            ShowShadow(state.Height);
+            wildLook.Show(state.Kind);
+        }
+
+        // The shadow stays on the cloth and gets larger and fainter the higher the ball is.
+        private void ShowShadow(float height)
+        {
+            float away = Mathf.Clamp01(height / shadowFadeHeight);
+            contactShadow.transform.localPosition = shadowPlace + Vector3.down * (height / transform.localScale.y);
+            contactShadow.transform.localScale = shadowScale * Mathf.Lerp(1f, shadowGrowth, away);
+
+            Color color = shadowColor;
+            color.a *= 1f - away;
+            shadowFade.SetColor(Tint, color);
+            shadow.SetPropertyBlock(height > 0f ? shadowFade : null);
+        }
+
+        private void Fall(float deltaTime)
+        {
+            dropTime += deltaTime;
+            flight += Vector3.down * (Gravity * deltaTime);
+            transform.position += flight * deltaTime;
+            IsDropping = transform.position.y > floorHeight && dropTime < MaxFallSeconds;
         }
 
         private void AnimateDrop(float deltaTime)

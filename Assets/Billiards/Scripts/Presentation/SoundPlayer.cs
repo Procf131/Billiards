@@ -38,6 +38,7 @@ namespace Billiards.Presentation
         [SerializeField] private SoundTakes ballOffTable;
         [SerializeField] private SoundTakes doubleHit;
         [SerializeField] private SoundTakes miscue;
+        [SerializeField] private SoundTakes blast;
 
         [Header("Interface")]
         [SerializeField] private AudioClip uiClick;
@@ -127,6 +128,9 @@ namespace Billiards.Presentation
                     break;
                 case SimEventType.CueHitAgain:
                     voices.PlayOnTable(doubleHit.Next(), 0.7f, simEvent.Position);
+                    break;
+                case SimEventType.BallExploded:
+                    voices.PlayOnTable(blast.Next(), 1f, simEvent.Position);
                     break;
             }
         }

@@ -123,6 +123,7 @@ namespace Billiards.EditorTools
             var view = ball.AddComponent<BallView>();
             Wiring.Set(view, "body", body.GetComponent<Renderer>());
             Wiring.Set(view, "contactShadow", ContactShadow.AddTo(ball));
+            Wiring.Set(view, "wildLook", WildLook.AddTo(ball));
             PrefabUtility.SaveAsPrefabAsset(ball, path);
             UnityEngine.Object.DestroyImmediate(ball);
             return Load<BallView>(path);

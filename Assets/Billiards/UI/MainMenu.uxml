@@ -78,11 +78,18 @@
                         <ui:Button text="Every shot" tooltip="Name the pocket before every shot. Without a call you cannot shoot." class="option" />
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement class="option-group">
+                <ui:VisualElement name="trickGroup" class="option-group">
                     <ui:Label text="Trick points" class="option-group__label" />
                     <ui:VisualElement name="trickOptions" class="options">
                         <ui:Button text="Off" tooltip="A normal match." class="option" />
                         <ui:Button text="On" tooltip="Difficult shots earn points. Spend them on help with your next shot." class="option" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="wildGroup" class="option-group">
+                    <ui:Label text="Wild balls" class="option-group__label" />
+                    <ui:VisualElement name="wildOptions" class="options">
+                        <ui:Button text="Off" tooltip="Fifteen honest balls." class="option" />
+                        <ui:Button text="On" tooltip="Six balls of every rack can do something special. Both players get the same kinds." class="option" />
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="customGroup">
@@ -118,11 +125,18 @@
             </ui:Button>
         </ui:VisualElement>
 
-        <ui:VisualElement name="trickGuide" class="panel guide hidden">
-            <ui:Label text="Trick points" class="card__title" />
-            <ui:Label text="Every pot earns points, difficult ones earn more. Points buy help for your next shot:" class="card__text" />
-            <ui:VisualElement name="trickGuideList" />
-            <ui:Label text="Good shots in a row: each one is worth more than the last. The third brings long lines for free, the fifth a magnet pocket, the seventh a trick play." class="card__text guide__streaks" />
+        <ui:VisualElement name="guides" class="guides hidden">
+            <ui:VisualElement name="trickGuide" class="panel guide">
+                <ui:Label text="Trick points" class="card__title" />
+                <ui:Label text="Every pot earns points, difficult ones earn more. Points buy help for your next shot:" class="card__text" />
+                <ui:VisualElement name="trickGuideList" />
+                <ui:Label text="Good shots in a row: each one is worth more than the last. The third brings long lines for free, the fifth a magnet pocket, the seventh a trick play." class="card__text guide__streaks" />
+            </ui:VisualElement>
+            <ui:VisualElement name="wildGuide" class="panel guide">
+                <ui:Label text="Wild balls" class="card__title" />
+                <ui:Label text="Three of these kinds are in every rack, two balls of each. They glow. The rules stay the same." class="card__text" />
+                <ui:VisualElement name="wildGuideList" />
+            </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

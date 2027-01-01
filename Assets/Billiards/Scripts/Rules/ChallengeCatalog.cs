@@ -20,7 +20,8 @@ namespace Billiards.Rules
         public static IReadOnlyList<ChallengeLevel> Levels { get; } = new[]
         {
             StraightIn(), StopShot(), DrawBack(), FollowThrough(), AlongTheRail(), BankShot(), KickShot(),
-            Combination(), Carom(), TwoInOne(), JumpShot(), SwerveShot(), ThreeInOne()
+            Combination(), Carom(), TwoInOne(), JumpShot(), SwerveShot(), ThreeInOne(),
+            FiveInOne(), OneShotClear()
         };
 
         private static ChallengeLevel StraightIn()
@@ -53,7 +54,7 @@ namespace Billiards.Rules
         private static ChallengeLevel DrawBack()
         {
             var ball = new Vector2(0.45f, 0.05f);
-            Vector2 cueBall = CueBallFor(ball, PocketAt(TopRight), 0f, 0.35f);
+            Vector2 cueBall = CueBallFor(ball, PocketAt(TopRight), 0f, 0.25f);
             return new ChallengeLevel
             {
                 Name = "Come back to me",
@@ -62,13 +63,13 @@ namespace Billiards.Rules
                 Balls = { [3] = ball, [Cue] = cueBall },
                 Targets = new[] { 3 },
                 CueBallGoal = cueBall,
-                CueBallGoalRadius = 0.15f
+                CueBallGoalRadius = 0.2f
             };
         }
 
         private static ChallengeLevel FollowThrough()
         {
-            var ball = new Vector2(0.1f, -0.15f);
+            var ball = new Vector2(0.25f, -0.08f);
             return new ChallengeLevel
             {
                 Name = "Follow me",
@@ -77,7 +78,7 @@ namespace Billiards.Rules
                 Balls = { [4] = ball, [Cue] = CueBallFor(ball, PocketAt(TopRight), 0f, 0.35f) },
                 Targets = new[] { 4 },
                 CueBallGoal = OnTheWay(ball, PocketAt(TopRight), 0.35f),
-                CueBallGoalRadius = 0.15f
+                CueBallGoalRadius = 0.2f
             };
         }
 
@@ -198,19 +199,19 @@ namespace Billiards.Rules
         private static ChallengeLevel JumpShot()
         {
             Vector2 ball = InJaws(TopRight);
-            Vector2 cueBall = ball + new Vector2(-1f, -1f).normalized * 1f;
+            Vector2 cueBall = ball + new Vector2(-1f, -1f).normalized * 0.85f;
             return new ChallengeLevel
             {
                 Name = "Over the wall",
-                Hint = "Raise the cue and hit down on the cue ball: it hops over the wall.",
+                Hint = "Raise the cue high, aim at one side of the far ball and pull all the way: the cue ball hops over the wall.",
                 Way = "jumping over a ball",
                 Balls =
                 {
                     [3] = ball,
                     [Cue] = cueBall,
-                    [Blocker] = OnTheWay(cueBall, ball, 0.35f),
-                    [Helper] = OnTheWay(cueBall, ball, 0.35f, -0.06f),
-                    [Helper + 1] = OnTheWay(cueBall, ball, 0.35f, 0.06f)
+                    [Blocker] = OnTheWay(cueBall, ball, 0.19f),
+                    [Helper] = OnTheWay(cueBall, ball, 0.19f, -0.06f),
+                    [Helper + 1] = OnTheWay(cueBall, ball, 0.19f, 0.06f)
                 },
                 Targets = new[] { 3 },
                 Tricks = Trick.Jump
@@ -251,6 +252,60 @@ namespace Billiards.Rules
                 },
                 Targets = new[] { 1, 2, 3 },
                 BallsInOneShot = 3
+            };
+        }
+
+        private static ChallengeLevel FiveInOne()
+        {
+            // The fan again, with a second ball waiting on the way to each corner. The first one pushes it in and
+            // has just enough roll left to follow.
+            Vector2 middle = Vector2.zero;
+            return new ChallengeLevel
+            {
+                Name = "High five",
+                Hint = "Like the fan, straight up the middle. Hit hard enough for the back balls to follow the front ones.",
+                Way = "all five balls together",
+                Balls =
+                {
+                    [Helper] = middle,
+                    [1] = TouchingTowards(middle, PocketAt(TopLeft)),
+                    [2] = TouchingTowards(middle, PocketAt(TopMiddle)),
+                    [3] = TouchingTowards(middle, PocketAt(TopRight)),
+                    [4] = OnTheWay(PocketAt(TopLeft), middle, 0.2f),
+                    [5] = OnTheWay(PocketAt(TopRight), middle, 0.2f),
+                    [Cue] = new Vector2(0f, -0.327f)
+                },
+                Targets = new[] { 1, 2, 3, 4, 5 },
+                BallsInOneShot = 5
+            };
+        }
+
+        private static ChallengeLevel OneShotClear()
+        {
+            // Found by simulation. The black ball in the middle goes as well: with some follow in the cue ball it
+            // gets pushed after the others into the middle pocket. Same colours left and right.
+            var middle = new Vector2(0f, 0.01f);
+            return new ChallengeLevel
+            {
+                Name = "The peacock",
+                Hint = "Nine balls, one shot. Straight up the middle, three quarters of full power, a little above the centre.",
+                Way = "with the whole table cleared at once",
+                IsSecret = true,
+                Balls =
+                {
+                    [8] = middle,
+                    [1] = TouchingTowards(middle, PocketAt(TopLeft)),
+                    [2] = OnTheWay(PocketAt(TopLeft), middle, 0.44f),
+                    [3] = OnTheWay(PocketAt(TopLeft), middle, 0.14f),
+                    [9] = TouchingTowards(middle, PocketAt(TopRight)),
+                    [10] = OnTheWay(PocketAt(TopRight), middle, 0.44f),
+                    [11] = OnTheWay(PocketAt(TopRight), middle, 0.14f),
+                    [7] = TouchingTowards(middle, PocketAt(TopMiddle)),
+                    [15] = OnTheWay(PocketAt(TopMiddle), middle, 0.1f),
+                    [Cue] = new Vector2(0f, -0.297f)
+                },
+                Targets = new[] { 1, 2, 3, 7, 8, 9, 10, 11, 15 },
+                BallsInOneShot = 9
             };
         }
     }

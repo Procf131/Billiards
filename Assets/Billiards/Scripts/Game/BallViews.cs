@@ -58,6 +58,11 @@ namespace Billiards.Game
             views[ballId].Drop(pocketCenter);
         }
 
+        public void FlyOff(int ballId)
+        {
+            views[ballId].FlyOff();
+        }
+
         public void Tick(TableSimulation simulation, float deltaTime)
         {
             for (int id = 0; id < views.Length; id++) views[id].Tick(simulation.GetBall(id), deltaTime);

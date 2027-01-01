@@ -52,7 +52,7 @@ namespace Billiards.Simulation
             for (int id = 0; id < balls.Length; id++)
             {
                 if (id == a || id == b || !balls[id].InPlay) continue;
-                if (Gap(balls[a], balls[id]) < NeighbourGap || Gap(balls[b], balls[id]) < NeighbourGap) return true;
+                if (AreNeighbours(balls[a], balls[id]) || AreNeighbours(balls[b], balls[id])) return true;
             }
             return false;
         }
@@ -94,8 +94,8 @@ namespace Billiards.Simulation
             if (contact.Squeeze <= 0f) return false;
 
             float push = contact.Squeeze * (closingSpeed > 0f ? Stiffness : releaseStiffness) * seconds;
-            BallFlight.Push(ref a, contact.Normal * -push);
-            BallFlight.Push(ref b, contact.Normal * push);
+            BallFlight.Push(ref a, contact.Normal * (-push * SpecialBalls.InverseMass(a)));
+            BallFlight.Push(ref b, contact.Normal * (push * SpecialBalls.InverseMass(b)));
             contact.Impulse += push;
             return true;
         }
@@ -109,7 +109,7 @@ namespace Billiards.Simulation
                 for (int b = a + 1; b < balls.Length; b++)
                 {
                     if (!balls[a].InPlay || !balls[b].InPlay || (a == hitA && b == hitB)) continue;
-                    if (Gap(balls[a], balls[b]) < NeighbourGap) AddContact(balls, a, b);
+                    if (AreNeighbours(balls[a], balls[b])) AddContact(balls, a, b);
                 }
             }
         }
@@ -124,6 +124,11 @@ namespace Billiards.Simulation
                 Normal = (BallFlight.Centre(balls[b]) - BallFlight.Centre(balls[a])).normalized,
                 Squeeze = gap > RoundingError ? -gap : 0f
             };
+        }
+
+        private static bool AreNeighbours(in BallState a, in BallState b)
+        {
+            return Gap(a, b) < NeighbourGap && SpecialBalls.CanTouch(a, b);
         }
 
         private static float Gap(in BallState a, in BallState b)

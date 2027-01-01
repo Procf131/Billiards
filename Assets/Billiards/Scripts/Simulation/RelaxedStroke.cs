@@ -3,15 +3,20 @@ using UnityEngine;
 namespace Billiards.Simulation
 {
     /// <summary>
-    /// What a raised cue means in relaxed play. People and the computer both ask here. With realistic cueing
-    /// StanceJudge has its own, stricter limits and the full angle always counts.
+    /// What a raised cue means in relaxed play. People and the computer both ask here. It keeps the cue ball on the
+    /// table; with realistic cueing StanceJudge has its own limits, the full angle always counts and a ball can fly.
     /// </summary>
     public static class RelaxedStroke
     {
-        // In degrees: full power up to the first angle, the least from the second one on.
-        private const float FreeSwing = 10f;
-        private const float Steep = 50f;
-        private const float PowerWhenSteep = 0.6f; // leaves enough for a jump over a whole ball
+        /// <summary>
+        /// Angle of the cue in degrees, and the power that is left. A raised cue drives the cue ball into the cloth
+        /// and makes it jump, so these are measured: a full pull at 30 to 45 degrees clears a ball 18 to 25 cm ahead
+        /// and lands on the table. Only a little harder, and most shots end on the floor.
+        /// </summary>
+        private static readonly Vector2[] PowerByAngle =
+        {
+            new Vector2(4f, 1f), new Vector2(8f, 0.8f), new Vector2(15f, 0.55f), new Vector2(30f, 0.55f), new Vector2(45f, 0.5f)
+        };
 
         // The cue is never quite level. Up to here that is only for the eye, above it something is in the way.
         private const float HarmlessElevation = 8f;
@@ -19,7 +24,14 @@ namespace Billiards.Simulation
         /// <summary>Hardest possible shot, 0..1 of full power.</summary>
         public static float MaxPower(float elevation)
         {
-            return Mathf.Lerp(1f, PowerWhenSteep, Mathf.InverseLerp(FreeSwing, Steep, elevation));
+            float power = PowerByAngle[0].y;
+            for (int i = 1; i < PowerByAngle.Length; i++)
+            {
+                Vector2 from = PowerByAngle[i - 1];
+                Vector2 to = PowerByAngle[i];
+                if (elevation > from.x) power = Mathf.Lerp(from.y, to.y, Mathf.InverseLerp(from.x, to.x, elevation));
+            }
+            return power;
         }
 
         /// <summary>

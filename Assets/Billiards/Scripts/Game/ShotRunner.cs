@@ -107,6 +107,7 @@ namespace Billiards.Game
                 recorder.Record(simEvent);
                 hasHit |= simEvent.Type == SimEventType.BallHitBall || simEvent.Type == SimEventType.BallHitCushion;
                 if (simEvent.Type == SimEventType.BallPocketed) ballViews.Drop(simEvent.BallId, simEvent.Position);
+                if (simEvent.Type == SimEventType.BallOffTable) ballViews.FlyOff(simEvent.BallId);
                 SimulationEvent?.Invoke(simEvent);
             }
         }

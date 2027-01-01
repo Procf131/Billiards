@@ -46,6 +46,7 @@ namespace Billiards.AI
             var table = new TableSimulation(Physics);
             for (int id = 1; id < Balls.Length; id++)
             {
+                table.SetKind(id, Balls[id].Kind);
                 if (Balls[id].InPlay) table.PlaceBall(id, Balls[id].Position);
             }
             return table;

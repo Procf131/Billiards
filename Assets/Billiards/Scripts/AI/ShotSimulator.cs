@@ -23,8 +23,8 @@ namespace Billiards.AI
         private const float ContactSliceSeconds = 0.002f;
         private const int ContactSlicesPerYield = 25;
         private const float MaxSecondsToContact = 4f;
-        private const int MaxCorrections = 3;
-        private const float GoodEnoughDegrees = 0.05f;
+        private const int MaxCorrections = 4;
+        private const float GoodEnoughDegrees = 0.1f;
 
         private readonly Situation situation;
         private readonly TableSimulation simulation;
@@ -41,6 +41,9 @@ namespace Billiards.AI
         /// <summary>The last shot, with the aim corrected if it was a pot.</summary>
         public ShotCandidate Shot { get; private set; }
 
+        /// <summary>True if <see cref="Practise"/> ended with the ball leaving in the wanted direction.</summary>
+        public bool AimIsGood { get; private set; }
+
         /// <summary>Result of <see cref="TryCall"/>.</summary>
         public bool MadeCall { get; private set; }
 
@@ -56,7 +59,7 @@ namespace Billiards.AI
             Shot = shot;
             if (shot.IsPot)
             {
-                IEnumerator practice = CorrectAim();
+                IEnumerator practice = Practise(shot);
                 while (practice.MoveNext()) yield return null;
             }
 
@@ -76,6 +79,21 @@ namespace Billiards.AI
             for (int id = 0; id < Balls.Length; id++) Balls[id] = simulation.GetBall(id);
             Report = recorder.Finish();
             if (!foul) Report.RestPositions = Array.ConvertAll(Balls, ball => ball.Position);
+        }
+
+        /// <summary>Puts balls back after the referee has judged the last shot, so the next position is complete.</summary>
+        public void Respot(int[] ballIds, bool isCueBallInHand)
+        {
+            // In hand, the cue ball gets lifted anyway and is in nobody's way.
+            Vector2? cueBall = null;
+            if (!isCueBallInHand) cueBall = Balls[BallSet.Cue].Position;
+
+            foreach (int id in ballIds)
+            {
+                Vector2 spot = Spotting.FindSpot(id, situation.Match.Mode, point => simulation.IsFree(point, BallSet.Cue), cueBall);
+                simulation.PlaceBall(id, spot);
+                Balls[id] = simulation.GetBall(id);
+            }
         }
 
         /// <summary>
@@ -107,25 +125,27 @@ namespace Billiards.AI
         /// <summary>
         /// Geometry alone misses with realistic physics: side spin pushes the cue ball off the aim line and
         /// friction between the balls throws the object ball. So do what a player does: hit it, look which way
-        /// the ball really leaves, correct the aim, repeat.
+        /// the ball in <see cref="ShotCandidate.Pot"/> really leaves, correct the aim, repeat. The corrected
+        /// shot is in <see cref="Shot"/>.
         /// </summary>
-        private IEnumerator CorrectAim()
+        public IEnumerator Practise(ShotCandidate shot)
         {
-            for (int i = 0; i < MaxCorrections; i++)
+            Shot = shot;
+            AimIsGood = false;
+            for (int i = 0; i <= MaxCorrections; i++)
             {
                 IEnumerator practice = StrikeUntilContact();
                 while (practice.MoveNext()) yield return null;
 
-                PotLine pot = Shot.Pot;
-                Vector2 velocity = simulation.GetBall(pot.Ball).Velocity;
-                if (velocity == Vector2.zero) yield break; // something else was hit first
+                Vector2 velocity = simulation.GetBall(shot.Pot.Ball).Velocity;
+                if (velocity == Vector2.zero) yield break; // hit something else, or nothing
 
-                float miss = Vector2.SignedAngle(pot.ObjectDirection, velocity);
-                if (Mathf.Abs(miss) < GoodEnoughDegrees) yield break;
+                float miss = Vector2.SignedAngle(shot.Pot.ObjectDirection, velocity);
+                AimIsGood = Mathf.Abs(miss) < GoodEnoughDegrees;
+                if (AimIsGood || i == MaxCorrections) yield break;
 
-                ShotCandidate corrected = Shot;
-                corrected.Direction = ShotGeometry.Rotate(corrected.Direction, miss / pot.Leverage);
-                Shot = corrected;
+                shot.Direction = ShotGeometry.Rotate(shot.Direction, miss / shot.Pot.Leverage);
+                Shot = shot;
             }
         }
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <ui:VisualElement name="settingsPanel" class="dialog">
+    <ui:VisualElement name="settingsPanel" class="dialog dialog--right">
         <ui:VisualElement class="panel wide-card">
             <ui:VisualElement class="card__header">
                 <ui:Label text="Settings" class="card__title card__title--inline" />

@@ -29,9 +29,9 @@ namespace Billiards.Tests.Simulation
             Strike(direction, speed, tip);
         }
 
-        public void Strike(Vector2 direction, float speed, Vector2 tip = default)
+        public void Strike(Vector2 direction, float speed, Vector2 tip = default, float elevation = 0f)
         {
-            Simulation.Strike(new CueStrike { Direction = direction, Speed = speed, TipOffset = tip });
+            Simulation.Strike(new CueStrike { Direction = direction, Speed = speed, TipOffset = tip, Elevation = elevation });
         }
 
         /// <summary>Runs until the condition holds. Returns the simulated seconds, or fails after the limit.</summary>

@@ -15,6 +15,7 @@ namespace Billiards.EditorTools
         public const float WeaveRepeats = 16f;
 
         public const int WoodWidth = 1024;
+        public const int NetSize = 64;
         public const int WoodHeight = 256;
 
         private const float ClothTile = 1.28f;
@@ -113,6 +114,20 @@ namespace Billiards.EditorTools
                 float light = rings * 0.4f + fibres * 0.25f + broad * 0.35f - pores;
                 Color color = Color.Lerp(Palette.WoodDark * 0.8f, Palette.Wood * 1.3f, light);
                 color.a = 0.74f - pores * 0.4f - fibres * 0.06f;
+                return color;
+            });
+        }
+
+        /// <summary>One mesh of a pocket net: two crossing strings in front of the dark.</summary>
+        public static Color[] PaintNet()
+        {
+            return Paint(NetSize, NetSize, (u, v) =>
+            {
+                float rising = Mathf.Abs(Mathf.Repeat(u + v, 1f) - 0.5f);
+                float falling = Mathf.Abs(Mathf.Repeat(u - v, 1f) - 0.5f);
+                float distance = Mathf.Min(rising, falling);
+                Color color = Color.Lerp(Palette.Ivory * 0.65f, Color.black, Mathf.InverseLerp(0.07f, 0.12f, distance));
+                color.a = 1f;
                 return color;
             });
         }

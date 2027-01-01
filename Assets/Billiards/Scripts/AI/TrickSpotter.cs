@@ -17,17 +17,19 @@ namespace Billiards.AI
         public const float MinToleranceDegrees = 0.25f;
 
         // Geometry can be off by about this much, because cushions and spinning balls don't behave ideally.
-        private const float SearchDegrees = 1.8f;
-        private const int MaxIdeas = 12;
+        private const float SearchDegrees = 1.2f;
+        private const int MaxIdeas = 20;
         private const float MaxSeconds = 5f;
 
         private readonly Situation situation;
         private readonly ShotSimulator simulator;
+        private readonly BridgeHand hand;
 
         public TrickSpotter(Situation situation)
         {
             this.situation = situation;
             simulator = new ShotSimulator(situation);
+            hand = new BridgeHand(situation.CopyTable(), situation);
         }
 
         /// <summary>Null until a trick has been found.</summary>
@@ -59,6 +61,12 @@ namespace Billiards.AI
 
         private IEnumerator TryIdea(TrickShot idea)
         {
+            // First make sure that the first ball goes where it should, then search around that aim.
+            IEnumerator practice = simulator.Practise(hand.TakeStance(idea.Shot));
+            while (practice.MoveNext()) yield return null;
+            if (!simulator.AimIsGood) yield break;
+            idea.Shot = simulator.Shot;
+
             // The window is about two tolerances wide, so steps of one tolerance cannot jump over it.
             float step = Mathf.Clamp(idea.ToleranceDegrees, MinToleranceDegrees, 0.6f);
             int reach = Mathf.CeilToInt(SearchDegrees / step);

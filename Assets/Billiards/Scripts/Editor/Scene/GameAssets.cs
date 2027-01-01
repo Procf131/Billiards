@@ -17,6 +17,7 @@ namespace Billiards.EditorTools
         public const string SettingsFolder = "Assets/Billiards/Settings";
         private const string PrefabFolder = "Assets/Billiards/Prefabs";
         private const string ArtFolder = "Assets/Billiards/Art/Generated";
+        private static readonly string[] SnookerColours = { "Yellow", "Green", "Brown", "Blue", "Pink", "Black" };
         private const string UiFolder = "Assets/Billiards/UI";
 
         public static void CreateFolders()
@@ -44,6 +45,18 @@ namespace Billiards.EditorTools
             for (int id = 0; id < materials.Length; id++)
             {
                 materials[id] = Load<Material>($"{ArtFolder}/Materials/Ball_{id:00}.mat");
+            }
+            return materials;
+        }
+
+        /// <summary>Indexed by the ball numbers of SnookerSet: the reds share one material.</summary>
+        public static Material[] SnookerMaterials()
+        {
+            var materials = new Material[SnookerSet.Count];
+            for (int id = 0; id < materials.Length; id++)
+            {
+                string name = id == BallSet.Cue ? "Cue" : SnookerSet.IsRed(id) ? "Red" : SnookerColours[id - SnookerSet.Yellow];
+                materials[id] = Load<Material>($"{ArtFolder}/Materials/Snooker_{name}.mat");
             }
             return materials;
         }

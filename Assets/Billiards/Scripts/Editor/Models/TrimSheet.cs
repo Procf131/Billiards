@@ -8,11 +8,14 @@ namespace Billiards.EditorTools
         PocketWall,
         Leather,
         Casting,
+        PocketPlate,
         Brass,
         Ivory,
         ClothLine,
         Butt,
         Rubber,
+        Upholstery,
+        Iron,
         Ceiling,
         LampShade,
         LampGlow,
@@ -48,12 +51,15 @@ namespace Billiards.EditorTools
             PaintBand(pixels, Swatch.Leather, leather, leather, 0.35f, 0.15f);
             Color bronze = Color.Lerp(Palette.PocketBlack, Palette.WoodDark, 0.25f);
             PaintBand(pixels, Swatch.Casting, bronze, bronze, 0.66f);
+            PaintBand(pixels, Swatch.PocketPlate, Shade(Palette.Ivory, 0.8f), Shade(Palette.Ivory, 0.8f), 0.45f, 0.05f);
             PaintBand(pixels, Swatch.Brass, Palette.Brass, Palette.Brass, 0.75f);
             PaintBand(pixels, Swatch.Ivory, Palette.Ivory, Palette.Ivory, 0.7f);
-            Color line = Color.Lerp(Palette.Cloth, Palette.ClothLine, 0.65f);
+            Color line = Shade(Color.Lerp(Palette.ClothLine, Palette.Ivory, 0.5f), 0.8f); // pale enough for every cloth colour
             PaintBand(pixels, Swatch.ClothLine, line, line, 0f);
             PaintBand(pixels, Swatch.Butt, Palette.Wood, Palette.WoodDark, 0.75f, 0.35f);
             PaintBand(pixels, Swatch.Rubber, Palette.Ink, Palette.Ink, 0.25f);
+            PaintBand(pixels, Swatch.Upholstery, Palette.Cloth, Palette.Cloth, 0f, 0.1f);
+            PaintBand(pixels, Swatch.Iron, Shade(Palette.Room, 2.6f), Shade(Palette.Room, 2.6f), 0f);
             PaintBand(pixels, Swatch.Ceiling, Palette.Room, Palette.Room, 0f);
             PaintBand(pixels, Swatch.LampShade, Shade(Palette.Cushion, 0.6f), Shade(Palette.Cushion, 0.6f), 0.7f);
             PaintBand(pixels, Swatch.LampGlow, Palette.LampLight, Palette.LampLight, 0f);

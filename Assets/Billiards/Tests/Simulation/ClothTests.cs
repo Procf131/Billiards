@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Billiards.Tests.Simulation
 {
-    public class ClothTests
+    public class ClothTests : TableTests
     {
         private static readonly Vector2 NaturalRoll = new Vector2(0f, 0.8f);
 

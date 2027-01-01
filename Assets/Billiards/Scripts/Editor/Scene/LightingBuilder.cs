@@ -11,35 +11,41 @@ namespace Billiards.EditorTools
     {
         private const string ProfilePath = "Assets/Billiards/Settings/TableVolume.asset";
 
-        // Covers the table from the top-down camera, 4-5 m up, and the near part of the room in the low view.
-        private const float ShadowDistance = 7f;
+        // Has to reach the cloth from the top-down camera, which hangs 7 m above the snooker table.
+        private const float ShadowDistance = 10f;
 
-        // Where RoomArt hangs the three shades.
-        private const float ShadeSpacing = 0.56f;
-        private const float ShadeHeight = 0.78f;
+        // Just below the undersides of the lamps that LampArt builds.
+        private const float LampHeight = 0.78f;
 
+        /// <summary>Everything that is the same for every table.</summary>
         public static void Build()
         {
-            BuildLamp();
             SetAmbient();
             BuildVolume();
             TuneRenderPipeline();
         }
 
-        // One spot per shade, just below it. Three overlapping lights soften the line between the lit and the
-        // dark side of a ball, brighten the middle of the table and give everything the triple shadow of a real one.
-        private static void BuildLamp()
+        /// <summary>
+        /// One spot per position along the table. Overlapping lights soften the line between the lit and the dark
+        /// side of a ball, brighten the middle of the table and give everything the multiple shadows of a real one.
+        /// </summary>
+        public static void AddLamp(GameObject tableSet, float[] positions, float intensity)
         {
             var lamp = new GameObject("Table Lamp");
-            for (int i = -1; i <= 1; i++)
+            lamp.transform.SetParent(tableSet.transform);
+            foreach (float x in positions)
             {
-                Light light = AddSpot(lamp, new Vector3(i * ShadeSpacing, ShadeHeight, 0f), 0.95f);
+                Light light = AddSpot(lamp, new Vector3(x, LampHeight, 0f), intensity);
                 light.shadows = LightShadows.Soft;
                 light.shadowStrength = 0.9f;
                 light.shadowNearPlane = 0.05f;
             }
+        }
 
-            AddSpot(new GameObject("Second Table Lamp"), new Vector3(3.2f, ShadeHeight, -0.35f), 0.45f);
+        /// <summary>A weak light over a table in the background, without shadows.</summary>
+        public static void AddDistantLamp(GameObject tableSet, Vector3 table)
+        {
+            AddSpot(tableSet, table + Vector3.up * LampHeight, 0.45f).name = "Second Table Lamp";
         }
 
         private static Light AddSpot(GameObject parent, Vector3 position, float intensity)

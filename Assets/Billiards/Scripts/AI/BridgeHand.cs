@@ -10,35 +10,36 @@ namespace Billiards.AI
     /// </summary>
     public sealed class BridgeHand
     {
-        // The computer is right-handed; its hand doesn't depend on the options of the human player.
-        private const bool RightHanded = true;
         private const float SpinThatNeedsABridge = 0.3f;
 
-        // With the butt up 20 degrees, or at half steadiness, every error is twice as big.
+        // Up to a few degrees the cue counts as level. 20 degrees more, or half the steadiness, double every error.
+        private const float LevelElevation = 6f;
         private const float ElevationThatDoublesError = 20f;
         private const float ShakinessThatDoublesError = 0.5f;
 
         private readonly TableSimulation table;
-        private readonly bool realisticCue;
+        private readonly Situation situation;
 
         /// <param name="table">Holds the object balls. The cue ball gets moved around on it.</param>
-        public BridgeHand(TableSimulation table, bool realisticCue)
+        public BridgeHand(TableSimulation table, Situation situation)
         {
             this.table = table;
-            this.realisticCue = realisticCue;
+            this.situation = situation;
         }
 
         /// <summary>Call this again after changing power, spin or direction.</summary>
         public ShotCandidate TakeStance(ShotCandidate shot)
         {
             table.PlaceBall(BallSet.Cue, shot.CuePosition);
-            Stance stance = StanceJudge.Judge(table, shot.Direction, PreferredBridge(shot.TipOffset), RightHanded, realisticCue);
+            Stance stance = StanceJudge.Judge(table, shot.Direction, PreferredBridge(shot.TipOffset),
+                situation.RightHanded, situation.RealisticCue, shot.TipOffset, shot.Elevation);
 
             shot.Stance = stance;
             shot.Elevation = Mathf.Max(shot.Elevation, stance.MinElevation);
             shot.Power01 = Mathf.Min(shot.Power01, stance.MaxPower);
             shot.TipOffset.x = Mathf.Clamp(shot.TipOffset.x, -stance.MaxSide, stance.MaxSide);
             shot.TipOffset.y = Mathf.Clamp(shot.TipOffset.y, -stance.MaxDraw, stance.MaxFollow);
+            shot.TipOffset = Vector2.ClampMagnitude(shot.TipOffset, 1f); // further out the tip slips off
             shot.ErrorScale = ErrorScale(stance, shot.Elevation);
             return shot;
         }
@@ -52,7 +53,7 @@ namespace Billiards.AI
 
         private static float ErrorScale(Stance stance, float elevation)
         {
-            float fromElevation = elevation / ElevationThatDoublesError;
+            float fromElevation = Mathf.Max(0f, elevation - LevelElevation) / ElevationThatDoublesError;
             float fromShakiness = (1f - stance.Steadiness) / ShakinessThatDoublesError;
             return 1f + Mathf.Max(fromElevation, fromShakiness);
         }

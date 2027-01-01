@@ -1,3 +1,4 @@
+using Billiards.Core;
 using Billiards.Game;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -5,8 +6,8 @@ using UnityEngine.UIElements;
 namespace Billiards.Presentation
 {
     /// <summary>
-    /// Power, spin, and the view toggles in the bottom strip. The keys printed on the buttons are read by the
-    /// Game assembly; the buttons are the mouse way to the same properties.
+    /// Power bar and toggles in the bottom strip. The keys printed on the buttons are read by the Game assembly;
+    /// the buttons are the mouse way to the same things.
     /// </summary>
     public sealed class ShotControls : MonoBehaviour
     {
@@ -15,28 +16,29 @@ namespace Billiards.Presentation
 
         private VisualElement bottomBar;
         private PowerBar powerBar;
-        private VisualElement spinDisc;
-        private SpinDial spinDial;
         private Button viewButton;
         private Label viewLabel;
+        private VisualElement peekHint;
         private Button aimLinesButton;
+        private Button safetyButton;
+        private Button pushOutButton;
 
         private void OnEnable()
         {
             bottomBar = document.rootVisualElement.Q<VisualElement>("bottomBar");
             powerBar = new PowerBar(bottomBar.Q<VisualElement>("powerFill"), bottomBar.Q<Label>("powerLabel"));
-            spinDisc = bottomBar.Q<VisualElement>("spinDisc");
-            spinDial = new SpinDial(bottomBar.Q<VisualElement>("spinDot"));
-            spinDisc.AddManipulator(spinDial);
-
             viewButton = bottomBar.Q<Button>("viewButton");
-            viewLabel = viewButton.Q<Label>("viewLabel");
+            viewLabel = bottomBar.Q<Label>("viewLabel");
+            peekHint = bottomBar.Q<VisualElement>("peekHint");
             aimLinesButton = bottomBar.Q<Button>("aimLinesButton");
+            safetyButton = bottomBar.Q<Button>("safetyButton");
+            pushOutButton = bottomBar.Q<Button>("pushOutButton");
 
             game.StateChanged += Refresh;
-            spinDial.SpinPicked += OnSpinPicked;
             viewButton.clicked += ToggleView;
             aimLinesButton.clicked += ToggleAimLines;
+            safetyButton.clicked += ToggleSafety;
+            pushOutButton.clicked += TogglePushOut;
         }
 
         private void Start()
@@ -52,10 +54,10 @@ namespace Billiards.Presentation
         private void OnDisable()
         {
             game.StateChanged -= Refresh;
-            spinDial.SpinPicked -= OnSpinPicked;
             viewButton.clicked -= ToggleView;
             aimLinesButton.clicked -= ToggleAimLines;
-            spinDisc.RemoveManipulator(spinDial);
+            safetyButton.clicked -= ToggleSafety;
+            pushOutButton.clicked -= TogglePushOut;
         }
 
         private void Refresh()
@@ -64,18 +66,37 @@ namespace Billiards.Presentation
             bottomBar.EnableInClassList("hidden", inMenu);
             if (inMenu) return;
 
-            bool settingUp = game.Stage == TurnStage.PlacingCueBall || game.Stage == TurnStage.Aiming;
-            spinDial.Show(game.Spin);
-            spinDial.SetLocked(!settingUp || game.IsComputerTurn);
+            RefreshViews();
+            RefreshCalls();
+        }
 
+        private void RefreshViews()
+        {
             // The button says where the key leads, not where the player already is.
             viewLabel.text = game.View == CameraView.TopDown ? "Sights view" : "Top view";
+            viewButton.EnableInClassList("hidden", game.Settings.Views != ViewRule.Both);
+            peekHint.EnableInClassList("hidden", game.Settings.Views != ViewRule.SightsOnly);
+
+            aimLinesButton.EnableInClassList("hidden", game.Settings.AimAid == AimAid.Off);
             aimLinesButton.EnableInClassList("toggle--on", game.AimLinesVisible);
         }
 
-        private void OnSpinPicked(Vector2 spin)
+        private void RefreshCalls()
         {
-            game.Spin = spin;
+            MatchSnapshot match = game.Match;
+            ShotCall call = game.Call;
+            bool humanAims = game.Stage == TurnStage.Aiming && !game.IsComputerTurn;
+            bool callsShots = match.Mode == GameMode.EightBall && game.Settings.Calls != CallRule.Off;
+
+            ShowToggle(safetyButton, callsShots, call.Safety, humanAims && match.Phase != MatchPhase.Break);
+            ShowToggle(pushOutButton, match.PushOutAvailable, call.PushOut, humanAims);
+        }
+
+        private static void ShowToggle(Button button, bool isVisible, bool isOn, bool isEnabled)
+        {
+            button.EnableInClassList("hidden", !isVisible);
+            button.EnableInClassList("toggle--on", isOn);
+            button.SetEnabled(isEnabled);
         }
 
         private void ToggleView()
@@ -86,6 +107,20 @@ namespace Billiards.Presentation
         private void ToggleAimLines()
         {
             game.AimLinesVisible = !game.AimLinesVisible;
+        }
+
+        private void ToggleSafety()
+        {
+            ShotCall call = game.Call;
+            call.Safety = !call.Safety;
+            game.SetCall(call);
+        }
+
+        private void TogglePushOut()
+        {
+            ShotCall call = game.Call;
+            call.PushOut = !call.PushOut;
+            game.SetCall(call);
         }
     }
 }

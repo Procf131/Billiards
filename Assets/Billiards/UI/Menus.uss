@@ -38,6 +38,18 @@
     background-color: rgba(0, 0, 0, 0);
 }
 
+/* Menus stand on the left and what they open stands on the right, so both can be seen at once: colours and
+   lettering show their effect on the menu while they are being chosen. */
+.dialog--left {
+    align-items: flex-start;
+    padding: 32px;
+}
+
+.dialog--right {
+    align-items: flex-end;
+    padding: 32px;
+}
+
 /* ---------- cards ---------- */
 
 .card,
@@ -245,7 +257,7 @@
 }
 
 .option--third {
-    width: 31%;
+    width: 160px;
     flex-grow: 0;
     flex-basis: auto;
     margin-bottom: 8px;
@@ -461,4 +473,9 @@
 
 .hidden {
     display: none;
+}
+
+/* Keeps its place in the layout. */
+.invisible {
+    visibility: hidden;
 }

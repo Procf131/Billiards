@@ -12,6 +12,7 @@ namespace Billiards.Presentation
 
         private readonly VisualElement overlay;
         private Button defaultButton;
+        private Button returnFocusTo;
 
         public Dialog(VisualElement overlay)
         {
@@ -19,17 +20,20 @@ namespace Billiards.Presentation
 
             // A click next to the buttons lands on the overlay. Handing the focus back keeps Enter working.
             overlay.focusable = true;
-            overlay.RegisterCallback<FocusEvent>(evt => FocusDefaultButton());
+            overlay.RegisterCallback<FocusEvent>(evt => FocusSoon(defaultButton));
         }
 
-        private bool IsOpen => overlay.ClassListContains(OpenClass);
+        public bool IsOpen => overlay.ClassListContains(OpenClass);
 
         /// <summary>Does nothing if it is already open, so it can follow the game state on every refresh.</summary>
-        public void Open(Button newDefaultButton)
+        /// <param name="newDefaultButton">Null for a dialog without buttons.</param>
+        /// <param name="opener">Gets the focus back on closing, when this dialog covers another one.</param>
+        public void Open(Button newDefaultButton, Button opener = null)
         {
             if (IsOpen) return;
 
             overlay.AddToClassList(OpenClass);
+            returnFocusTo = opener;
             MoveFocusTo(newDefaultButton);
         }
 
@@ -40,20 +44,18 @@ namespace Billiards.Presentation
             // Enter must never press a button that is no longer on the screen.
             overlay.focusController?.focusedElement?.Blur();
             overlay.RemoveFromClassList(OpenClass);
+            FocusSoon(returnFocusTo);
         }
 
         public void MoveFocusTo(Button button)
         {
             defaultButton = button;
-            FocusDefaultButton();
+            FocusSoon(button);
         }
 
-        private void FocusDefaultButton()
+        private void FocusSoon(Button button)
         {
-            overlay.schedule.Execute(() =>
-            {
-                if (IsOpen) defaultButton?.Focus();
-            }).StartingIn(FocusDelayMilliseconds);
+            if (button != null) overlay.schedule.Execute(button.Focus).StartingIn(FocusDelayMilliseconds);
         }
     }
 }

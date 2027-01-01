@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <ui:VisualElement name="recordsPanel" class="dialog">
+    <ui:VisualElement name="recordsPanel" class="dialog dialog--right">
         <ui:VisualElement class="panel wide-card">
             <ui:VisualElement class="card__header">
                 <ui:Label text="Records" class="card__title card__title--inline" />

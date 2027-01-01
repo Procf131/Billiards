@@ -214,15 +214,7 @@ namespace Billiards.Rules
 
         private static MatchSnapshot NewRack(int breakingPlayer)
         {
-            return new MatchSnapshot
-            {
-                Mode = GameMode.EightBall,
-                Phase = MatchPhase.Break,
-                CurrentPlayer = breakingPlayer,
-                BallInHand = BallInHand.BehindHeadString,
-                PocketedMask = UnusedBalls,
-                Winner = RackState.Nobody
-            };
+            return RackState.NewRack(GameMode.EightBall, breakingPlayer, BallInHand.BehindHeadString, UnusedBalls);
         }
     }
 }

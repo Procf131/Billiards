@@ -1,12 +1,14 @@
-using Billiards.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Billiards.Presentation
 {
-    /// <summary>Shot power as a bar that turns from ivory through brass to the danger colour, and as a number.</summary>
+    /// <summary>Shot power as a number and a bar that changes colour in two steps. The colours are in Hud.uss.</summary>
     public sealed class PowerBar
     {
+        private const float MediumPower = 0.35f;
+        private const float HighPower = 0.75f;
+
         // Built once: the number changes every frame while the player pulls back.
         private static readonly string[] Percentages = BuildPercentages();
 
@@ -28,15 +30,9 @@ namespace Billiards.Presentation
 
             shownPower = power;
             fill.style.width = Length.Percent(power * 100f);
-            fill.style.backgroundColor = ColorFor(power);
+            fill.EnableInClassList("power__fill--medium", power >= MediumPower);
+            fill.EnableInClassList("power__fill--high", power >= HighPower);
             label.text = power > 0f ? Percentages[Mathf.RoundToInt(power * 100f)] : "Power";
-        }
-
-        private static Color ColorFor(float power)
-        {
-            return power < 0.5f
-                ? Color.Lerp(Palette.Ivory, Palette.Brass, power * 2f)
-                : Color.Lerp(Palette.Brass, Palette.Danger, power * 2f - 1f);
         }
 
         private static string[] BuildPercentages()

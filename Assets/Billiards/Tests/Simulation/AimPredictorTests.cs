@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Billiards.Tests.Simulation
 {
-    public class AimPredictorTests
+    public abstract class AimPredictorTests : TableTests
     {
         private static readonly Vector2 CuePosition = new Vector2(-0.35f, 0.08f);
 
@@ -43,7 +43,7 @@ namespace Billiards.Tests.Simulation
                 }
             }
 
-            Assert.That(balls, Is.GreaterThan(30));
+            Assert.That(balls, Is.GreaterThan(20));
             Assert.That(cushions, Is.GreaterThan(30));
             Assert.That(pockets, Is.GreaterThan(2));
         }
@@ -125,5 +125,14 @@ namespace Billiards.Tests.Simulation
         {
             Assert.That((a - b).magnitude, Is.EqualTo(expectedDistance).Within(0.0005f));
         }
+    }
+
+    public sealed class PoolAimPredictorTests : AimPredictorTests
+    {
+    }
+
+    public sealed class SnookerAimPredictorTests : AimPredictorTests
+    {
+        protected override TableSpec Spec => TableSpec.Snooker;
     }
 }

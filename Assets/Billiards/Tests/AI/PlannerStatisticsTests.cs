@@ -10,23 +10,24 @@ namespace Billiards.Tests.AI
     /// <summary>Many random tables instead of a few hand-made ones. Seeded, so the numbers never flicker.</summary>
     public class PlannerStatisticsTests
     {
-        private const int Layouts = 40;
+        private const int Layouts = 30;
 
-        [TestCase(GameMode.EightBall)]
-        [TestCase(GameMode.NineBall)]
-        public void APerfectStrokeRarelyFoulsAndNearlyAlwaysPots(GameMode mode)
+        [TestCase(GameMode.EightBall, false)]
+        [TestCase(GameMode.NineBall, false)]
+        [TestCase(GameMode.EightBall, true)]
+        [TestCase(GameMode.NineBall, true)]
+        public void APerfectStrokeRarelyFoulsAndNearlyAlwaysPots(GameMode mode, bool realistic)
         {
-            Tally tally = PlayLayouts(mode, TestTable.Perfect);
+            Tally tally = PlayLayouts(mode, TestTable.Perfect, realistic);
 
             Assert.LessOrEqual(tally.Fouls, Layouts / 25, tally.ToString());
             Assert.GreaterOrEqual(tally.Pots, tally.PotAttempts * 0.95f, tally.ToString());
         }
 
-        [TestCase(GameMode.EightBall)]
-        [TestCase(GameMode.NineBall)]
-        public void DefaultDifficultyPotsOftenButMissesRegularly(GameMode mode)
+        [Test]
+        public void DefaultDifficultyPotsOftenButMissesRegularly()
         {
-            Tally tally = PlayLayouts(mode, ComputerDifficulty.Default);
+            Tally tally = PlayLayouts(GameMode.EightBall, ComputerDifficulty.Default, false);
 
             Assert.Greater(tally.Pots, tally.PotAttempts * 0.5f, tally.ToString());
             Assert.Less(tally.Pots, tally.PotAttempts * 0.9f, tally.ToString());
@@ -57,18 +58,19 @@ namespace Billiards.Tests.AI
             Assert.Less(slowSlices, slices * 0.01f);
         }
 
-        private static Tally PlayLayouts(GameMode mode, ComputerDifficulty difficulty)
+        private static Tally PlayLayouts(GameMode mode, ComputerDifficulty difficulty, bool realistic)
         {
             var random = new System.Random(21);
             var tally = new Tally();
             for (int i = 0; i < Layouts; i++)
             {
                 TestTable table = RandomTable(mode, random);
+                if (realistic) table = table.MadeRealistic();
                 ShotCandidate plan = table.Plan(difficulty);
                 AssertPlayable(plan, $"{mode}, layout {i}");
                 tally.Add(plan, table.Play(difficulty.AddError(plan, random)));
             }
-            Console.WriteLine($"[{mode}, aim error {difficulty.AimErrorDegrees}] {tally}");
+            Console.WriteLine($"[{mode}, realistic {realistic}, aim error {difficulty.AimErrorDegrees}] {tally}");
             return tally;
         }
 

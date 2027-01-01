@@ -13,12 +13,13 @@ namespace Billiards.AI
     {
         // Roughly a pot that works 4 times out of 10. Below this, safeties are worth a look too.
         private const float DecentValue = 0.2f;
+        private const float HopelessChance = 0.1f;
         private const int SafetiesPerPot = 3;
         private const int PotsPerSlice = 16;
 
         // Multiples of the slowest speed that reaches the pocket. More speed moves the cue ball further.
         private static readonly float[] SpeedFactors = { 1f, 1.6f, 2.5f };
-        private static readonly float[] FollowAndDraw = { 0.6f, -0.6f };
+        private static readonly float[] FollowAndDraw = { 0.6f, -0.75f };
 
         private readonly Situation situation;
         private readonly ComputerDifficulty difficulty;
@@ -67,18 +68,20 @@ namespace Billiards.AI
         /// </summary>
         public IEnumerator Think()
         {
-            if (situation.Match.Phase == MatchPhase.Break)
+            if (situation.Match.Phase == MatchPhase.Break && situation.Match.Mode != GameMode.Snooker)
             {
-                // The outcome of a break is a lottery for a human stroke, so there is nothing to plan.
+                // The outcome of a power break is a lottery for a human stroke, so there is nothing to plan. In
+                // snooker the first shot is a careful safety like any other.
                 Best = generator.Break();
                 yield break;
             }
 
+            int looked = 0;
             var pots = new List<ShotCandidate>();
             foreach (ShotCandidate pot in generator.Pots())
             {
-                pots.Add(pot);
-                if (pots.Count % PotsPerSlice == 0) yield return null;
+                if (pot.PotChance > HopelessChance) pots.Add(pot);
+                if (++looked % PotsPerSlice == 0) yield return null;
             }
             pots.Sort((a, b) => Promise(b).CompareTo(Promise(a)));
 
@@ -139,6 +142,7 @@ namespace Billiards.AI
         {
             IPoolRules referee = situation.Rules.Clone();
             TurnResult result = referee.Resolve(simulator.Report);
+            simulator.Respot(result.Respots, referee.Snapshot.BallInHand != BallInHand.None);
             shot.Value = ShotJudge.Evaluate(shot, result, referee, simulator.Balls, difficulty.AimErrorDegrees);
             if (shot.Value > Best.Value) Best = shot;
         }

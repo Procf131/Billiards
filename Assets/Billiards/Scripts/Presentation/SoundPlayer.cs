@@ -35,6 +35,7 @@ namespace Billiards.Presentation
         [SerializeField] private AudioClip cushion;
         [SerializeField] private AudioClip cueStrike;
         [SerializeField] private AudioClip pocketDrop;
+        [SerializeField] private AudioClip miscue;
         [SerializeField] private AudioClip uiClick;
         [SerializeField] private AudioClip win;
         [SerializeField] private AudioClip foul;
@@ -56,6 +57,7 @@ namespace Billiards.Presentation
         private void OnEnable()
         {
             game.CueStruck += OnCueStruck;
+            game.Miscued += OnMiscued;
             game.SimulationEvent += OnSimulationEvent;
             game.TurnResolved += OnTurnResolved;
         }
@@ -63,6 +65,7 @@ namespace Billiards.Presentation
         private void OnDisable()
         {
             game.CueStruck -= OnCueStruck;
+            game.Miscued -= OnMiscued;
             game.SimulationEvent -= OnSimulationEvent;
             game.TurnResolved -= OnTurnResolved;
         }
@@ -76,6 +79,12 @@ namespace Billiards.Presentation
         {
             Vector2 cueBall = game.GetBall(BallSet.Cue).Position;
             PlayOnTable(cueStrike, Mathf.Lerp(0.25f, 1f, power), cueBall);
+        }
+
+        // On top of the normal strike: the tip scraping off the ball.
+        private void OnMiscued()
+        {
+            PlayOnTable(miscue, 0.8f, game.GetBall(BallSet.Cue).Position);
         }
 
         private void OnSimulationEvent(SimEvent simEvent)

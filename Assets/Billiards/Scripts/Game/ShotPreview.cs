@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Diagnostics;
 using Billiards.Core;
 using Billiards.Simulation;
 using UnityEngine;
@@ -6,14 +7,14 @@ using UnityEngine;
 namespace Billiards.Game
 {
     /// <summary>
-    /// Plays a shot on a copy of the table and records where the cue ball and the first ball it hits go. Only a
-    /// short piece is simulated per frame: while the aim moves the paths stay short, and as soon as it rests
-    /// they grow to full length.
+    /// Plays a shot on a copy of the table and records where the cue ball and the first ball it hits go. It gets
+    /// a fixed slice of time per frame: while the aim moves the paths may stay short, and as soon as it rests
+    /// they grow to full length. That way long lines never cost the game its frame rate.
     /// </summary>
     internal sealed class ShotPreview
     {
-        private const float SecondsPerFrame = 1.2f;
-        private const float MaxSeconds = 8f;
+        private const double MillisecondsPerFrame = 3.0;
+        private const float MaxSeconds = 8f; // of play
         private const float SampleSeconds = 0.004f;
 
         private readonly TableSimulation copy = new TableSimulation(PhysicsParams.Default);
@@ -39,8 +40,8 @@ namespace Billiards.Game
         {
             if (!IsSameShot(table, shot)) Restart(table, shot);
 
-            float pause = Mathf.Min(played + SecondsPerFrame, MaxSeconds);
-            while (played < pause)
+            Stopwatch watch = Stopwatch.StartNew();
+            while (played < MaxSeconds && watch.Elapsed.TotalMilliseconds < MillisecondsPerFrame)
             {
                 played += SampleSeconds;
                 PlayOneSample();

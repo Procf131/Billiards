@@ -16,11 +16,9 @@ namespace Billiards.Game
         private readonly ShotRecorder recorder = new ShotRecorder();
         private readonly List<SimEvent> newEvents = new List<SimEvent>();
         private readonly List<SimEvent> events = new List<SimEvent>();
-        private readonly System.Random random = new System.Random();
 
         private TableSimulation simulation;
         private float power;
-        private bool tipSlips;
 
         public ShotRunner(CueView cueView, BallViews ballViews, CameraRig cameraRig)
         {
@@ -37,21 +35,19 @@ namespace Billiards.Game
         /// <summary>True until the tip reaches the cue ball, so that cue, ball and sound agree on the moment of impact.</summary>
         public bool IsWaitingForTip { get; private set; }
 
-        /// <summary>The stroke as the player intended it, and everything that has happened since.</summary>
+        /// <summary>The stroke, and everything that has happened since.</summary>
         public CueStrike Strike { get; private set; }
         public IReadOnlyList<SimEvent> Events => events;
 
-        /// <param name="miscueRisk">0 = the tip always holds, 1 = it certainly slips.</param>
-        public void Begin(TableSimulation table, CueStrike strike, float power01, ShotCall call, float miscueRisk)
+        public void Begin(TableSimulation table, CueStrike strike, float cueElevation, float power01, ShotCall call)
         {
             simulation = table;
             Strike = strike;
             power = power01;
-            tipSlips = random.NextDouble() < miscueRisk;
             events.Clear();
             recorder.Begin(call);
             IsWaitingForTip = true;
-            cueView.Aim(table.GetBall(BallSet.Cue).Position, strike, power01);
+            cueView.Aim(table.GetBall(BallSet.Cue).Position, strike, cueElevation, power01);
         }
 
         /// <summary>Returns true when the shot is over.</summary>
@@ -77,9 +73,9 @@ namespace Billiards.Game
         private void StrikeCueBall()
         {
             IsWaitingForTip = false;
-            simulation.Strike(tipSlips ? Miscue.Slip(Strike, random) : Strike);
+            simulation.Strike(Strike);
             cameraRig.Kick(Strike.Direction, power);
-            CueStruck?.Invoke(power, tipSlips);
+            CueStruck?.Invoke(power, CueImpact.IsMiscue(Strike));
         }
 
         private void AdvanceSimulation(float deltaTime)

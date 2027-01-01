@@ -14,9 +14,6 @@ namespace Billiards.EditorTools
         private const float OuterBevel = 0.014f;
         private const float ArcStep = 9f;
 
-        /// <summary>How far a casting reaches along the rail, from the centre of the corner pocket.</summary>
-        private const float CastingReach = 0.105f;
-
         /// <summary>A casting stands proud of the wood on every side and starts with a small chamfer.</summary>
         private const float CastingRise = 0.0012f;
         private const float CastingChamfer = 0.003f;
@@ -75,6 +72,7 @@ namespace Billiards.EditorTools
         };
 
         private readonly MeshBuilder builder;
+        private readonly TableStyle style;
         private readonly bool hasSidePocket;
         private readonly float[] sights;
         private readonly float inner;
@@ -89,32 +87,33 @@ namespace Billiards.EditorTools
 
         /// <param name="halfLength">Half of the playing area along this rail.</param>
         /// <param name="halfWidth">Half of the playing area across the table.</param>
-        private RailArt(MeshBuilder builder, float halfLength, float halfWidth, bool hasSidePocket, float[] sights)
+        private RailArt(MeshBuilder builder, TableStyle style, float halfLength, float halfWidth, bool hasSidePocket, float[] sights)
         {
             this.builder = builder;
+            this.style = style;
             this.hasSidePocket = hasSidePocket;
             this.sights = sights;
             inner = halfWidth + Table.Spec.CushionDepth;
             outer = inner + Table.Spec.RailWidth;
             outerEnd = halfLength + Table.Spec.CushionDepth + Table.Spec.RailWidth;
             cornerPocket = new Vector2(halfLength + Table.Spec.CornerPocketOffset, halfWidth + Table.Spec.CornerPocketOffset);
-            castingStart = cornerPocket.x - CastingReach;
+            castingStart = cornerPocket.x - style.CornerReach;
         }
 
         private static float CornerCut => Table.Spec.CornerPocketRadius + PocketArt.RailCutMargin;
         private static float SideCut => Table.Spec.SidePocketRadius + PocketArt.RailCutMargin;
         private static Vector2 SidePocket => new Vector2(0f, Table.Spec.HalfWidth + Table.Spec.SidePocketOffset);
-        private static Vector2 CastingUv => TrimSheet.Uv(Swatch.Casting, 0.5f, 0.5f);
+        private Vector2 CastingUv => TrimSheet.Uv(style.Corner, 0.5f, 0.5f);
 
-        public static void AddRails(MeshBuilder builder)
+        public static void AddRails(MeshBuilder builder, TableStyle style)
         {
             // Diamonds divide the length into eight and the width into four; the pockets take the other marks.
             float length = Table.Spec.HalfLength;
             float width = Table.Spec.HalfWidth;
             float[] longSights = { -0.75f * length, -0.5f * length, -0.25f * length, 0.25f * length, 0.5f * length, 0.75f * length };
             float[] shortSights = { -0.5f * width, 0f, 0.5f * width };
-            var longRail = new RailArt(builder, length, width, true, longSights);
-            var shortRail = new RailArt(builder, width, length, false, shortSights);
+            var longRail = new RailArt(builder, style, length, width, true, longSights);
+            var shortRail = new RailArt(builder, style, width, length, false, shortSights);
 
             for (int turn = 0; turn < 4; turn++)
             {
@@ -130,6 +129,8 @@ namespace Billiards.EditorTools
             AddWood();
             AddHalfCasting(-1f);
             AddHalfCasting(1f);
+            if (!style.HasSights) return;
+
             builder.UseSubmesh(TableArt.TrimSubmesh);
             foreach (float sight in sights) AddSight(new Vector2(sight, (inner + outer) * 0.5f));
         }
@@ -185,7 +186,7 @@ namespace Billiards.EditorTools
             builder.UseSubmesh(TableArt.MatteSubmesh);
             AddOutside(RailSide, corner, true);
 
-            builder.UseSubmesh(TableArt.TrimSubmesh);
+            builder.UseSubmesh(style.FittingsSubmesh);
             AddOutside(RoundOver, corner, true);
             AddInnerEdge(side * CastingTopStart, side * (cornerPocket.x - CornerCut * 0.9f), true);
             AddCastingChamfer(side);

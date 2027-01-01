@@ -10,10 +10,12 @@ namespace Billiards.Presentation
     {
         [SerializeField] private UIDocument document;
         [SerializeField] private GameController game;
+        [SerializeField] private SettingsPanel settings;
 
         private Dialog dialog;
         private Button pauseButton;
         private Button resumeButton;
+        private Button settingsButton;
         private Button restartButton;
         private Button mainMenuButton;
         private Button quitButton;
@@ -24,6 +26,7 @@ namespace Billiards.Presentation
             dialog = new Dialog(root.Q<VisualElement>("pauseMenu"));
             pauseButton = root.Q<Button>("pauseButton");
             resumeButton = root.Q<Button>("resumeButton");
+            settingsButton = root.Q<Button>("pauseSettingsButton");
             restartButton = root.Q<Button>("restartButton");
             mainMenuButton = root.Q<Button>("pauseMenuButton");
             quitButton = root.Q<Button>("pauseQuitButton");
@@ -31,6 +34,7 @@ namespace Billiards.Presentation
             game.StateChanged += Refresh;
             pauseButton.clicked += TogglePause;
             resumeButton.clicked += Resume;
+            settingsButton.clicked += OpenSettings;
             restartButton.clicked += RestartMatch;
             mainMenuButton.clicked += ReturnToMenu;
             quitButton.clicked += ApplicationExit.Quit;
@@ -41,6 +45,7 @@ namespace Billiards.Presentation
             game.StateChanged -= Refresh;
             pauseButton.clicked -= TogglePause;
             resumeButton.clicked -= Resume;
+            settingsButton.clicked -= OpenSettings;
             restartButton.clicked -= RestartMatch;
             mainMenuButton.clicked -= ReturnToMenu;
             quitButton.clicked -= ApplicationExit.Quit;
@@ -49,6 +54,7 @@ namespace Billiards.Presentation
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
+            if (settings.UsesEscape) return;
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) TogglePause();
         }
 
@@ -76,6 +82,11 @@ namespace Billiards.Presentation
         private void Resume()
         {
             game.Paused = false;
+        }
+
+        private void OpenSettings()
+        {
+            settings.Open(settingsButton);
         }
 
         private void RestartMatch()

@@ -12,14 +12,17 @@ namespace Billiards.Game
     {
         private const float MaxElevation = 80f;
 
-        // A raised cue can't be swung as freely. This holds in every game, realistic or not.
+        // A raised cue can't be swung as freely. With realistic cueing StanceJudge has its own, stricter limits.
         private const float FreeSwingElevation = 10f;
         private const float SteepElevation = 50f;
         private const float SteepMaxPower = 0.45f;
 
+        private const float SafeTipOffset = 1f; // further out the tip slips
+
         private Vector2 wantedTip;
         private float wantedPower;
         private float raisedBy;
+        private bool isRealistic;
 
         public Vector2 Direction { get; set; } = Vector2.right;
 
@@ -44,12 +47,20 @@ namespace Billiards.Game
             set => wantedPower = Mathf.Clamp01(value);
         }
 
+        /// <summary>How far the tip is off the wanted position right now, because the hand is not steady.</summary>
+        public Vector2 TipWander { get; set; }
+
+        /// <summary>Bought help: the tip holds wherever it hits.</summary>
+        public bool NeverSlips { get; set; }
+
         /// <summary>For a new turn. The bridge stays: it is a habit, not part of one shot.</summary>
         public void Reset()
         {
             wantedTip = Vector2.zero;
             wantedPower = 0f;
             raisedBy = 0f;
+            TipWander = Vector2.zero;
+            NeverSlips = false;
         }
 
         public void Raise(float degrees)
@@ -58,12 +69,16 @@ namespace Billiards.Game
         }
 
         /// <summary>Works out what is possible from here. Call after every change of position, direction or bridge.</summary>
-        public void Judge(TableSimulation table, bool isRealistic)
+        public void Judge(TableSimulation table, bool realistic, bool rightHanded)
         {
-            Stance stance = StanceJudge.Judge(table, Direction, Bridge, !PlayerOptions.LeftHanded, isRealistic);
-            float elevation = Mathf.Min(stance.MinElevation + raisedBy, MaxElevation);
-            float steepness = Mathf.InverseLerp(FreeSwingElevation, SteepElevation, elevation);
-            stance.MaxPower = Mathf.Min(stance.MaxPower, Mathf.Lerp(1f, SteepMaxPower, steepness));
+            isRealistic = realistic;
+            float raisedTo = raisedBy > 0f ? Elevation : 0f;
+            Stance stance = StanceJudge.Judge(table, Direction, Bridge, rightHanded, isRealistic, Tip, raisedTo);
+            if (!isRealistic)
+            {
+                float steepness = Mathf.InverseLerp(FreeSwingElevation, SteepElevation, stance.MinElevation + raisedBy);
+                stance.MaxPower = Mathf.Lerp(1f, SteepMaxPower, steepness);
+            }
             Stance = stance;
         }
 
@@ -81,7 +96,12 @@ namespace Billiards.Game
 
         public CueStrike ToStrike(float speed)
         {
-            return new CueStrike { Direction = Direction, Speed = speed, TipOffset = Tip, Elevation = Elevation };
+            Vector2 tip = Tip + TipWander;
+            if (NeverSlips) tip = Vector2.ClampMagnitude(tip, SafeTipOffset);
+
+            // In relaxed play side spin must not bend a shot only because the cue has to clear the rail.
+            float bendingElevation = isRealistic ? Elevation : raisedBy;
+            return new CueStrike { Direction = Direction, Speed = speed, TipOffset = tip, Elevation = bendingElevation };
         }
 
         // The reachable part of the ball is an ellipse with a different height above and below the centre.

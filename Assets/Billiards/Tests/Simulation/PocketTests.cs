@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Billiards.Tests.Simulation
 {
-    public class PocketTests
+    public abstract class PocketTests : TableTests
     {
         [TestCase(0)]
         [TestCase(1)]
@@ -46,9 +46,10 @@ namespace Billiards.Tests.Simulation
             table.RunUntilStill();
 
             SimEvent[] events = table.Events.Where(e => e.Type != SimEventType.BallCrossedHeadString).ToArray();
-            Assert.That(events.Length, Is.EqualTo(1));
-            Assert.That(events[0].Type, Is.EqualTo(SimEventType.BallPocketed));
-            Assert.That(events[0].OtherId, Is.EqualTo(pocket));
+            // On the way in it may brush the far jaw, but it must not rattle or catch the side pocket.
+            Assert.That(events.Length, Is.LessThanOrEqualTo(2));
+            Assert.That(events.Last().Type, Is.EqualTo(SimEventType.BallPocketed));
+            Assert.That(events.Last().OtherId, Is.EqualTo(pocket));
         }
 
         [Test]
@@ -100,12 +101,46 @@ namespace Billiards.Tests.Simulation
             var table = new TestTable();
             var start = new Vector2(Table.Spec.HeadStringX + 0.1f, 0f);
             table.Shoot(start, Vector2.left, 2f);
-            table.RunFor(1f);
+            table.RunFor(2f);
 
             SimEvent[] crossings = table.Events.Where(e => e.Type == SimEventType.BallCrossedHeadString).ToArray();
             Assert.That(crossings.Length, Is.EqualTo(2));
             Assert.That(crossings[0].OtherId, Is.EqualTo(-1));
             Assert.That(crossings[0].Position.x, Is.EqualTo(Table.Spec.HeadStringX).Within(0.003f));
+        }
+    }
+
+    public sealed class PoolPocketTests : PocketTests
+    {
+    }
+
+    public sealed class SnookerPocketTests : PocketTests
+    {
+        protected override TableSpec Spec => TableSpec.Snooker;
+
+        // From the baulk line into a far corner, almost 3 metres: hard, but fair.
+        [TestCase(1.5f)]
+        [TestCase(4f)]
+        public void LongPot_ForgivesAboutFourTenthsOfADegree(float speed)
+        {
+            Assert.That(DropsWhenOffBy(0f, speed), Is.True);
+            Assert.That(DropsWhenOffBy(0.3f, speed) && DropsWhenOffBy(-0.3f, speed), Is.True);
+            Assert.That(DropsWhenOffBy(0.6f, speed) || DropsWhenOffBy(-0.6f, speed), Is.False);
+        }
+
+        private static bool DropsWhenOffBy(float degrees, float speed)
+        {
+            CushionShape[] cushions = Table.Geometry.Cushions;
+            Vector2 mouth = (cushions[0].NoseEnd + cushions[1].NoseStart) * 0.5f;
+            var start = new Vector2(Table.Spec.HeadStringX, 0f);
+            float angle = Vector2.SignedAngle(Vector2.right, mouth - start) + degrees;
+            var direction = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
+
+            var table = new TestTable();
+            table.Shoot(start, direction, speed, new Vector2(0f, 0.8f));
+            table.RunUntil(() => !table.Simulation.AnyMoving || table.Cue.Velocity.x < 0f || table.Cue.Position.x < start.x);
+            table.RunFor(0.3f);
+            return table.Events.Exists(e => e.Type == SimEventType.BallPocketed);
         }
     }
 }

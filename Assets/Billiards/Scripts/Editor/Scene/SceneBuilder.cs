@@ -31,12 +31,8 @@ namespace Billiards.EditorTools
             GameAssets.CreateFolders();
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            GameAssets.SpawnArt("Table");
-            GameObject room = GameAssets.SpawnArt("Room");
             LightingBuilder.Build();
-            ReflectionBuilder.Build();
-
-            CameraRig cameraRig = BuildCamera(room.transform.Find("HiddenFromTopDown").gameObject);
+            CameraRig cameraRig = BuildCamera(TableSetBuilder.BuildAll());
             GameController game = BuildGame(cameraRig);
             HudBuilder.Build(game);
 
@@ -46,7 +42,7 @@ namespace Billiards.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        private static CameraRig BuildCamera(GameObject overhead)
+        private static CameraRig BuildCamera(GameObject[] overhead)
         {
             var holder = new GameObject("Main Camera") { tag = "MainCamera" };
             var camera = holder.AddComponent<Camera>();
@@ -58,7 +54,7 @@ namespace Billiards.EditorTools
 
             var rig = holder.AddComponent<CameraRig>();
             Wiring.Set(rig, "view", camera);
-            Wiring.SetArray(rig, "hiddenFromTopDown", new[] { overhead });
+            Wiring.SetArray(rig, "hiddenFromTopDown", overhead);
             rig.FrameTopDown();
             return rig;
         }
@@ -78,6 +74,7 @@ namespace Billiards.EditorTools
             var balls = Child<BallViews>(root, "Balls");
             Wiring.Set(balls, "ballPrefab", GameAssets.BallPrefab());
             Wiring.SetArray(balls, "materials", GameAssets.BallMaterials());
+            Wiring.SetArray(balls, "snookerMaterials", GameAssets.SnookerMaterials());
 
             var aimGuide = Child<AimGuide>(root, "Aim Guide");
             Wiring.Set(aimGuide, "cameraRig", cameraRig);

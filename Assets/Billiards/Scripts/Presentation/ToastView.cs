@@ -25,6 +25,7 @@ namespace Billiards.Presentation
             hideTimer = label.schedule.Execute(Hide);
             hideTimer.Pause();
             game.TurnResolved += OnTurnResolved;
+            game.ShotRefused += OnShotRefused;
             game.StateChanged += OnStateChanged;
         }
 
@@ -32,6 +33,7 @@ namespace Billiards.Presentation
         {
             hideTimer.Pause();
             game.TurnResolved -= OnTurnResolved;
+            game.ShotRefused -= OnShotRefused;
             game.StateChanged -= OnStateChanged;
         }
 
@@ -42,6 +44,11 @@ namespace Billiards.Presentation
 
             string message = HudText.Announcement(result, game.Match, game.Settings.ComputerPlaysPlayer2);
             if (message.Length > 0) Show(message, result.Foul != Foul.None);
+        }
+
+        private void OnShotRefused(ShotRefusal refusal)
+        {
+            Show(HudText.DescribeRefusal(refusal), true);
         }
 
         private void OnStateChanged()

@@ -47,7 +47,11 @@ namespace Billiards.AI
 
             // After a push-out the opponent plays an easy table and passes a hard one back, so leave an even one.
             if (result.WasPushOut) return -Mathf.Abs(next - FairChance);
-            if (!result.TurnContinues) return -OpponentShotWeight * next;
+            if (!result.TurnContinues)
+            {
+                float chanceToHit = shot.IsPot ? 1f : shot.HitChance;
+                return Mathf.Lerp(FoulValue, -OpponentShotWeight * next, chanceToHit);
+            }
             return Mathf.Lerp(MissValue, Worth(result.Points) + NextShotWeight * next, successChance);
         }
 
@@ -65,7 +69,7 @@ namespace Billiards.AI
                 for (int pocket = 0; pocket < Table.Geometry.Pockets.Length; pocket++)
                 {
                     if (!ShotGeometry.TryFindPot(balls, balls[BallSet.Cue].Position, id, pocket, out PotLine line)) continue;
-                    float chance = ShotGeometry.PotChance(line.ToleranceDegrees, aimErrorDegrees);
+                    float chance = ShotGeometry.ChanceWithin(line.ToleranceDegrees, aimErrorDegrees);
                     best = Mathf.Max(best, chance * WorthOfBall(mode, id));
                 }
             }

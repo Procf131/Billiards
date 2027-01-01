@@ -53,6 +53,9 @@
                         <ui:Label name="keyMoveCueBall" class="key" picking-mode="Ignore" />
                         <ui:Label text="Move the cue ball" class="prompt__text" picking-mode="Ignore" />
                     </ui:VisualElement>
+                    <ui:VisualElement name="trickPrompt" class="panel prompt prompt--text-only hidden" picking-mode="Ignore">
+                        <ui:Label name="trickLabel" class="prompt__text" picking-mode="Ignore" />
+                    </ui:VisualElement>
                     <ui:VisualElement name="stancePrompt" class="panel prompt prompt--text-only hidden" picking-mode="Ignore">
                         <ui:Label name="stanceLabel" class="prompt__text" picking-mode="Ignore" />
                     </ui:VisualElement>
@@ -184,7 +187,7 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <ui:VisualElement name="pauseMenu" class="dialog">
+        <ui:VisualElement name="pauseMenu" class="dialog dialog--left">
             <ui:VisualElement class="panel card">
                 <ui:Label text="Paused" class="card__title" />
                 <ui:Button name="resumeButton" class="action action--primary">

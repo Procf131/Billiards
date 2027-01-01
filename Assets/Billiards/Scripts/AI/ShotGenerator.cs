@@ -39,12 +39,8 @@ namespace Billiards.AI
         {
             this.situation = situation;
             this.aimErrorDegrees = aimErrorDegrees;
-            layout = new TableSimulation(situation.Physics);
-            foreach (BallState ball in situation.Balls)
-            {
-                if (ball.InPlay) layout.PlaceBall(ball.Id, ball.Position);
-            }
-            hand = new BridgeHand(layout, situation.RealisticCue);
+            layout = situation.CopyTable();
+            hand = new BridgeHand(layout, situation);
             CollectCueSpots();
         }
 
@@ -54,8 +50,9 @@ namespace Billiards.AI
         /// </summary>
         public ShotCandidate Break()
         {
+            Vector2 cue = situation.BallInHand ? Table.Spec.CueSpot : situation.CueBall;
             Vector2 aim = Table.Spec.FootSpot + new Vector2(0f, BreakOffset * Table.Spec.BallDiameter);
-            return NewShot(cueSpots[0], aim - cueSpots[0], float.MaxValue, ShotCall.None);
+            return NewShot(cue, aim - cue, float.MaxValue, ShotCall.None);
         }
 
         /// <summary>Straight at the nearest legal ball. Never clever, but always playable.</summary>
@@ -119,7 +116,11 @@ namespace Billiards.AI
                 float offset = Take(ref pick, SafetyOffsets);
                 int target = Take(ref pick, targets);
                 Vector2 cue = Take(ref pick, cueSpots);
-                if (TryAimAtBall(cue, target, offset, out Vector2 direction)) yield return NewShot(cue, direction, speed, Safety);
+                if (!TryAimAtBall(cue, target, offset, out Vector2 direction)) continue;
+
+                ShotCandidate shot = NewShot(cue, direction, speed, Safety);
+                shot.HitChance = HitChance(shot, target, offset);
+                yield return shot;
             }
         }
 
@@ -258,6 +259,14 @@ namespace Billiards.AI
             return ShotGeometry.IsPathClear(situation.Balls, cue, passingPoint - direction * backToContact, target);
         }
 
+        /// <summary>A thin hit leaves little room before the cue ball passes the target without touching it.</summary>
+        private float HitChance(ShotCandidate shot, int target, float offset)
+        {
+            float room = (1f - Mathf.Abs(offset)) * Table.Spec.BallDiameter;
+            float distance = Vector2.Distance(shot.CuePosition, situation.Balls[target].Position);
+            return ShotGeometry.ChanceWithin(room / distance * Mathf.Rad2Deg, aimErrorDegrees * shot.ErrorScale);
+        }
+
         private ShotCandidate Kick(Vector2 mirroredTarget, float correctionDegrees)
         {
             Vector2 direction = ShotGeometry.Rotate(mirroredTarget - cueSpots[0], correctionDegrees);
@@ -271,6 +280,7 @@ namespace Billiards.AI
                 CuePosition = cue,
                 Direction = direction.sqrMagnitude > 0f ? direction.normalized : Vector2.right,
                 Power01 = situation.PowerForSpeed(speed),
+                HitChance = 1f,
                 Call = call
             });
         }
@@ -278,7 +288,7 @@ namespace Billiards.AI
         private ShotCandidate Prepare(ShotCandidate shot)
         {
             shot = hand.TakeStance(shot);
-            shot.PotChance = ShotGeometry.PotChance(shot.Pot.ToleranceDegrees, aimErrorDegrees * shot.ErrorScale);
+            shot.PotChance = ShotGeometry.ChanceWithin(shot.Pot.ToleranceDegrees, aimErrorDegrees * shot.ErrorScale);
             return shot;
         }
     }

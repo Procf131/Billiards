@@ -7,8 +7,8 @@ namespace Billiards.EditorTools
 {
     /// <summary>
     /// A pocket: the cloth rolling over the edge of a black hole, and around the part of the hole that cuts
-    /// into the wooden rail a leather rim with a brass ring. A black liner hangs from the rim down past the
-    /// cloth, so there is no gap to look through.
+    /// into the wooden rail a leather rim. A black liner, or on a snooker table a net, hangs from the rim down
+    /// past the cloth, so there is no gap to look through.
     /// </summary>
     public static class PocketArt
     {
@@ -74,13 +74,13 @@ namespace Billiards.EditorTools
             new Ring(LeatherWidth, RimHeight - 0.0005f, 0.2f, 1f)
         };
 
-        private static readonly Ring[] BrassRing =
+        private static readonly Ring[] RimEdge =
         {
             new Ring(LeatherWidth, RimHeight - 0.0005f, -0.3f, 1f),
             new Ring(LeatherWidth + 0.0025f, RimHeight - 0.0005f, 0.4f, 1f)
         };
 
-        /// <summary>Dark outer side of the rim, so that the brass stays a thin line from every direction.</summary>
+        /// <summary>Dark outer side of the rim, so that a brass edge stays a thin line from every direction.</summary>
         private static readonly Ring[] Skirt =
         {
             new Ring(LeatherWidth + 0.0025f, RimHeight - 0.0005f, 1f, 0.6f),
@@ -111,24 +111,31 @@ namespace Billiards.EditorTools
 
         // ---- Hole and rim ----
 
-        public static void AddPocket(MeshBuilder builder, Pocket pocket)
+        public static void AddPocket(MeshBuilder builder, Pocket pocket, TableStyle style)
         {
             var rim = new Arc(OutwardAngle(pocket), offset => HalfRimAngle(pocket, offset));
 
-            builder.UseSubmesh(TableArt.MatteSubmesh);
-            AddRings(builder, pocket, Cup, new Arc(0f, _ => 180f), LinerUv);
-            AddRings(builder, pocket, Liner, rim, LinerUv);
+            builder.UseSubmesh(style.HasNets ? TableArt.NetSubmesh : TableArt.MatteSubmesh);
+            var fullCircle = new Arc(0f, _ => 180f);
+            AddRings(builder, pocket, Cup, fullCircle, WallUv(fullCircle));
+            AddRings(builder, pocket, Liner, rim, WallUv(rim));
 
-            builder.UseSubmesh(TableArt.TrimSubmesh);
-            AddRings(builder, pocket, Leather, rim, Trim(Swatch.Leather));
-            AddRings(builder, pocket, BrassRing, rim, Trim(Swatch.Brass));
-            AddRings(builder, pocket, Skirt, rim, Trim(Swatch.Leather));
-            AddRimEnd(builder, pocket, rim, 0);
-            AddRimEnd(builder, pocket, rim, rim.Columns - 1);
+            builder.UseSubmesh(style.FittingsSubmesh);
+            AddRings(builder, pocket, Leather, rim, Trim(style.Rim));
+            AddRings(builder, pocket, RimEdge, rim, Trim(style.RimEdge));
+            AddRings(builder, pocket, Skirt, rim, Trim(style.Rim));
+            AddRimEnd(builder, pocket, rim, 0, style.Rim);
+            AddRimEnd(builder, pocket, rim, rim.Columns - 1, style.Rim);
+
+            Func<Vector3, float, float, Vector2> WallUv(Arc arc)
+            {
+                if (!style.HasNets) return LinerUv;
+                return (position, around, _) => NetUv(position, arc.AngleAt(around, 0f), pocket);
+            }
         }
 
         /// <summary>Closes one end of the rim. The cap lies in the plane of the cushion facing, flush with it.</summary>
-        private static void AddRimEnd(MeshBuilder builder, Pocket pocket, Arc rim, int column)
+        private static void AddRimEnd(MeshBuilder builder, Pocket pocket, Arc rim, int column, Swatch swatch)
         {
             Vector2 inside = PointAt(Leather[0].Offset);
             Vector2 outside = PointAt(RimWidth);
@@ -144,7 +151,7 @@ namespace Billiards.EditorTools
 
             Vector2 PointAt(float offset, int at = -1) => OnPocket(pocket, rim.AngleAt(at < 0 ? column : at, offset), offset);
             MeshVertex Vertex(Vector2 point, float height) => new MeshVertex(
-                TableSpace.ToWorld(point, height), TableSpace.ToWorld(normal), TrimSheet.Uv(Swatch.Leather, 0.5f, 0.5f));
+                TableSpace.ToWorld(point, height), TableSpace.ToWorld(normal), TrimSheet.Uv(swatch, 0.5f, 0.5f));
         }
 
         /// <summary>
@@ -205,10 +212,13 @@ namespace Billiards.EditorTools
                 Columns = Mathf.CeilToInt(2f * halfAngleAt(0f) / ArcStep) + 1;
             }
 
-            public float AngleAt(int column, float offset)
+            public float AngleAt(int column, float offset) => AngleAt(column / (Columns - 1f), offset);
+
+            /// <param name="around">0..1 from one end to the other.</param>
+            public float AngleAt(float around, float offset)
             {
                 float half = halfAngleAt(offset);
-                return middle + Mathf.Lerp(-half, half, column / (Columns - 1f));
+                return middle + Mathf.Lerp(-half, half, around);
             }
         }
 
@@ -229,6 +239,15 @@ namespace Billiards.EditorTools
         private static Vector2 LinerUv(Vector3 position, float around, float along)
         {
             return TrimSheet.Uv(Swatch.PocketWall, around, Mathf.InverseLerp(LinerTop, LinerTop - 0.009f, position.y));
+        }
+
+        /// <summary>Whole meshes around the pocket and square ones downwards; the bottom is mapped flat.</summary>
+        private static Vector2 NetUv(Vector3 position, float angle, Pocket pocket)
+        {
+            const float mesh = 0.021f;
+            Vector2 fromCenter = TableSpace.ToTable(position) - pocket.Center;
+            if (fromCenter.magnitude < pocket.Radius * 0.5f) return fromCenter / mesh;
+            return new Vector2(angle / 360f * Mathf.Round(2f * Mathf.PI * pocket.Radius / mesh), position.y / mesh);
         }
 
         private static Func<Vector3, float, float, Vector2> Trim(Swatch swatch)

@@ -82,7 +82,7 @@
                         <ui:VisualElement name="viewOptions" class="options">
                             <ui:Button text="Both" tooltip="Switch between the two views whenever you like." class="option" />
                             <ui:Button text="From above" tooltip="The whole table, straight from above." class="option" />
-                            <ui:Button text="Down the cue" tooltip="Behind the cue ball. You can still look from above, but not aim there." class="option" />
+                            <ui:Button text="Behind cue" tooltip="Down the cue, behind the cue ball. You can still look from above, but not aim there." class="option" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement class="option-group">

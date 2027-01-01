@@ -58,6 +58,16 @@ namespace Billiards.EditorTools
             return Synth.Finish(buffer, 0.8f);
         }
 
+        /// <summary>The tip slips: a thin squeaky scrape right after the contact.</summary>
+        public static float[] Miscue()
+        {
+            float[] buffer = Synth.NewBuffer(0.12f);
+            Synth.AddSweep(buffer, 0.004f, 2900f, 1700f, 0.5f, 0.022f);
+            Synth.AddRing(buffer, 0f, 1420f, 0.4f, 0.012f);
+            Synth.AddNoise(buffer, 0.002f, 6500f, 1.1f, 0.016f);
+            return Synth.Finish(buffer, 0.7f);
+        }
+
         public static float[] UiClick()
         {
             float[] buffer = Synth.NewBuffer(0.04f);

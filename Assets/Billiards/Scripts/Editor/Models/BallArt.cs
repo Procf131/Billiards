@@ -25,13 +25,14 @@ namespace Billiards.EditorTools
 
         private const float TexelSize = 2f * Mathf.PI / TextureWidth;
 
+        /// <summary>In the size of a pool ball. Snooker scales the same mesh down.</summary>
         public static void Build(MeshBuilder builder)
         {
             builder.AddGrid(Rings + 1, Segments + 1, (ring, segment) =>
             {
                 var uv = new Vector2(segment / (float)Segments, ring / (float)Rings);
                 Vector3 direction = Direction(uv);
-                return new MeshVertex(direction * Table.Spec.BallRadius, direction, uv);
+                return new MeshVertex(direction * TableSpec.Pool.BallRadius, direction, uv);
             });
         }
 

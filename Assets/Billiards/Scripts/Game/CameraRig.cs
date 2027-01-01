@@ -25,8 +25,10 @@ namespace Billiards.Game
 
         [Header("Watching the shot in Sights")]
         [SerializeField, Range(20f, 90f)] private float watchFieldOfView = 45f;
-        [Tooltip("How steeply the raised camera looks down, in degrees.")]
+        [Tooltip("How steeply the raised camera looks down, in degrees. Steeper if it would end up behind a wall.")]
         [SerializeField, Range(10f, 85f)] private float watchPitch = 25f;
+        [Tooltip("Where the camera may be, as half of the room's length and width, in metres.")]
+        [SerializeField] private Vector2 roomHalfSize = new Vector2(4.4f, 2.55f);
 
         [Header("Main menu")]
         [SerializeField] private MenuFraming menu = new MenuFraming();
@@ -151,10 +153,29 @@ namespace Billiards.Game
             switch (mode)
             {
                 case CameraMode.Sights: return sights.Behind(cueBall, aimDirection, shownCueElevation, sightsFieldOfView);
-                case CameraMode.Watch: return framing.Fit(watchYaw, watchPitch, watchFieldOfView, view.aspect);
+                case CameraMode.Watch: return WatchPose();
                 case CameraMode.Menu: return menu.At(Time.unscaledTime);
                 default: return TopDownPose;
             }
+        }
+
+        // The big table needs more distance than the room has on its long side, so the camera goes higher there.
+        private CameraPose WatchPose()
+        {
+            const float step = 1f;
+            float pitch = watchPitch;
+            CameraPose pose = framing.Fit(watchYaw, pitch, watchFieldOfView, view.aspect);
+            while (!IsInRoom(pose.Position) && pitch < 85f)
+            {
+                pitch += step;
+                pose = framing.Fit(watchYaw, pitch, watchFieldOfView, view.aspect);
+            }
+            return pose;
+        }
+
+        private bool IsInRoom(Vector3 position)
+        {
+            return Mathf.Abs(position.x) <= roomHalfSize.x && Mathf.Abs(position.z) <= roomHalfSize.y;
         }
 
         private void Apply(CameraPose pose)

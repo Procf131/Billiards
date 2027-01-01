@@ -3,7 +3,10 @@ using UnityEngine.UIElements;
 
 namespace Billiards.Presentation
 {
-    /// <summary>One side of the top bar: name, racks won, and in 8-ball the balls that player still needs.</summary>
+    /// <summary>
+    /// One side of the top bar: name, racks won, whether the player sees aim lines, and what counts in this
+    /// game: the balls that are left in 8-ball, the points in snooker.
+    /// </summary>
     public sealed class PlayerPanel
     {
         private const int GroupSize = 7;
@@ -14,12 +17,16 @@ namespace Billiards.Presentation
         private readonly Label nameLabel;
         private readonly Label detailLabel;
         private readonly Label racksLabel;
+        private readonly Label pointsLabel;
+        private readonly Label modeLabel;
+        private readonly EyeIcon eye = new EyeIcon();
         private readonly VisualElement pipRow;
         private readonly BallPip[] groupPips = new BallPip[GroupSize];
         private readonly BallPip eightPip = new BallPip();
 
         private int shownRacks = -1;
         private int shownRaceTo = -1;
+        private int shownPoints = -1;
 
         public PlayerPanel(VisualElement root)
         {
@@ -27,8 +34,11 @@ namespace Billiards.Presentation
             nameLabel = root.Q<Label>("nameLabel");
             detailLabel = root.Q<Label>("detailLabel");
             racksLabel = root.Q<Label>("racksLabel");
+            pointsLabel = root.Q<Label>("pointsLabel");
+            modeLabel = root.Q<Label>("modeLabel");
             pipRow = root.Q<VisualElement>("pipRow");
             AddPips();
+            AddEye();
         }
 
         public void ShowTurn(string playerName, bool isActive)
@@ -47,24 +57,60 @@ namespace Billiards.Presentation
             racksLabel.text = racksWon + " / " + raceTo;
         }
 
+        /// <param name="seesLines">Right now, not just allowed to.</param>
+        public void ShowLines(string modeName, bool seesLines)
+        {
+            modeLabel.text = modeName;
+            eye.SetOn(seesLines);
+        }
+
         public void ShowEightBall(int player, MatchSnapshot match)
         {
             BallGroup group = match.GroupOf(player);
-            pipRow.RemoveFromClassList("hidden");
-            detailLabel.text = NameOf(group);
-            detailLabel.RemoveFromClassList("player__detail--warning");
-
+            ShowDetail(NameOf(group), false);
+            ShowPips(true);
             ShowGroupPips(group, match);
-            eightPip.ShowBall(BallSet.Eight, !match.IsPocketed(BallSet.Eight));
+            eightPip.ShowBall(match.Mode, BallSet.Eight, !match.IsPocketed(BallSet.Eight));
             eightPip.SetTarget(match.IsOnEight(player));
         }
 
         public void ShowNineBall(int player, MatchSnapshot match)
         {
             bool onTwoFouls = HudText.IsOnTwoFouls(match, player);
-            pipRow.AddToClassList("hidden");
-            detailLabel.text = onTwoFouls ? "On two fouls" : "";
-            detailLabel.EnableInClassList("player__detail--warning", onTwoFouls);
+            ShowDetail(onTwoFouls ? "2 fouls" : "", onTwoFouls);
+            ShowPips(false);
+            pointsLabel.AddToClassList("hidden");
+        }
+
+        public void ShowSnooker(int player, MatchSnapshot match)
+        {
+            ShowDetail("", false);
+            ShowPips(false);
+
+            int points = match.PointsOf(player);
+            if (points == shownPoints) return;
+            shownPoints = points;
+            pointsLabel.text = points.ToString();
+        }
+
+        private void ShowDetail(string text, bool isWarning)
+        {
+            detailLabel.text = text;
+            detailLabel.EnableInClassList("player__detail--warning", isWarning);
+        }
+
+        // Balls and points share the same place.
+        private void ShowPips(bool isVisible)
+        {
+            pipRow.EnableInClassList("hidden", !isVisible);
+            pointsLabel.EnableInClassList("hidden", isVisible);
+        }
+
+        private void AddEye()
+        {
+            VisualElement row = root.Q<VisualElement>("linesRow");
+            row.Q<EyeIcon>()?.RemoveFromHierarchy();
+            row.Insert(0, eye);
         }
 
         private void AddPips()
@@ -87,7 +133,7 @@ namespace Billiards.Presentation
             {
                 int ballId = firstBall + i;
                 if (group == BallGroup.None) groupPips[i].ShowUnassigned();
-                else groupPips[i].ShowBall(ballId, !match.IsPocketed(ballId));
+                else groupPips[i].ShowBall(match.Mode, ballId, !match.IsPocketed(ballId));
             }
         }
 

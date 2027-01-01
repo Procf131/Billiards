@@ -14,6 +14,7 @@ namespace Billiards.EditorTools
             ("cushion", "cushion"),
             ("cueStrike", "cue_strike"),
             ("pocketDrop", "pocket_drop"),
+            ("miscue", "miscue"),
             ("uiClick", "ui_click"),
             ("win", "win"),
             ("foul", "foul")

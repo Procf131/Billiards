@@ -8,8 +8,10 @@ namespace Billiards.Game
     public sealed class BallViews : MonoBehaviour
     {
         [SerializeField] private BallView ballPrefab;
-        [Tooltip("16 materials, index = ball number, 0 = cue ball.")]
+        [Tooltip("Pool: 16 materials, index = ball number, 0 = cue ball.")]
         [SerializeField] private Material[] materials;
+        [Tooltip("Snooker: 22 materials, index as in SnookerSet, 0 = cue ball.")]
+        [SerializeField] private Material[] snookerMaterials = new Material[0];
 
         private readonly BallView[] views = new BallView[BallSet.Count];
 
@@ -31,7 +33,18 @@ namespace Billiards.Game
             {
                 views[id] = Instantiate(ballPrefab, transform);
                 views[id].name = "Ball " + id;
-                if (id < materials.Length) views[id].SetMaterial(materials[id]);
+            }
+        }
+
+        /// <summary>Gives the balls the colours and the size of this game.</summary>
+        public void DressFor(GameMode mode)
+        {
+            Material[] set = mode == GameMode.Snooker ? snookerMaterials : materials;
+            float scale = Table.Spec.BallRadius / TableSpec.Pool.BallRadius; // the model is a pool ball
+            for (int id = 0; id < views.Length; id++)
+            {
+                if (id < set.Length) views[id].SetMaterial(set[id]);
+                views[id].transform.localScale = Vector3.one * scale;
             }
         }
 

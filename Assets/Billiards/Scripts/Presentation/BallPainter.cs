@@ -4,21 +4,23 @@ using UnityEngine.UIElements;
 
 namespace Billiards.Presentation
 {
-    /// <summary>Draws flat pool balls into the UI. The colours come straight from Palette.</summary>
+    /// <summary>Draws flat balls into the UI. The colours of the balls come straight from Palette.</summary>
     internal static class BallPainter
     {
         private const float OutlineWidth = 1.5f;
         private const float StripeHalfAngle = 33f;
 
-        public static void DrawBall(Painter2D painter, Vector2 center, float radius, int ballId)
+        /// <param name="outline">Keeps dark balls visible on dark panels and light ones on light panels.</param>
+        public static void DrawBall(Painter2D painter, Vector2 center, float radius, GameMode mode, int ballId, Color outline)
         {
-            Color color = Palette.BallColor(ballId);
-            bool striped = BallSet.GroupOf(ballId) == BallGroup.Stripes;
+            Color color = Palette.BallColor(mode, ballId);
+            bool isPoolBall = mode != GameMode.Snooker;
+            bool striped = isPoolBall && BallSet.GroupOf(ballId) == BallGroup.Stripes;
 
             FillCircle(painter, center, radius, striped ? Palette.Ivory : color);
             if (striped) FillStripe(painter, center, radius, color);
-            if (ballId == BallSet.Eight) FillCircle(painter, center, radius * 0.42f, Palette.Ivory);
-            DrawOutline(painter, center, radius);
+            if (isPoolBall && ballId == BallSet.Eight) FillCircle(painter, center, radius * 0.42f, Palette.Ivory);
+            DrawOutline(painter, center, radius, outline);
         }
 
         public static void FillCircle(Painter2D painter, Vector2 center, float radius, Color color)
@@ -29,10 +31,9 @@ namespace Billiards.Presentation
             painter.Fill();
         }
 
-        /// <summary>Keeps dark balls visible on dark panels.</summary>
-        public static void DrawOutline(Painter2D painter, Vector2 center, float radius)
+        public static void DrawOutline(Painter2D painter, Vector2 center, float radius, Color color)
         {
-            painter.strokeColor = WithAlpha(Palette.Ivory, 0.35f);
+            painter.strokeColor = WithAlpha(color, 0.35f);
             painter.lineWidth = OutlineWidth;
             painter.BeginPath();
             painter.Arc(center, radius, Angle.Degrees(0f), Angle.Degrees(360f));

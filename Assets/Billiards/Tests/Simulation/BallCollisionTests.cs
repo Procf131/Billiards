@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Billiards.Tests.Simulation
 {
-    public class BallCollisionTests
+    public abstract class BallCollisionTests : TableTests
     {
         [Test]
         public void HeadOnHit_FollowGoesOn_StunStops_DrawComesBack()
@@ -97,5 +97,14 @@ namespace Billiards.Tests.Simulation
             table.RunFor(0.6f);
             return table.Cue.Position.x - contactX;
         }
+    }
+
+    public sealed class PoolBallCollisionTests : BallCollisionTests
+    {
+    }
+
+    public sealed class SnookerBallCollisionTests : BallCollisionTests
+    {
+        protected override TableSpec Spec => TableSpec.Snooker;
     }
 }

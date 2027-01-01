@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Billiards.Tests.Simulation
 {
-    public class BreakTests
+    public class BreakTests : TableTests
     {
         private const int Seeds = 6;
 
@@ -19,7 +19,8 @@ namespace Billiards.Tests.Simulation
             {
                 var table = new TestTable();
                 Racks.PlaceEightBall(table, seed);
-                CheckBreak(table, seed, speed);
+                Racks.Break(table, seed, speed);
+                CheckBreak(table);
             }
         }
 
@@ -32,10 +33,37 @@ namespace Billiards.Tests.Simulation
             {
                 var table = new TestTable();
                 Racks.PlaceNineBall(table, seed);
-                CheckBreak(table, seed, speed);
+                Racks.Break(table, seed, speed);
+                CheckBreak(table);
 
                 Assert.That(table.Events.Any(e => e.BallId > BallSet.Nine), Is.False);
                 Assert.That(table.Simulation.GetBall(15).InPlay, Is.False);
+            }
+        }
+
+        [TestCase(5f)]
+        [TestCase(10f)]
+        public void SnookerBreak_StaysPhysical(float speed)
+        {
+            Table.Use(TableSpec.Snooker);
+            for (int seed = 0; seed < Seeds; seed++)
+            {
+                var table = new TestTable();
+                Racks.PlaceSnooker(table, seed);
+                Racks.BreakSnooker(table, seed, speed);
+                CheckBreak(table);
+            }
+        }
+
+        [Test]
+        public void RealisticBreak_StaysPhysical()
+        {
+            for (int seed = 0; seed < Seeds; seed++)
+            {
+                var table = new TestTable(PhysicsParams.Realistic);
+                Racks.PlaceEightBall(table, seed);
+                Racks.Break(table, seed, 10f);
+                CheckBreak(table);
             }
         }
 
@@ -74,9 +102,8 @@ namespace Billiards.Tests.Simulation
             Assert.That(simulated / (float)watch.Elapsed.TotalSeconds, Is.GreaterThan(15f));
         }
 
-        private static void CheckBreak(TestTable table, int seed, float speed)
+        private static void CheckBreak(TestTable table)
         {
-            Racks.Break(table, seed, speed);
             float energy = table.Energy();
             float seconds = table.RunUntil(() =>
             {

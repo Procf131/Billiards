@@ -12,6 +12,8 @@ namespace Billiards.Core
         public static readonly Color Cloth = Hex(0x23727F);
         public static readonly Color ClothLine = Hex(0x4C97A1);
         public static readonly Color Cushion = Hex(0x1B5C68);
+        public static readonly Color SnookerCloth = Hex(0x1F7A3D);
+        public static readonly Color SnookerCushion = Hex(0x186131);
         public static readonly Color Wood = Hex(0x5A3522);
         public static readonly Color WoodDark = Hex(0x351E14);
         public static readonly Color Brass = Hex(0xC9A24B);
@@ -35,7 +37,22 @@ namespace Billiards.Core
             Hex(0x141414)  // 8
         };
 
-        /// <summary>Body colour of a ball; stripes share the colour of the solid eight lower.</summary>
+        private static readonly Color SnookerRed = Hex(0xB3161F);
+
+        // From yellow up, in the order of SnookerSet.
+        private static readonly Color[] SnookerColours =
+        {
+            Hex(0xF2C318), Hex(0x0F6B45), Hex(0x6B3A1E), Hex(0x1D5FC4), Hex(0xEE8FA8), Hex(0x141414)
+        };
+
+        /// <summary>Body colour of a ball in the given game.</summary>
+        public static Color BallColor(GameMode mode, int ballId)
+        {
+            if (mode != GameMode.Snooker || ballId == BallSet.Cue) return BallColor(ballId);
+            return SnookerSet.IsRed(ballId) ? SnookerRed : SnookerColours[ballId - SnookerSet.Yellow];
+        }
+
+        /// <summary>Body colour of a pool ball; stripes share the colour of the solid eight lower.</summary>
         public static Color BallColor(int ballId)
         {
             return BallColors[ballId > BallSet.Eight ? ballId - BallSet.Eight : ballId];

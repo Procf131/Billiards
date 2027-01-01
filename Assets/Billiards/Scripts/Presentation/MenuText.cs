@@ -1,0 +1,71 @@
+using System.Collections.Generic;
+using Billiards.Core;
+
+namespace Billiards.Presentation
+{
+    /// <summary>Names of modes and rules, for the menu and for the line under the score.</summary>
+    public static class MenuText
+    {
+        private static readonly PlayStyle[] Styles =
+        {
+            PlayStyle.Classic, PlayStyle.TopDown, PlayStyle.Guided, PlayStyle.Realistic
+        };
+
+        /// <summary>
+        /// The mode these settings stand for, or the aim lines if the players mixed their own (next to the eye icon). Settings don't
+        /// store the mode, so this finds the one that would lead to the same rules.
+        /// </summary>
+        public static string ModeName(MatchSettings settings)
+        {
+            foreach (PlayStyle style in Styles)
+            {
+                MatchSettings candidate = settings;
+                candidate.Apply(style);
+                bool same = candidate.Views == settings.Views
+                    && candidate.AimAid == settings.AimAid
+                    && candidate.RealisticCue == settings.RealisticCue;
+                if (same) return NameOf(style);
+            }
+            return NameOf(settings.AimAid);
+        }
+
+        public static string HouseRules(MatchSettings settings)
+        {
+            var parts = new List<string>();
+            if (settings.Mode == GameMode.EightBall) parts.Add(NameOf(settings.Calls));
+            if (settings.TrickPoints) parts.Add("trick points");
+            return parts.Count == 0 ? "standard" : string.Join(", ", parts);
+        }
+
+        private static string NameOf(PlayStyle style)
+        {
+            switch (style)
+            {
+                case PlayStyle.TopDown: return "Top-down";
+                case PlayStyle.Guided: return "Guided";
+                case PlayStyle.Realistic: return "Realistic";
+                default: return "Classic";
+            }
+        }
+
+        private static string NameOf(AimAid aid)
+        {
+            switch (aid)
+            {
+                case AimAid.Off: return "No lines";
+                case AimAid.Short: return "Short";
+                default: return "Long";
+            }
+        }
+
+        private static string NameOf(CallRule rule)
+        {
+            switch (rule)
+            {
+                case CallRule.Off: return "no calls";
+                case CallRule.EightOnly: return "call the eight";
+                default: return "call every shot";
+            }
+        }
+    }
+}

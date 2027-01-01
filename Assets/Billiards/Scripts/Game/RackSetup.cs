@@ -5,16 +5,17 @@ using UnityEngine;
 
 namespace Billiards.Game
 {
-    /// <summary>Puts balls on the table: a fresh rack, or a single ball back on its spot.</summary>
+    /// <summary>Puts balls on the table: a fresh rack, or single balls back on their spots.</summary>
     internal static class RackSetup
     {
-        private const float SearchStep = 0.0001f; // fine enough that the spotted ball ends up touching its neighbour
-        private const float CueBallGap = 0.002f;
-
-        public static IPoolRules CreateRules(MatchSettings settings, int breakingPlayer)
+        public static IPoolRules CreateRules(GameMode mode, CallRule calls, int breakingPlayer)
         {
-            if (settings.Mode == GameMode.NineBall) return new NineBallRules(breakingPlayer);
-            return new EightBallRules(breakingPlayer, settings.Calls);
+            switch (mode)
+            {
+                case GameMode.NineBall: return new NineBallRules(breakingPlayer);
+                case GameMode.Snooker: return new SnookerRules(breakingPlayer);
+                default: return new EightBallRules(breakingPlayer, calls);
+            }
         }
 
         public static TableSimulation CreateRack(PhysicsParams physics, GameMode mode, int seed)
@@ -25,33 +26,23 @@ namespace Billiards.Game
             return simulation;
         }
 
-        /// <summary>
-        /// Where a ball goes that must return to the table (WPA 1.5): the foot spot, else as close behind it
-        /// as possible, else as close in front of it as possible.
-        /// </summary>
-        public static Vector2 FindSpot(TableSimulation simulation)
-        {
-            if (TryFindSpot(simulation, Vector2.right, out Vector2 spot)) return spot;
-            TryFindSpot(simulation, Vector2.left, out spot);
-            return spot;
-        }
-
-        private static bool TryFindSpot(TableSimulation simulation, Vector2 direction, out Vector2 spot)
-        {
-            spot = Table.Spec.FootSpot;
-            for (float distance = 0f; Mathf.Abs(spot.x) < Table.Spec.HalfLength; distance += SearchStep)
-            {
-                spot = Table.Spec.FootSpot + direction * distance;
-                if (simulation.IsFree(spot) && !IsTooCloseToCueBall(simulation, spot)) return true;
-            }
-            return false;
-        }
-
-        // Object balls may touch the spotted ball, the cue ball may not.
-        private static bool IsTooCloseToCueBall(TableSimulation simulation, Vector2 spot)
+        /// <summary>Puts balls back on the table one after the other, in the order the referee gave.</summary>
+        /// <param name="isCueBallInHand">Then the cue ball will be lifted anyway and is in nobody's way.</param>
+        public static void Respot(TableSimulation simulation, GameMode mode, int[] balls, bool isCueBallInHand)
         {
             BallState cueBall = simulation.GetBall(BallSet.Cue);
-            return cueBall.InPlay && Vector2.Distance(cueBall.Position, spot) < Table.Spec.BallDiameter + CueBallGap;
+            Vector2? obstacle = null;
+            if (cueBall.InPlay && !isCueBallInHand) obstacle = cueBall.Position;
+
+            // A ball can still be on the table, for example the last black after a foul that ties the frame.
+            // It must not block its own spot.
+            foreach (int ball in balls) simulation.RemoveBall(ball);
+
+            foreach (int ball in balls)
+            {
+                Vector2 spot = Spotting.FindSpot(ball, mode, point => simulation.IsFree(point, BallSet.Cue), obstacle);
+                simulation.PlaceBall(ball, spot);
+            }
         }
     }
 }

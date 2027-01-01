@@ -1,3 +1,4 @@
+using System;
 using Billiards.Core;
 using UnityEditor;
 using UnityEngine;
@@ -16,15 +17,21 @@ namespace Billiards.EditorTools
             ArtAssets.CreateFolders();
 
             var materials = new ArtMaterials();
-            BuildBalls();
-            Mesh table = BuildTable(materials);
+            BuildPoolBalls();
+            SaveSnookerBalls();
             Mesh cue = BuildCue(materials);
-            BuildRoom(table, cue, materials);
+            Mesh poolTable = BuildTable("Table", TableSpec.Pool, TableStyle.Pool, materials.ForTable);
+            BuildTable("Table_Snooker", TableSpec.Snooker, TableStyle.Snooker, materials.ForSnookerTable);
+
+            Mesh room = ArtAssets.SaveMesh("Room", RoomArt.BuildRoom);
+            BuildRoom("Room", room, ArtAssets.SaveMesh("RoomOverhead", RoomArt.BuildPoolOverhead), cue, materials, root =>
+                AddCopy(root, "SecondTable", RoomArt.SecondTable, poolTable, materials.ForDistantTable));
+            BuildRoom("Room_Snooker", room, ArtAssets.SaveMesh("RoomOverhead_Snooker", RoomArt.BuildSnookerOverhead), cue, materials);
 
             AssetDatabase.SaveAssets();
         }
 
-        private static void BuildBalls()
+        private static void BuildPoolBalls()
         {
             Mesh mesh = ArtAssets.SaveMesh("Ball", BallArt.Build);
             var materials = new Material[BallSet.PoolCount];
@@ -37,15 +44,43 @@ namespace Billiards.EditorTools
             ArtAssets.SavePrefab("Ball", root => ArtAssets.SetModel(root, mesh, ShadowCastingMode.On, materials[BallSet.Cue]));
         }
 
-        private static Mesh BuildTable(ArtMaterials materials)
+        /// <summary>Only materials: every ball in the game is the same prefab. All fifteen reds share one.</summary>
+        private static void SaveSnookerBalls()
         {
-            Mesh mesh = ArtAssets.SaveMesh("Table", TableArt.Build, true);
-            ArtAssets.SavePrefab("Table", root =>
+            (string name, int id)[] balls =
             {
-                ArtAssets.SetModel(root, mesh, ShadowCastingMode.On, materials.ForTable);
-                MarkStatic(root);
-            });
-            return mesh;
+                ("Cue", BallSet.Cue), ("Red", 1), ("Yellow", SnookerSet.Yellow), ("Green", SnookerSet.Green),
+                ("Brown", SnookerSet.Brown), ("Blue", SnookerSet.Blue), ("Pink", SnookerSet.Pink), ("Black", SnookerSet.Black)
+            };
+            foreach ((string name, int id) in balls)
+            {
+                ArtAssets.SaveMaterial($"Snooker_{name}", null, material =>
+                {
+                    ArtMaterials.MakeBall(material);
+                    material.color = Palette.BallColor(GameMode.Snooker, id);
+                });
+            }
+        }
+
+        private static Mesh BuildTable(string name, TableSpec spec, TableStyle style, Material[] materials)
+        {
+            // The model builders read the table in play, like the rest of the game.
+            TableSpec inPlay = Table.Spec;
+            Table.Use(spec);
+            try
+            {
+                Mesh mesh = ArtAssets.SaveMesh(name, builder => TableArt.Build(builder, style), true);
+                ArtAssets.SavePrefab(name, root =>
+                {
+                    ArtAssets.SetModel(root, mesh, ShadowCastingMode.On, materials);
+                    MarkStatic(root);
+                });
+                return mesh;
+            }
+            finally
+            {
+                Table.Use(inPlay);
+            }
         }
 
         private static Mesh BuildCue(ArtMaterials materials)
@@ -55,24 +90,22 @@ namespace Billiards.EditorTools
             return mesh;
         }
 
-        private static void BuildRoom(Mesh table, Mesh cue, ArtMaterials materials)
+        /// <param name="addExtras">Anything only this room has.</param>
+        private static void BuildRoom(string name, Mesh room, Mesh overhead, Mesh cue, ArtMaterials materials, Action<GameObject> addExtras = null)
         {
-            Mesh roomMesh = ArtAssets.SaveMesh("Room", RoomArt.BuildRoom);
-            Mesh overheadMesh = ArtAssets.SaveMesh("RoomOverhead", RoomArt.BuildOverhead);
-
-            ArtAssets.SavePrefab("Room", root =>
+            ArtAssets.SavePrefab(name, root =>
             {
-                ArtAssets.SetModel(root, roomMesh, ShadowCastingMode.On, materials.ForRoom);
+                ArtAssets.SetModel(root, room, ShadowCastingMode.On, materials.ForRoom);
                 MarkStatic(root);
 
                 // No shadows: the lights sit inside or above the lamp and must not be blocked by it.
-                GameObject overhead = ArtAssets.GetOrAddChild(root, HiddenFromTopDown);
-                ArtAssets.SetModel(overhead, overheadMesh, ShadowCastingMode.Off, materials.ForOverhead);
-                MarkStatic(overhead);
+                GameObject lamp = ArtAssets.GetOrAddChild(root, HiddenFromTopDown);
+                ArtAssets.SetModel(lamp, overhead, ShadowCastingMode.Off, materials.ForOverhead);
+                MarkStatic(lamp);
 
                 Pose[] cues = RoomArt.RackedCues();
                 for (int i = 0; i < cues.Length; i++) AddCopy(root, $"RackCue{i + 1}", cues[i], cue, materials.Cue);
-                AddCopy(root, "SecondTable", RoomArt.SecondTable, table, materials.ForDistantTable);
+                addExtras?.Invoke(root);
             });
         }
 

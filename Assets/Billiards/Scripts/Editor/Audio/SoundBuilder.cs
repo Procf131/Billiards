@@ -17,6 +17,7 @@ namespace Billiards.EditorTools
             Build("cushion", SoundRecipes.Cushion());
             Build("cue_strike", SoundRecipes.CueStrike());
             Build("pocket_drop", SoundRecipes.PocketDrop());
+            Build("miscue", SoundRecipes.Miscue());
             Build("ui_click", SoundRecipes.UiClick());
             Build("win", SoundRecipes.Win());
             Build("foul", SoundRecipes.FoulNotes());

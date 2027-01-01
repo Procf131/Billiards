@@ -130,7 +130,7 @@ namespace Billiards.AI
         }
 
         /// <summary>Chance that a bell-curve aim error stays within the tolerance.</summary>
-        public static float PotChance(float toleranceDegrees, float aimErrorDegrees)
+        public static float ChanceWithin(float toleranceDegrees, float aimErrorDegrees)
         {
             // Never quite zero error, so a perfect player still prefers the easier of two pots.
             float ratio = toleranceDegrees / Mathf.Max(aimErrorDegrees, 0.05f);

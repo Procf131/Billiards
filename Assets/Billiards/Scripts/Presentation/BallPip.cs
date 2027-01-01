@@ -12,6 +12,7 @@ namespace Billiards.Presentation
         // Room between the drawn ball and the element's edge; the USS background shows there as a ring.
         private const float RingWidth = 3f;
 
+        private GameMode mode;
         private int ballId = NoBall;
         private bool onTable;
 
@@ -22,10 +23,11 @@ namespace Billiards.Presentation
             generateVisualContent += Draw;
         }
 
-        public void ShowBall(int newBallId, bool isOnTable)
+        public void ShowBall(GameMode newMode, int newBallId, bool isOnTable)
         {
-            if (ballId == newBallId && onTable == isOnTable) return;
+            if (mode == newMode && ballId == newBallId && onTable == isOnTable) return;
 
+            mode = newMode;
             ballId = newBallId;
             onTable = isOnTable;
             MarkDirtyRepaint();
@@ -34,7 +36,7 @@ namespace Billiards.Presentation
         /// <summary>A neutral placeholder while nobody has solids or stripes yet.</summary>
         public void ShowUnassigned()
         {
-            ShowBall(NoBall, false);
+            ShowBall(mode, NoBall, false);
         }
 
         public void SetTarget(bool isTarget)
@@ -47,18 +49,19 @@ namespace Billiards.Presentation
             Painter2D painter = context.painter2D;
             Vector2 center = contentRect.center;
             float radius = contentRect.width * 0.5f - RingWidth;
+            Color outline = resolvedStyle.color;
 
             if (onTable)
             {
-                BallPainter.DrawBall(painter, center, radius, ballId);
+                BallPainter.DrawBall(painter, center, radius, mode, ballId, outline);
                 return;
             }
 
             if (ballId == NoBall)
             {
-                BallPainter.FillCircle(painter, center, radius, BallPainter.WithAlpha(Palette.Ivory, 0.05f));
+                BallPainter.FillCircle(painter, center, radius, BallPainter.WithAlpha(outline, 0.05f));
             }
-            BallPainter.DrawOutline(painter, center, radius);
+            BallPainter.DrawOutline(painter, center, radius, outline);
         }
     }
 }

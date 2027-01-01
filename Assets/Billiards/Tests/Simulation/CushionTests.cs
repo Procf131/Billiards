@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Billiards.Tests.Simulation
 {
-    public class CushionTests
+    public abstract class CushionTests : TableTests
     {
         [TestCase(1f)]
         [TestCase(2f)]
@@ -71,5 +71,14 @@ namespace Billiards.Tests.Simulation
             table.RunUntilFirst(SimEventType.BallHitCushion);
             return Vector2.SignedAngle(Vector2.down, table.Cue.Velocity);
         }
+    }
+
+    public sealed class PoolCushionTests : CushionTests
+    {
+    }
+
+    public sealed class SnookerCushionTests : CushionTests
+    {
+        protected override TableSpec Spec => TableSpec.Snooker;
     }
 }

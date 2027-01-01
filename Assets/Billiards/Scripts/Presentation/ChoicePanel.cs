@@ -18,6 +18,7 @@ namespace Billiards.Presentation
         private Label deciderLabel;
         private Button playOnButton;
         private Button passBackButton;
+        private Button offenderPlaysAgainButton;
         private Button rerackAndBreakButton;
         private Button rerackOpponentBreaksButton;
         private TurnResult lastResult;
@@ -31,6 +32,7 @@ namespace Billiards.Presentation
             deciderLabel = panel.Q<Label>("deciderLabel");
             playOnButton = panel.Q<Button>("playOnButton");
             passBackButton = panel.Q<Button>("passBackButton");
+            offenderPlaysAgainButton = panel.Q<Button>("offenderPlaysAgainButton");
             rerackAndBreakButton = panel.Q<Button>("rerackAndBreakButton");
             rerackOpponentBreaksButton = panel.Q<Button>("rerackOpponentBreaksButton");
             Subscribe();
@@ -47,6 +49,7 @@ namespace Billiards.Presentation
             game.TurnResolved += Remember;
             playOnButton.clicked += PlayOn;
             passBackButton.clicked += PassBack;
+            offenderPlaysAgainButton.clicked += OffenderPlaysAgain;
             rerackAndBreakButton.clicked += RerackAndBreak;
             rerackOpponentBreaksButton.clicked += RerackOpponentBreaks;
         }
@@ -57,6 +60,7 @@ namespace Billiards.Presentation
             game.TurnResolved -= Remember;
             playOnButton.clicked -= PlayOn;
             passBackButton.clicked -= PassBack;
+            offenderPlaysAgainButton.clicked -= OffenderPlaysAgain;
             rerackAndBreakButton.clicked -= RerackAndBreak;
             rerackOpponentBreaksButton.clicked -= RerackOpponentBreaks;
         }
@@ -77,11 +81,12 @@ namespace Billiards.Presentation
 
             MatchSnapshot match = game.Match;
             bool versusComputer = game.Settings.ComputerPlaysPlayer2;
-            (titleLabel.text, explanationLabel.text) = HudText.ChoiceReason(lastResult, versusComputer);
+            (titleLabel.text, explanationLabel.text) = HudText.ChoiceReason(match, lastResult, versusComputer);
             deciderLabel.text = PlayerLines.Of(match.CurrentPlayer, versusComputer).Deciding;
 
             ShowButton(playOnButton, TurnChoice.PlayOn, match);
             ShowButton(passBackButton, TurnChoice.PassBack, match);
+            ShowButton(offenderPlaysAgainButton, TurnChoice.OffenderPlaysAgain, match);
             ShowButton(rerackAndBreakButton, TurnChoice.RerackAndBreak, match);
             ShowButton(rerackOpponentBreaksButton, TurnChoice.RerackOpponentBreaks, match);
             dialog.Open(playOnButton);
@@ -101,6 +106,11 @@ namespace Billiards.Presentation
         private void PassBack()
         {
             game.Choose(TurnChoice.PassBack);
+        }
+
+        private void OffenderPlaysAgain()
+        {
+            game.Choose(TurnChoice.OffenderPlaysAgain);
         }
 
         private void RerackAndBreak()

@@ -11,15 +11,36 @@ namespace Billiards.Rules
     internal static class RackState
     {
         public const int Nobody = -1;
+        public const int NoBall = -1;
 
         public static int Opponent(int player)
         {
             return 1 - player;
         }
 
+        public static MatchSnapshot NewRack(GameMode mode, int breakingPlayer, BallInHand ballInHand, int unusedBalls)
+        {
+            return new MatchSnapshot
+            {
+                Mode = mode,
+                Phase = MatchPhase.Break,
+                CurrentPlayer = breakingPlayer,
+                BallInHand = ballInHand,
+                PocketedMask = unusedBalls,
+                TouchingBall = NoBall,
+                Winner = Nobody
+            };
+        }
+
         public static TurnResult NewResult(this ref MatchSnapshot state)
         {
-            return new TurnResult { Shooter = state.CurrentPlayer, Winner = Nobody, Respots = Array.Empty<int>() };
+            return new TurnResult
+            {
+                Shooter = state.CurrentPlayer,
+                WasBreak = state.Phase == MatchPhase.Break,
+                Respots = Array.Empty<int>(),
+                Winner = Nobody
+            };
         }
 
         public static void ThrowIfNotReadyForShot(this ref MatchSnapshot state)
@@ -47,10 +68,10 @@ namespace Billiards.Rules
             }
         }
 
-        public static void Respot(this ref MatchSnapshot state, ref TurnResult result, int ballId)
+        public static void Respot(this ref MatchSnapshot state, ref TurnResult result, params int[] ballIds)
         {
-            state.PocketedMask &= ~(1 << ballId);
-            result.Respots = new[] { ballId };
+            foreach (int id in ballIds) state.PocketedMask &= ~(1 << id);
+            result.Respots = ballIds;
         }
 
         public static void StartNextTurn(this ref MatchSnapshot state, bool samePlayer, BallInHand ballInHand)

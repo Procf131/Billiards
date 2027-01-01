@@ -74,6 +74,28 @@ namespace Billiards.Tests.Rules
             AssertChoicesAreIndependent(original);
         }
 
+        [Test]
+        public void SnookerCloneCanBePlayedOnWithoutTouchingTheOriginal()
+        {
+            SnookerRules original = SnookerFrames.OnTheBlackSevenBehind(breakingPlayer: 1);
+            IPoolRules clone = original.Clone();
+
+            clone.Resolve(Pot(SnookerSet.Black));
+
+            Assert.That(clone.Snapshot.CurrentPlayer, Is.EqualTo(0), "the clone still knows who broke off");
+            Assert.That(clone.Snapshot.PointsOf(0), Is.EqualTo(18));
+            Assert.That(original.Snapshot.PointsOf(0), Is.EqualTo(11));
+        }
+
+        [Test]
+        public void SnookerCloneHasItsOwnChoices()
+        {
+            var original = new SnookerRules(0);
+            original.Resolve(HitNothing());
+
+            AssertChoicesAreIndependent(original);
+        }
+
         private static void AssertChoicesAreIndependent(IPoolRules original)
         {
             IPoolRules clone = original.Clone();

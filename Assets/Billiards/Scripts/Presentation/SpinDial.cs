@@ -5,40 +5,31 @@ using UnityEngine.UIElements;
 namespace Billiards.Presentation
 {
     /// <summary>
-    /// The cue-ball disc. Click or drag picks where the tip hits, double click goes back to the centre.
-    /// It only reports what the player picked; the dot moves when the game confirms it through Show.
+    /// Mouse input for the spin ball. Click or drag picks where the tip hits, double click goes back to the
+    /// centre. It only reports what the player picked; the dot moves when the game confirms it.
     /// </summary>
     public sealed class SpinDial : Manipulator
     {
-        // Distance of the dot from the centre at full spin, in percent of the disc width.
-        private const float TravelPercent = 38f;
-
-        private readonly VisualElement dot;
+        private readonly SpinBall ball;
+        private bool hovered;
         private bool dragging;
-        private bool locked;
 
-        public SpinDial(VisualElement dot)
+        public SpinDial(SpinBall ball)
         {
-            this.dot = dot;
+            this.ball = ball;
         }
 
         public event Action<Vector2> SpinPicked;
 
-        public void Show(Vector2 spin)
-        {
-            dot.style.left = Length.Percent(50f + spin.x * TravelPercent);
-            dot.style.top = Length.Percent(50f - spin.y * TravelPercent);
-        }
+        public bool IsLocked { get; set; }
 
-        /// <summary>A locked dial still shows the spin but ignores the mouse.</summary>
-        public void SetLocked(bool isLocked)
-        {
-            locked = isLocked;
-            target.EnableInClassList("spin-dial--locked", locked);
-        }
+        /// <summary>The mouse is on the ball or still dragging from it.</summary>
+        public bool IsInUse => !IsLocked && (hovered || dragging);
 
         protected override void RegisterCallbacksOnTarget()
         {
+            target.RegisterCallback<PointerEnterEvent>(OnPointerEnter);
+            target.RegisterCallback<PointerLeaveEvent>(OnPointerLeave);
             target.RegisterCallback<PointerDownEvent>(OnPointerDown);
             target.RegisterCallback<PointerMoveEvent>(OnPointerMove);
             target.RegisterCallback<PointerUpEvent>(OnPointerUp);
@@ -47,15 +38,27 @@ namespace Billiards.Presentation
 
         protected override void UnregisterCallbacksFromTarget()
         {
+            target.UnregisterCallback<PointerEnterEvent>(OnPointerEnter);
+            target.UnregisterCallback<PointerLeaveEvent>(OnPointerLeave);
             target.UnregisterCallback<PointerDownEvent>(OnPointerDown);
             target.UnregisterCallback<PointerMoveEvent>(OnPointerMove);
             target.UnregisterCallback<PointerUpEvent>(OnPointerUp);
             target.UnregisterCallback<PointerCaptureOutEvent>(OnPointerCaptureOut);
         }
 
+        private void OnPointerEnter(PointerEnterEvent evt)
+        {
+            hovered = true;
+        }
+
+        private void OnPointerLeave(PointerLeaveEvent evt)
+        {
+            hovered = false;
+        }
+
         private void OnPointerDown(PointerDownEvent evt)
         {
-            if (locked || evt.button != (int)MouseButton.LeftMouse) return;
+            if (IsLocked || evt.button != (int)MouseButton.LeftMouse) return;
 
             if (evt.clickCount == 2)
             {
@@ -63,15 +66,15 @@ namespace Billiards.Presentation
                 return;
             }
 
-            // Capturing keeps the drag alive when the pointer slips off the small disc.
+            // Capturing keeps the drag alive when the pointer slips off the ball.
             dragging = true;
             target.CapturePointer(evt.pointerId);
-            PickSpinAt(evt.localPosition);
+            SpinPicked?.Invoke(ball.TipAt(evt.localPosition));
         }
 
         private void OnPointerMove(PointerMoveEvent evt)
         {
-            if (dragging && !locked) PickSpinAt(evt.localPosition);
+            if (dragging && !IsLocked) SpinPicked?.Invoke(ball.TipAt(evt.localPosition));
         }
 
         private void OnPointerUp(PointerUpEvent evt)
@@ -82,16 +85,6 @@ namespace Billiards.Presentation
         private void OnPointerCaptureOut(PointerCaptureOutEvent evt)
         {
             dragging = false;
-        }
-
-        private void PickSpinAt(Vector2 localPosition)
-        {
-            Vector2 size = target.layout.size;
-            float travel = size.x * TravelPercent / 100f;
-
-            // UI y points down, table spin y points up (follow).
-            var fromCenter = new Vector2(localPosition.x - size.x * 0.5f, size.y * 0.5f - localPosition.y);
-            SpinPicked?.Invoke(Vector2.ClampMagnitude(fromCenter / travel, 1f));
         }
     }
 }

@@ -23,7 +23,7 @@ namespace Billiards.Tests.AI
 
             // The table in play is global, so every test table switches to its own first.
             Table.Use(TableSpec.For(rules.Snapshot.Mode));
-            simulation = new TableSimulation(PhysicsParams.Default);
+            simulation = new TableSimulation(realistic ? PhysicsParams.Realistic : PhysicsParams.Default);
         }
 
         /// <summary>A player who never misses, so a test fails because of the plan and not because of the stroke.</summary>
@@ -35,6 +35,7 @@ namespace Billiards.Tests.AI
         public static IPoolRules NewRules(GameMode mode)
         {
             if (mode == GameMode.NineBall) return new NineBallRules(0);
+            if (mode == GameMode.Snooker) return new SnookerRules(0);
             return new EightBallRules(0, CallRule.EveryShot);
         }
 
@@ -115,6 +116,17 @@ namespace Billiards.Tests.AI
             for (int id = 0; id < positions.Length; id++) simulation.PlaceBall(id, positions[id]);
         }
 
+        /// <summary>The same rules and balls, but with throw, squirt and the limits of a bridge hand.</summary>
+        public TestTable MadeRealistic()
+        {
+            var copy = new TestTable(Rules, true);
+            foreach (BallState ball in Balls())
+            {
+                if (ball.InPlay) copy.simulation.PlaceBall(ball.Id, ball.Position);
+            }
+            return copy;
+        }
+
         /// <summary>Puts the cue ball and every ball the referee still counts on random spots.</summary>
         public void Scatter(System.Random random)
         {
@@ -144,13 +156,16 @@ namespace Billiards.Tests.AI
             return Mathf.Lerp(0.25f, 10f, Mathf.Pow(power01, 1.8f));
         }
 
+        /// <summary>The table as the computer sees it before the next shot.</summary>
+        public Situation LookAt()
+        {
+            bool ballInHand = Rules.Snapshot.BallInHand != BallInHand.None;
+            return new Situation(Balls(), Rules.Clone(), simulation.Parameters, SpeedForPower, ballInHand, realistic);
+        }
+
         public ShotPlanner NewPlanner(ComputerDifficulty difficulty)
         {
-            // Like in the game: the break is played from the cue spot.
-            MatchSnapshot match = Rules.Snapshot;
-            bool ballInHand = match.BallInHand != BallInHand.None && match.Phase != MatchPhase.Break;
-            var situation = new Situation(Balls(), Rules.Clone(), simulation.Parameters, SpeedForPower, ballInHand, realistic);
-            return new ShotPlanner(situation, difficulty);
+            return new ShotPlanner(LookAt(), difficulty);
         }
 
         public ShotCandidate Plan(ComputerDifficulty difficulty)
@@ -187,7 +202,7 @@ namespace Billiards.Tests.AI
             ShotReport report = recorder.Finish();
             report.RestPositions = Array.ConvertAll(Balls(), ball => ball.Position);
             TurnResult result = Rules.Resolve(report);
-            foreach (int ball in result.Respots) Respot(ball);
+            Respot(result.Respots);
             return result;
         }
 
@@ -207,11 +222,15 @@ namespace Billiards.Tests.AI
             return spot;
         }
 
-        private void Respot(int id)
+        private void Respot(int[] ballIds)
         {
-            Vector2 spot = Table.Spec.FootSpot;
-            while (!simulation.IsFree(spot, id)) spot.x += 0.005f;
-            simulation.PlaceBall(id, spot);
+            MatchSnapshot match = Rules.Snapshot;
+            Vector2? cueBall = null;
+            if (match.BallInHand == BallInHand.None) cueBall = simulation.GetBall(BallSet.Cue).Position;
+            foreach (int id in ballIds)
+            {
+                simulation.PlaceBall(id, Spotting.FindSpot(id, match.Mode, IsFree, cueBall));
+            }
         }
     }
 }

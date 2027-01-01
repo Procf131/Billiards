@@ -1,6 +1,7 @@
 using System;
 using Billiards.Core;
 using Billiards.Rules;
+using Billiards.Simulation;
 using UnityEngine;
 
 namespace Billiards.AI
@@ -16,7 +17,7 @@ namespace Billiards.AI
         /// <param name="ballInHand">True when the cue ball still has to be placed.</param>
         /// <param name="realisticCue">True when the bridge hand limits power, spin and steadiness.</param>
         public Situation(BallState[] balls, IPoolRules rules, PhysicsParams physics,
-            Func<float, float> speedForPower, bool ballInHand, bool realisticCue)
+            Func<float, float> speedForPower, bool ballInHand, bool realisticCue, bool rightHanded = true)
         {
             Balls = balls;
             Rules = rules;
@@ -25,6 +26,7 @@ namespace Billiards.AI
             SpeedForPower = speedForPower;
             BallInHand = ballInHand;
             RealisticCue = realisticCue;
+            RightHanded = rightHanded;
         }
 
         public BallState[] Balls { get; }
@@ -34,8 +36,20 @@ namespace Billiards.AI
         public Func<float, float> SpeedForPower { get; }
         public bool BallInHand { get; }
         public bool RealisticCue { get; }
+        public bool RightHanded { get; }
 
         public Vector2 CueBall => Balls[BallSet.Cue].Position;
+
+        /// <summary>A private table with the same object balls on it.</summary>
+        public TableSimulation CopyTable()
+        {
+            var table = new TableSimulation(Physics);
+            for (int id = 1; id < Balls.Length; id++)
+            {
+                if (Balls[id].InPlay) table.PlaceBall(id, Balls[id].Position);
+            }
+            return table;
+        }
 
         /// <summary>May the shooter hit this ball first, and is it there?</summary>
         public bool IsOn(int ballId)

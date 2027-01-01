@@ -23,6 +23,9 @@ namespace Billiards.AI
         /// <summary>Estimated chance to make the pot with this player's stroke. 0 when it is not a pot.</summary>
         public float PotChance;
 
+        /// <summary>Chance that the aim error doesn't make the cue ball miss its target completely. Only for safeties.</summary>
+        public float HitChance;
+
         /// <summary>How much bigger than usual the aim error gets, because of a raised cue or a poor bridge.</summary>
         public float ErrorScale;
 

@@ -20,8 +20,11 @@ namespace Billiards.Presentation
             PlaysStripes = "You play stripes.",
             IsOnTwoFouls = "You are on two fouls.",
             PushedOut = "You pushed out",
+            GetsPoints = "You get",
             WinsRack = "You win the rack",
-            WinsMatch = "You win the match"
+            WinsFrame = "You win the frame",
+            WinsMatch = "You win the match",
+            LeadsTonight = "You lead tonight"
         };
 
         private static readonly PlayerLines Computer = new PlayerLines
@@ -37,8 +40,11 @@ namespace Billiards.Presentation
             PlaysStripes = "Computer plays stripes.",
             IsOnTwoFouls = "Computer is on two fouls.",
             PushedOut = "Computer pushed out",
+            GetsPoints = "Computer gets",
             WinsRack = "Computer wins the rack",
-            WinsMatch = "Computer wins the match"
+            WinsFrame = "Computer wins the frame",
+            WinsMatch = "Computer wins the match",
+            LeadsTonight = "Computer leads tonight"
         };
 
         private static readonly PlayerLines PlayerOne = Named("Player 1");
@@ -55,8 +61,11 @@ namespace Billiards.Presentation
         public string PlaysStripes { get; private set; }
         public string IsOnTwoFouls { get; private set; }
         public string PushedOut { get; private set; }
+        public string GetsPoints { get; private set; }
         public string WinsRack { get; private set; }
+        public string WinsFrame { get; private set; }
         public string WinsMatch { get; private set; }
+        public string LeadsTonight { get; private set; }
 
         public static PlayerLines Of(int player, bool versusComputer)
         {
@@ -79,8 +88,11 @@ namespace Billiards.Presentation
                 PlaysStripes = name + " plays stripes.",
                 IsOnTwoFouls = name + " is on two fouls.",
                 PushedOut = name + " pushed out",
+                GetsPoints = name + " gets",
                 WinsRack = name + " wins the rack",
-                WinsMatch = name + " wins the match"
+                WinsFrame = name + " wins the frame",
+                WinsMatch = name + " wins the match",
+                LeadsTonight = name + " leads tonight"
             };
         }
     }

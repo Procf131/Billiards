@@ -17,38 +17,69 @@ namespace Billiards.Rules
 
         // The gap keeps balls from overlapping at the start; the jitter makes every break play out differently.
         // Two neighbours can close in by 2 * sqrt(2) * Jitter, which must stay below the gap.
-        private static float Spacing => Table.Spec.BallDiameter * 1.0006f;
-        private static float Jitter => Table.Spec.BallDiameter * 0.0001f;
+        // Both in ball diameters.
+        private const float Spacing = 1.0006f;
+        private const float Jitter = 0.0001f;
 
-        /// <summary>Table-space positions indexed by ball id: 16 for 8-ball, 10 for 9-ball.</summary>
+        // Snooker: the front red lies right behind the pink without touching it.
+        private const float PinkGap = 0.001f;
+
+        /// <summary>Table-space positions indexed by ball id: 16 for 8-ball, 10 for 9-ball, 22 for snooker.</summary>
         public static Vector2[] Build(GameMode mode, int seed)
         {
             var random = new System.Random(seed);
-
-            // The foot spot belongs to the front ball of the triangle, but to the centre ball of the diamond.
-            return mode == GameMode.NineBall
-                ? Place(NineBallOrder(random), DiamondRows, 2, random)
-                : Place(EightBallOrder(random), TriangleRows, 0, random);
+            TableSpec table = TableSpec.For(mode);
+            switch (mode)
+            {
+                case GameMode.NineBall:
+                    // The foot spot belongs to the nine in the centre, two rows behind the front ball.
+                    Vector2 front = table.FootSpot + Vector2.left * (2f * RowDepth(table));
+                    return Place(NineBallOrder(random), DiamondRows, front, table, random);
+                case GameMode.Snooker:
+                    return PlaceSnookerBalls(table, random);
+                default:
+                    return Place(EightBallOrder(random), TriangleRows, table.FootSpot, table, random);
+            }
         }
 
-        private static Vector2[] Place(int[] ballInSlot, int[] rowSizes, int rowOnFootSpot, System.Random random)
+        private static Vector2[] PlaceSnookerBalls(TableSpec table, System.Random random)
+        {
+            int[] reds = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
+            Vector2 front = table.FootSpot + Vector2.right * (table.BallDiameter + PinkGap);
+            Vector2[] positions = Place(reds, TriangleRows, front, table, random);
+
+            System.Array.Resize(ref positions, SnookerSet.Count);
+            for (int colour = SnookerSet.Yellow; colour <= SnookerSet.Black; colour++)
+            {
+                positions[colour] = SnookerSet.SpotOf(colour);
+            }
+            return positions;
+        }
+
+        /// <summary>Puts the cue ball on its spot and the others in tight rows behind the front position.</summary>
+        private static Vector2[] Place(int[] ballInSlot, int[] rowSizes, Vector2 front, TableSpec table, System.Random random)
         {
             var positions = new Vector2[ballInSlot.Length + 1];
-            positions[BallSet.Cue] = Table.Spec.CueSpot;
+            positions[BallSet.Cue] = table.CueSpot;
 
-            float rowDepth = Spacing * Mathf.Sqrt(3f) * 0.5f;
+            float spacing = Spacing * table.BallDiameter;
             int slot = 0;
             for (int row = 0; row < rowSizes.Length; row++)
             {
-                float firstY = -(rowSizes[row] - 1) * 0.5f * Spacing;
+                float firstY = -(rowSizes[row] - 1) * 0.5f * spacing;
                 for (int i = 0; i < rowSizes[row]; i++)
                 {
-                    var offset = new Vector2((row - rowOnFootSpot) * rowDepth, firstY + i * Spacing);
-                    positions[ballInSlot[slot]] = Table.Spec.FootSpot + offset + RandomJitter(random);
+                    var offset = new Vector2(row * RowDepth(table), firstY + i * spacing);
+                    positions[ballInSlot[slot]] = front + offset + RandomJitter(random) * table.BallDiameter;
                     slot++;
                 }
             }
             return positions;
+        }
+
+        private static float RowDepth(TableSpec table)
+        {
+            return Spacing * table.BallDiameter * Mathf.Sqrt(3f) * 0.5f;
         }
 
         /// <summary>Eight in the centre, one solid and one stripe in the back corners, the rest random.</summary>

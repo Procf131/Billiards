@@ -29,8 +29,8 @@ namespace Billiards.EditorTools
                 float right = (u - 0.5f) * BayWidth;
                 float up = (v * WallArt.PaintedHeight - WallArt.LightPoolHeight) * 0.75f;
                 float falloff = Mathf.Pow(1f + (right * right + up * up) / 0.09f, -1.4f);
-                Color light = Palette.LampLight * (Mathf.Max(0f, falloff - 0.03f) * 0.2f);
-                return Opaque((light * Color.Lerp(Palette.Cushion, Palette.Brass, 0.6f)).gamma);
+                Color light = Palette.LampLight * (Mathf.Max(0f, falloff - 0.03f) * 0.18f);
+                return Opaque((light * Color.Lerp(Palette.Cushion, Palette.Brass, 0.85f)).gamma);
             });
         }
 

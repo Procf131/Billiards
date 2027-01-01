@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Billiards.Tests.Simulation
 {
-    public class DeterminismTests
+    public class DeterminismTests : TableTests
     {
         [Test]
         public void FrameRate_DoesNotChangeTheOutcome()

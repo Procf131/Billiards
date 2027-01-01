@@ -48,7 +48,7 @@ namespace Billiards.Presentation
             DrawI(BallSet.Eight);
             DrawL();
             DrawL();
-            DrawI(9);
+            DrawI(BallSet.Nine);
             DrawA();
             DrawR();
             DrawD();
@@ -85,7 +85,8 @@ namespace Billiards.Presentation
         private void DrawI(int dotBall)
         {
             DrawStem(x + Half, SmallLetter);
-            BallPainter.DrawBall(painter, At(x + Half, DotHeight), DotRadius * scale, dotBall);
+            BallPainter.DrawBall(
+                painter, At(x + Half, DotHeight), DotRadius * scale, GameMode.EightBall, dotBall, resolvedStyle.color);
             Advance(Stroke);
         }
 
@@ -138,7 +139,7 @@ namespace Billiards.Presentation
         // Set every time, because drawing a ball in between changes the pen.
         private void BeginStroke()
         {
-            painter.strokeColor = Palette.LampLight;
+            painter.strokeColor = resolvedStyle.color;
             painter.lineWidth = Stroke * scale;
             painter.lineCap = LineCap.Butt;
             painter.BeginPath();

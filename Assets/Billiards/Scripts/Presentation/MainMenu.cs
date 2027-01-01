@@ -5,45 +5,45 @@ using UnityEngine.UIElements;
 
 namespace Billiards.Presentation
 {
-    /// <summary>Collects the match settings and starts the match. Open whenever the game is in the menu stage.</summary>
+    /// <summary>The first screen: what to play, the house rules behind it, and the way to settings and records.</summary>
     public sealed class MainMenu : MonoBehaviour
     {
-        // In the order of the buttons in Hud.uxml. The first option of every row is the default.
-        private static readonly int[] RaceLengths = { 1, 3, 5 };
-        private const int ComputerOption = 1;
-        private const int CallShotsOnOption = 0;
-
-        private const string EightBallDescription = "Clear your group, then sink the eight.";
-        private const string NineBallDescription = "Lowest ball first. Sink the nine to win.";
-
         [SerializeField] private UIDocument document;
         [SerializeField] private GameController game;
+        [SerializeField] private SettingsPanel settings;
+        [SerializeField] private RecordsPanel records;
 
+        private VisualElement menu;
         private Dialog dialog;
-        private VisualElement menuCard;
-        private VisualElement controlsCard;
-        private VisualElement callShotsRow;
-        private Label modeDescription;
+        private MatchOptions options;
 
-        private OptionRow modeOptions;
-        private OptionRow opponentOptions;
-        private OptionRow raceOptions;
-        private OptionRow callShotsOptions;
+        private VisualElement menuCard;
+        private VisualElement houseRulesCard;
+        private VisualElement callGroup;
+        private VisualElement customGroup;
+        private Label menuExplanation;
+        private Label houseRulesExplanation;
+        private Label houseRulesSummary;
 
         private Button startButton;
-        private Button controlsButton;
+        private Button houseRulesButton;
+        private Button houseRulesBackButton;
+        private Button settingsButton;
+        private Button recordsButton;
         private Button quitButton;
-        private Button backButton;
 
         private void OnEnable()
         {
-            VisualElement menu = document.rootVisualElement.Q<VisualElement>("mainMenu");
+            menu = document.rootVisualElement.Q<VisualElement>("mainMenu");
             dialog = new Dialog(menu);
-            BindCards(menu);
-            BindOptions(menu);
+            BindCards();
+            BindButtons();
+            options = new MatchOptions(menu);
             Subscribe();
-            ShowMode();
-            ShowControls(false);
+
+            ShowHouseRules(false);
+            RefreshOptions();
+            Explain(options.StyleExplanation);
         }
 
         private void Start()
@@ -54,57 +54,65 @@ namespace Billiards.Presentation
         private void OnDisable()
         {
             Unsubscribe();
-            modeOptions.Unbind();
-            opponentOptions.Unbind();
-            raceOptions.Unbind();
-            callShotsOptions.Unbind();
+            options.Unbind();
         }
 
-        private void BindCards(VisualElement menu)
+        private void BindCards()
         {
             VisualElement title = menu.Q<VisualElement>("title");
             title.Clear();
             title.Add(new Wordmark());
 
             menuCard = menu.Q<VisualElement>("menuCard");
-            startButton = menuCard.Q<Button>("startButton");
-            controlsButton = menuCard.Q<Button>("controlsButton");
-            quitButton = menuCard.Q<Button>("menuQuitButton");
+            menuExplanation = menu.Q<Label>("menuExplanation");
+            houseRulesSummary = menu.Q<Label>("houseRulesSummary");
 
-            controlsCard = menu.Q<VisualElement>("controlsCard");
-            backButton = controlsCard.Q<Button>("backButton");
+            houseRulesCard = menu.Q<VisualElement>("houseRulesCard");
+            houseRulesExplanation = menu.Q<Label>("houseRulesExplanation");
+            callGroup = menu.Q<VisualElement>("callGroup");
+            customGroup = menu.Q<VisualElement>("customGroup");
         }
 
-        private void BindOptions(VisualElement menu)
+        private void BindButtons()
         {
-            modeDescription = menu.Q<Label>("modeDescription");
-            callShotsRow = menu.Q<VisualElement>("callShotsRow");
-            modeOptions = new OptionRow(menu.Q<VisualElement>("modeOptions"));
-            opponentOptions = new OptionRow(menu.Q<VisualElement>("opponentOptions"));
-            raceOptions = new OptionRow(menu.Q<VisualElement>("raceOptions"));
-            callShotsOptions = new OptionRow(menu.Q<VisualElement>("callShotsOptions"));
+            startButton = menu.Q<Button>("startButton");
+            houseRulesButton = menu.Q<Button>("houseRulesButton");
+            houseRulesBackButton = menu.Q<Button>("houseRulesBackButton");
+            settingsButton = menu.Q<Button>("menuSettingsButton");
+            recordsButton = menu.Q<Button>("recordsButton");
+            quitButton = menu.Q<Button>("menuQuitButton");
         }
 
         private void Subscribe()
         {
             game.StateChanged += Refresh;
-            modeOptions.Changed += ShowMode;
+            options.Changed += RefreshOptions;
             startButton.clicked += StartMatch;
-            controlsButton.clicked += OpenControls;
-            backButton.clicked += CloseControls;
-            controlsCard.RegisterCallback<NavigationCancelEvent>(OnControlsCancel);
+            houseRulesButton.clicked += OpenHouseRules;
+            houseRulesBackButton.clicked += CloseHouseRules;
+            settingsButton.clicked += OpenSettings;
+            recordsButton.clicked += OpenRecords;
             quitButton.clicked += ApplicationExit.Quit;
+
+            houseRulesCard.RegisterCallback<NavigationCancelEvent>(OnHouseRulesCancel);
+            menu.RegisterCallback<FocusInEvent>(OnFocusIn);
+            menu.RegisterCallback<PointerOverEvent>(OnPointerOver);
         }
 
         private void Unsubscribe()
         {
             game.StateChanged -= Refresh;
-            modeOptions.Changed -= ShowMode;
+            options.Changed -= RefreshOptions;
             startButton.clicked -= StartMatch;
-            controlsButton.clicked -= OpenControls;
-            backButton.clicked -= CloseControls;
-            controlsCard.UnregisterCallback<NavigationCancelEvent>(OnControlsCancel);
+            houseRulesButton.clicked -= OpenHouseRules;
+            houseRulesBackButton.clicked -= CloseHouseRules;
+            settingsButton.clicked -= OpenSettings;
+            recordsButton.clicked -= OpenRecords;
             quitButton.clicked -= ApplicationExit.Quit;
+
+            houseRulesCard.UnregisterCallback<NavigationCancelEvent>(OnHouseRulesCancel);
+            menu.UnregisterCallback<FocusInEvent>(OnFocusIn);
+            menu.UnregisterCallback<PointerOverEvent>(OnPointerOver);
         }
 
         private void Refresh()
@@ -113,49 +121,70 @@ namespace Billiards.Presentation
             else dialog.Close();
         }
 
-        private GameMode SelectedMode => (GameMode)modeOptions.Selected;
-
-        private void ShowMode()
+        private void RefreshOptions()
         {
-            bool isEightBall = SelectedMode == GameMode.EightBall;
-            modeDescription.text = isEightBall ? EightBallDescription : NineBallDescription;
-            callShotsRow.SetEnabled(isEightBall);
+            MatchSettings settingsSoFar = options.ToSettings();
+            callGroup.SetEnabled(settingsSoFar.Mode == GameMode.EightBall);
+            customGroup.EnableInClassList("hidden", options.Style != PlayStyle.Custom);
+            houseRulesSummary.text = MenuText.HouseRules(settingsSoFar);
         }
 
         private void StartMatch()
         {
-            game.StartMatch(new MatchSettings
-            {
-                Mode = SelectedMode,
-                ComputerPlaysPlayer2 = opponentOptions.Selected == ComputerOption,
-                Calls = SelectedMode == GameMode.EightBall && callShotsOptions.Selected == CallShotsOnOption ? CallRule.EveryShot : CallRule.Off,
-                AimAid = AimAid.Short,
-                RaceTo = RaceLengths[raceOptions.Selected]
-            });
+            game.StartMatch(options.ToSettings());
         }
 
-        private void OpenControls()
+        private void OpenSettings()
         {
-            ShowControls(true);
-            dialog.MoveFocusTo(backButton);
+            settings.Open(settingsButton);
         }
 
-        private void CloseControls()
+        private void OpenRecords()
         {
-            ShowControls(false);
-            dialog.MoveFocusTo(controlsButton);
+            records.Open(recordsButton);
+        }
+
+        private void OpenHouseRules()
+        {
+            ShowHouseRules(true);
+            dialog.MoveFocusTo(houseRulesBackButton);
+        }
+
+        private void CloseHouseRules()
+        {
+            ShowHouseRules(false);
+            dialog.MoveFocusTo(startButton);
+        }
+
+        private void ShowHouseRules(bool isVisible)
+        {
+            menuCard.EnableInClassList("hidden", isVisible);
+            houseRulesCard.EnableInClassList("hidden", !isVisible);
         }
 
         // Escape, sent by UI Toolkit to the focused button.
-        private void OnControlsCancel(NavigationCancelEvent evt)
+        private void OnHouseRulesCancel(NavigationCancelEvent evt)
         {
-            CloseControls();
+            CloseHouseRules();
         }
 
-        private void ShowControls(bool isVisible)
+        private void OnFocusIn(FocusInEvent evt)
         {
-            menuCard.EnableInClassList("hidden", isVisible);
-            controlsCard.EnableInClassList("hidden", !isVisible);
+            Explain((evt.target as VisualElement)?.tooltip);
+        }
+
+        private void OnPointerOver(PointerOverEvent evt)
+        {
+            Explain((evt.target as VisualElement)?.tooltip);
+        }
+
+        // Elements without an explanation leave the last one standing.
+        private void Explain(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+
+            menuExplanation.text = text;
+            houseRulesExplanation.text = text;
         }
     }
 }

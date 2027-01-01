@@ -29,15 +29,7 @@ namespace Billiards.Rules
 
         public NineBallRules(int breakingPlayer)
         {
-            state = new MatchSnapshot
-            {
-                Mode = GameMode.NineBall,
-                Phase = MatchPhase.Break,
-                CurrentPlayer = breakingPlayer,
-                BallInHand = BallInHand.BehindHeadString,
-                Winner = RackState.Nobody,
-                PocketedMask = UnusedBalls
-            };
+            state = RackState.NewRack(GameMode.NineBall, breakingPlayer, BallInHand.BehindHeadString, UnusedBalls);
         }
 
         private NineBallRules(NineBallRules original)

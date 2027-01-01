@@ -33,7 +33,7 @@ namespace Billiards.Presentation
             for (int i = 0; i < BallCount; i++)
             {
                 int ballId = i + 1;
-                pips[i].ShowBall(ballId, !match.IsPocketed(ballId));
+                pips[i].ShowBall(match.Mode, ballId, !match.IsPocketed(ballId));
                 pips[i].SetTarget(ballId == target);
             }
         }

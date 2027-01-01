@@ -27,6 +27,17 @@ namespace Billiards.AI
             SimulatedCandidates = 10
         };
 
+        /// <summary>
+        /// The distances are twice as long and the pockets tighter, so the hand that is good enough for pool
+        /// would pot next to nothing. This one belongs to a club player.
+        /// </summary>
+        public static ComputerDifficulty Snooker => new ComputerDifficulty
+        {
+            AimErrorDegrees = 0.15f,
+            PowerErrorPercent = 4f,
+            SimulatedCandidates = 8
+        };
+
         /// <summary>Same random sequence, same mistakes.</summary>
         public ShotCandidate AddError(ShotCandidate shot, System.Random random)
         {

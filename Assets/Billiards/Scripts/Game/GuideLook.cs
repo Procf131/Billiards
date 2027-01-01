@@ -34,7 +34,8 @@ namespace Billiards.Game
 
         public static Color LineColorOf(int ballId)
         {
-            Color color = Palette.BallColor(ballId);
+            GameMode mode = Table.Spec == TableSpec.Snooker ? GameMode.Snooker : GameMode.EightBall; // 9-ball has the same colours
+            Color color = Palette.BallColor(mode, ballId);
             float missing = Mathf.InverseLerp(color.grayscale, Palette.Ivory.grayscale, MinBrightness);
             return Color.Lerp(color, Palette.Ivory, missing);
         }

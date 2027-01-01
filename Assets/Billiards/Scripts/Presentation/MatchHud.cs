@@ -14,7 +14,9 @@ namespace Billiards.Presentation
         private readonly PlayerPanel[] players = new PlayerPanel[2];
         private VisualElement topBar;
         private NineBallRow nineBallRow;
+        private SnookerRow snookerRow;
         private Label statusLabel;
+        private string modeName;
 
         private void OnEnable()
         {
@@ -22,6 +24,7 @@ namespace Billiards.Presentation
             players[0] = new PlayerPanel(topBar.Q<VisualElement>("playerOne"));
             players[1] = new PlayerPanel(topBar.Q<VisualElement>("playerTwo"));
             nineBallRow = new NineBallRow(topBar.Q<VisualElement>("nineBallRow"));
+            snookerRow = new SnookerRow(topBar.Q<VisualElement>("snookerRow"));
             statusLabel = topBar.Q<Label>("statusLabel");
             game.StateChanged += Refresh;
         }
@@ -44,11 +47,16 @@ namespace Billiards.Presentation
 
             MatchSnapshot match = game.Match;
             MatchSettings settings = game.Settings;
+            modeName = MenuText.ModeName(settings);
             for (int player = 0; player < players.Length; player++) ShowPlayer(player, match, settings);
 
             bool isNineBall = settings.Mode == GameMode.NineBall;
             nineBallRow.SetVisible(isNineBall);
             if (isNineBall) nineBallRow.Show(match);
+
+            bool isSnooker = settings.Mode == GameMode.Snooker;
+            snookerRow.SetVisible(isSnooker);
+            if (isSnooker) snookerRow.Show(match);
 
             statusLabel.text = HudText.Status(game.Stage, match, settings.ComputerPlaysPlayer2);
             statusLabel.EnableInClassList("status--warning", IsLastWarning(match));
@@ -66,11 +74,19 @@ namespace Billiards.Presentation
             string playerName = PlayerLines.Of(player, settings.ComputerPlaysPlayer2).Name;
 
             PlayerPanel panel = players[player];
-            panel.ShowTurn(playerName, rackRunning && match.CurrentPlayer == player);
+            bool isActive = rackRunning && match.CurrentPlayer == player;
+            panel.ShowTurn(playerName, isActive);
             panel.ShowRacks(game.RacksWon(player), settings.RaceTo);
 
-            if (settings.Mode == GameMode.NineBall) panel.ShowNineBall(player, match);
-            else panel.ShowEightBall(player, match);
+            bool seesLines = isActive && settings.AimAid != AimAid.Off && game.AimLinesVisible;
+            panel.ShowLines(modeName, seesLines);
+
+            switch (settings.Mode)
+            {
+                case GameMode.EightBall: panel.ShowEightBall(player, match); break;
+                case GameMode.NineBall: panel.ShowNineBall(player, match); break;
+                case GameMode.Snooker: panel.ShowSnooker(player, match); break;
+            }
         }
     }
 }

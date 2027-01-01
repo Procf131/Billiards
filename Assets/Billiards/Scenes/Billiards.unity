@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &44273537
+--- !u!1 &36828885
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,20 +127,214 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 44273551}
-  - component: {fileID: 44273550}
-  - component: {fileID: 44273549}
-  - component: {fileID: 44273548}
-  - component: {fileID: 44273547}
-  - component: {fileID: 44273546}
-  - component: {fileID: 44273545}
-  - component: {fileID: 44273544}
-  - component: {fileID: 44273543}
-  - component: {fileID: 44273542}
-  - component: {fileID: 44273541}
-  - component: {fileID: 44273540}
-  - component: {fileID: 44273539}
-  - component: {fileID: 44273538}
+  - component: {fileID: 36828886}
+  m_Layer: 0
+  m_Name: Table Lamp
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &36828886
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 36828885}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 473847212}
+  - {fileID: 1851888054}
+  - {fileID: 546965559}
+  - {fileID: 1637867993}
+  m_Father: {fileID: 1914344734}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &68900059
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2120864360}
+    m_Modifications:
+    - target: {fileID: 2691828242225285710, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2691828242225285710, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2691828242225285710, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2691828242225285710, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2691828242225285710, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2691828242225285710, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2691828242225285710, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2691828242225285710, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2691828242225285710, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2691828242225285710, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4793856474495788744, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
+      propertyPath: m_Name
+      value: Cue
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4793856474495788744, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 68900062}
+  m_SourcePrefab: {fileID: 100100000, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
+--- !u!4 &68900060 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2691828242225285710, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
+  m_PrefabInstance: {fileID: 68900059}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &68900061 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4793856474495788744, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
+  m_PrefabInstance: {fileID: 68900059}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &68900062
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 68900061}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a61c6b3b14bfd7946af8758e5de69084, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Game::Billiards.Game.CueView
+  restGap: 0.03
+  fullPowerGap: 0.24
+  strikeDuration: 0.08
+  withdrawDuration: 0.2
+  withdrawDistance: 0.12
+  lowerSpeed: 90
+--- !u!1001 &112705092
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1914344734}
+    m_Modifications:
+    - target: {fileID: 1412466700346799770, guid: ffbdf3458f2bee5449810992981191be, type: 3}
+      propertyPath: m_Name
+      value: Table_Snooker
+      objectReference: {fileID: 0}
+    - target: {fileID: 6069489327565907062, guid: ffbdf3458f2bee5449810992981191be, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6069489327565907062, guid: ffbdf3458f2bee5449810992981191be, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6069489327565907062, guid: ffbdf3458f2bee5449810992981191be, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6069489327565907062, guid: ffbdf3458f2bee5449810992981191be, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6069489327565907062, guid: ffbdf3458f2bee5449810992981191be, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6069489327565907062, guid: ffbdf3458f2bee5449810992981191be, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6069489327565907062, guid: ffbdf3458f2bee5449810992981191be, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6069489327565907062, guid: ffbdf3458f2bee5449810992981191be, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6069489327565907062, guid: ffbdf3458f2bee5449810992981191be, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6069489327565907062, guid: ffbdf3458f2bee5449810992981191be, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ffbdf3458f2bee5449810992981191be, type: 3}
+--- !u!4 &112705093 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6069489327565907062, guid: ffbdf3458f2bee5449810992981191be, type: 3}
+  m_PrefabInstance: {fileID: 112705092}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &278159058
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 278159081}
+  - component: {fileID: 278159080}
+  - component: {fileID: 278159079}
+  - component: {fileID: 278159078}
+  - component: {fileID: 278159077}
+  - component: {fileID: 278159076}
+  - component: {fileID: 278159075}
+  - component: {fileID: 278159074}
+  - component: {fileID: 278159073}
+  - component: {fileID: 278159072}
+  - component: {fileID: 278159071}
+  - component: {fileID: 278159070}
+  - component: {fileID: 278159069}
+  - component: {fileID: 278159068}
+  - component: {fileID: 278159067}
+  - component: {fileID: 278159066}
+  - component: {fileID: 278159065}
+  - component: {fileID: 278159064}
+  - component: {fileID: 278159063}
+  - component: {fileID: 278159062}
+  - component: {fileID: 278159061}
+  - component: {fileID: 278159060}
+  - component: {fileID: 278159059}
   m_Layer: 0
   m_Name: HUD
   m_TagString: Untagged
@@ -148,181 +342,317 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &44273538
+--- !u!114 &278159059
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 44273537}
+  m_GameObject: {fileID: 278159058}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 57ca5da30edc81049bf63d9c9f294153, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.ButtonSounds
-  document: {fileID: 44273550}
-  sounds: {fileID: 1583854300}
---- !u!114 &44273539
+  document: {fileID: 278159080}
+  sounds: {fileID: 614616271}
+--- !u!114 &278159060
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 44273537}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1175088fc4a51af438e8d919cff24183, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.SoundControls
-  document: {fileID: 44273550}
-  toast: {fileID: 44273546}
---- !u!114 &44273540
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 44273537}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 58cbdd3bb39364e4c9b72f487065ba4e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.ShotHints
-  document: {fileID: 44273550}
-  game: {fileID: 424428898}
---- !u!114 &44273541
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 44273537}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f2fbe39d64ef7f84491a676297e1deb3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.CallPanel
-  document: {fileID: 44273550}
-  game: {fileID: 424428898}
---- !u!114 &44273542
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 44273537}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1402deb1939ad4f4c97014c6e9264665, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.HudPointer
-  document: {fileID: 44273550}
-  game: {fileID: 424428898}
---- !u!114 &44273543
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 44273537}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 49808a870fbf29a499eb8edd50182a82, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.PauseMenu
-  document: {fileID: 44273550}
-  game: {fileID: 424428898}
---- !u!114 &44273544
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 44273537}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4b00133c5b221cc46b98c49dfe527da7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.ResultPanel
-  document: {fileID: 44273550}
-  game: {fileID: 424428898}
---- !u!114 &44273545
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 44273537}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1d0f05dde140e624c9454b48fcd48a7e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.ChoicePanel
-  document: {fileID: 44273550}
-  game: {fileID: 424428898}
---- !u!114 &44273546
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 44273537}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2e287b5b4c1b60a4c9df79777c3ddd6a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.ToastView
-  document: {fileID: 44273550}
-  game: {fileID: 424428898}
---- !u!114 &44273547
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 44273537}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0e548a928ad71e84fa63142650239648, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.ShotControls
-  document: {fileID: 44273550}
-  game: {fileID: 424428898}
---- !u!114 &44273548
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 44273537}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3c0681d8783252b448a849ffa8be0992, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.MatchHud
-  document: {fileID: 44273550}
-  game: {fileID: 424428898}
---- !u!114 &44273549
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 44273537}
+  m_GameObject: {fileID: 278159058}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d8eb0387519d3e14b9ffe3875b0b4adc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.MainMenu
-  document: {fileID: 44273550}
-  game: {fileID: 424428898}
---- !u!114 &44273550
+  document: {fileID: 278159080}
+  game: {fileID: 2120864359}
+  settings: {fileID: 278159062}
+  records: {fileID: 278159068}
+--- !u!114 &278159061
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 44273537}
+  m_GameObject: {fileID: 278159058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49808a870fbf29a499eb8edd50182a82, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.PauseMenu
+  document: {fileID: 278159080}
+  game: {fileID: 2120864359}
+  settings: {fileID: 278159062}
+--- !u!114 &278159062
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 278159058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8e01e76e69858f479147950056c64c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.SettingsPanel
+  document: {fileID: 278159080}
+  keySettings: {fileID: 278159066}
+--- !u!114 &278159063
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 278159058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1175088fc4a51af438e8d919cff24183, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.SoundControls
+  document: {fileID: 278159080}
+  toast: {fileID: 278159067}
+  keySettings: {fileID: 278159066}
+--- !u!114 &278159064
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 278159058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b39581013f9fdf647835e3ece7e37703, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.LookSettings
+  document: {fileID: 278159080}
+  textFonts:
+  - {fileID: 12800000, guid: 4ab0d288b86328c4cb1fab01892f3512, type: 3}
+  - {fileID: 12800000, guid: 4ab0d288b86328c4cb1fab01892f3512, type: 3}
+  - {fileID: 12800000, guid: 4ab0d288b86328c4cb1fab01892f3512, type: 3}
+  - {fileID: 12800000, guid: 4ab0d288b86328c4cb1fab01892f3512, type: 3}
+  headingFonts:
+  - {fileID: 12800000, guid: e6bfc31000b9ae74abfccd1ad0dcf6d1, type: 3}
+  - {fileID: 12800000, guid: 86d79054284e5e94480e210b2fde1824, type: 3}
+  - {fileID: 12800000, guid: 1521ee90733c7e4478cf23cb6344bf8e, type: 3}
+  - {fileID: 12800000, guid: d2207755d55c4884a854dd5d6a64600b, type: 3}
+--- !u!114 &278159065
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 278159058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96583bbe956bce24eae0834c4f9ee629, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.PlaySettings
+  document: {fileID: 278159080}
+--- !u!114 &278159066
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 278159058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84dcdcf45ca150744ae5682d9fb1f8d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.KeySettings
+  document: {fileID: 278159080}
+--- !u!114 &278159067
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 278159058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e287b5b4c1b60a4c9df79777c3ddd6a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.ToastView
+  document: {fileID: 278159080}
+  game: {fileID: 2120864359}
+--- !u!114 &278159068
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 278159058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3c60a59623fcbb4ba7f529f0bcf8c0a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.RecordsPanel
+  document: {fileID: 278159080}
+  keeper: {fileID: 278159070}
+--- !u!114 &278159069
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 278159058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b00133c5b221cc46b98c49dfe527da7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.ResultPanel
+  document: {fileID: 278159080}
+  game: {fileID: 2120864359}
+  keeper: {fileID: 278159070}
+--- !u!114 &278159070
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 278159058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54feae86645c440498351537ef79b1b8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.RecordKeeper
+  game: {fileID: 2120864359}
+--- !u!114 &278159071
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 278159058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5c443948b9503d4580cb6b19e9a07b1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.KeyCaps
+  document: {fileID: 278159080}
+--- !u!114 &278159072
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 278159058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1402deb1939ad4f4c97014c6e9264665, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.HudPointer
+  document: {fileID: 278159080}
+  game: {fileID: 2120864359}
+--- !u!114 &278159073
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 278159058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d0f05dde140e624c9454b48fcd48a7e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.ChoicePanel
+  document: {fileID: 278159080}
+  game: {fileID: 2120864359}
+--- !u!114 &278159074
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 278159058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cbac77e37a83b94408982e66e8c031a5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.TrickPanel
+  document: {fileID: 278159080}
+  game: {fileID: 2120864359}
+--- !u!114 &278159075
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 278159058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1e604ea7f7757d4bb110b70ba53ec8e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.BridgePicker
+  document: {fileID: 278159080}
+  game: {fileID: 2120864359}
+--- !u!114 &278159076
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 278159058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5934b16c7df084d4799eb9367e1742ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.SpinControl
+  document: {fileID: 278159080}
+  game: {fileID: 2120864359}
+--- !u!114 &278159077
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 278159058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e548a928ad71e84fa63142650239648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.ShotControls
+  document: {fileID: 278159080}
+  game: {fileID: 2120864359}
+--- !u!114 &278159078
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 278159058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bdcf76ea3610e849b5b2c3b4e8b1037, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.Prompts
+  document: {fileID: 278159080}
+  game: {fileID: 2120864359}
+--- !u!114 &278159079
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 278159058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c0681d8783252b448a849ffa8be0992, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.MatchHud
+  document: {fileID: 278159080}
+  game: {fileID: 2120864359}
+--- !u!114 &278159080
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 278159058}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
@@ -339,13 +669,13 @@ MonoBehaviour:
   m_PivotReferenceSize: 0
   m_Pivot: 0
   m_WorldSpaceCollider: {fileID: 0}
---- !u!4 &44273551
+--- !u!4 &278159081
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 44273537}
+  m_GameObject: {fileID: 278159058}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -354,7 +684,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &122208688
+--- !u!1 &345733253
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -362,202 +692,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 122208690}
-  - component: {fileID: 122208689}
-  m_Layer: 0
-  m_Name: Table Reflections
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!215 &122208689
-ReflectionProbe:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 122208688}
-  m_Enabled: 1
-  serializedVersion: 2
-  m_Type: 0
-  m_Mode: 2
-  m_RefreshMode: 0
-  m_TimeSlicingMode: 0
-  m_Resolution: 256
-  m_UpdateFrequency: 0
-  m_BoxSize: {x: 2.2, y: 0.84, z: 1.235}
-  m_BoxOffset: {x: 0, y: 0.29, z: 0}
-  m_NearClip: 0.05
-  m_FarClip: 12
-  m_ShadowDistance: 100
-  m_ClearFlags: 2
-  m_BackGroundColor: {r: 0, g: 0, b: 0, a: 1}
-  m_CullingMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IntensityMultiplier: 1
-  m_BlendDistance: 0
-  m_HDR: 1
-  m_BoxProjection: 1
-  m_RenderDynamicObjects: 0
-  m_UseOcclusionCulling: 1
-  m_Importance: 1
-  m_CustomBakedTexture: {fileID: 8900000, guid: f1aebb55a8e669d46a4087e72570bf9f, type: 3}
---- !u!4 &122208690
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 122208688}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.09, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &420059487
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 420059489}
-  - component: {fileID: 420059488}
-  m_Layer: 0
-  m_Name: Post Processing
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &420059488
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 420059487}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
-  m_IsGlobal: 1
-  priority: 0
-  blendDistance: 0
-  weight: 1
-  sharedProfile: {fileID: 11400000, guid: 8b6c2e7a122f56247b8a6ed9cd4dfa00, type: 2}
---- !u!4 &420059489
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 420059487}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &424428897
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 424428899}
-  - component: {fileID: 424428900}
-  - component: {fileID: 424428898}
-  m_Layer: 0
-  m_Name: Game
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &424428898
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 424428897}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d44fc781359506a45b76b5d3d95f8f39, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Billiards.Game::Billiards.Game.GameController
-  physics: {fileID: 11400000, guid: 4aa1ec8b9b7f9ec488996052c8d02dd1, type: 2}
-  cameraRig: {fileID: 1963413471}
-  shotInput: {fileID: 424428900}
-  cueBallPlacement: {fileID: 1674718690}
-  ballViews: {fileID: 2131912365}
-  cueView: {fileID: 1083786670}
-  aimGuide: {fileID: 469827228}
-  callMarker: {fileID: 1415119010}
-  useFixedSeed: 0
-  fixedSeed: 1
---- !u!4 &424428899
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 424428897}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1674718689}
-  - {fileID: 2131912364}
-  - {fileID: 469827227}
-  - {fileID: 1415119011}
-  - {fileID: 1083786668}
-  - {fileID: 1763776038}
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &424428900
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 424428897}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 19a5a337fd144974b8f42e5b8891cd2d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Billiards.Game::Billiards.Game.ShotInput
-  cameraRig: {fileID: 1963413471}
-  fullPowerPull: 0.28
-  cancelBelow: 0.03
-  fineAimScale: 0.1
-  catchUpTravel: 0.1
-  sightsSensitivity: 0.06
-  spinSpeed: 1.2
---- !u!1 &469827226
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 469827227}
-  - component: {fileID: 469827228}
+  - component: {fileID: 345733254}
+  - component: {fileID: 345733255}
   m_Layer: 0
   m_Name: Aim Guide
   m_TagString: Untagged
@@ -565,44 +701,44 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &469827227
+--- !u!4 &345733254
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 469827226}
+  m_GameObject: {fileID: 345733253}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 424428899}
+  m_Father: {fileID: 2120864360}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &469827228
+--- !u!114 &345733255
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 469827226}
+  m_GameObject: {fileID: 345733253}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ae28175c6ac426d4783cebb4bc2a9f0b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Billiards.Game::Billiards.Game.AimGuide
-  cameraRig: {fileID: 1963413471}
+  cameraRig: {fileID: 1935873058}
   lineMaterial: {fileID: 2100000, guid: c11f11a2ad82bae429ef97b6ae35a771, type: 2}
-  widthInPixels: 2
-  accentWidthInPixels: 3
-  opacity: 0.9
-  showLane: 1
-  laneFillOpacity: 0.09
-  pocketGlowOpacity: 0.4
-  objectLineLength: 0.5
-  cueLineLength: 0.2
---- !u!1 &757297786
+  look:
+    WidthInPixels: 2
+    AccentWidthInPixels: 3
+    Opacity: 0.9
+    ShowLane: 1
+    LaneFillOpacity: 0.09
+    ObjectLineLength: 0.5
+    CueLineLength: 0.2
+--- !u!1 &473847211
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -610,9 +746,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 757297787}
-  - component: {fileID: 757297789}
-  - component: {fileID: 757297788}
+  - component: {fileID: 473847212}
+  - component: {fileID: 473847214}
+  - component: {fileID: 473847213}
   m_Layer: 0
   m_Name: Shade Light
   m_TagString: Untagged
@@ -620,28 +756,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &757297787
+--- !u!4 &473847212
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 757297786}
+  m_GameObject: {fileID: 473847211}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 3.2, y: 0.78, z: -0.35}
+  m_LocalPosition: {x: -1.2, y: 0.78, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1653973075}
+  m_Father: {fileID: 36828886}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &757297788
+--- !u!114 &473847213
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 757297786}
+  m_GameObject: {fileID: 473847211}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
@@ -664,13 +800,267 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
---- !u!108 &757297789
+--- !u!108 &473847214
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 757297786}
+  m_GameObject: {fileID: 473847211}
+  m_Enabled: 1
+  serializedVersion: 12
+  m_Type: 0
+  m_Color: {r: 1, g: 0.92156863, b: 0.79607844, a: 1}
+  m_Intensity: 0.95
+  m_Range: 4
+  m_SpotAngle: 150
+  m_InnerSpotAngle: 80
+  m_CookieSize2D: {x: 0.5, y: 0.5}
+  m_Shadows:
+    m_Type: 2
+    m_Resolution: -1
+    m_CustomResolution: -1
+    m_Strength: 0.9
+    m_Bias: 0.05
+    m_NormalBias: 0.4
+    m_NearPlane: 0.05
+    m_CullingMatrixOverride:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    m_UseCullingMatrixOverride: 0
+  m_Cookie: {fileID: 0}
+  m_DrawHalo: 0
+  m_Flare: {fileID: 0}
+  m_RenderMode: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingLayerMask: 1
+  m_Lightmapping: 4
+  m_LightShadowCasterMode: 0
+  m_AreaSize: {x: 1, y: 1}
+  m_BounceIntensity: 1
+  m_ColorTemperature: 6570
+  m_UseColorTemperature: 0
+  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_UseBoundingSphereOverride: 0
+  m_UseViewFrustumForShadowCasterCull: 1
+  m_ForceVisible: 0
+  m_ShadowRadius: 0
+  m_ShadowAngle: 0
+  m_LightUnit: 1
+  m_LuxAtDistance: 1
+  m_EnableSpotReflector: 1
+--- !u!1 &546965558
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 546965559}
+  - component: {fileID: 546965561}
+  - component: {fileID: 546965560}
+  m_Layer: 0
+  m_Name: Shade Light
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &546965559
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 546965558}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 0.4, y: 0.78, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 36828886}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &546965560
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 546965558}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
+--- !u!108 &546965561
+Light:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 546965558}
+  m_Enabled: 1
+  serializedVersion: 12
+  m_Type: 0
+  m_Color: {r: 1, g: 0.92156863, b: 0.79607844, a: 1}
+  m_Intensity: 0.95
+  m_Range: 4
+  m_SpotAngle: 150
+  m_InnerSpotAngle: 80
+  m_CookieSize2D: {x: 0.5, y: 0.5}
+  m_Shadows:
+    m_Type: 2
+    m_Resolution: -1
+    m_CustomResolution: -1
+    m_Strength: 0.9
+    m_Bias: 0.05
+    m_NormalBias: 0.4
+    m_NearPlane: 0.05
+    m_CullingMatrixOverride:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    m_UseCullingMatrixOverride: 0
+  m_Cookie: {fileID: 0}
+  m_DrawHalo: 0
+  m_Flare: {fileID: 0}
+  m_RenderMode: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingLayerMask: 1
+  m_Lightmapping: 4
+  m_LightShadowCasterMode: 0
+  m_AreaSize: {x: 1, y: 1}
+  m_BounceIntensity: 1
+  m_ColorTemperature: 6570
+  m_UseColorTemperature: 0
+  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_UseBoundingSphereOverride: 0
+  m_UseViewFrustumForShadowCasterCull: 1
+  m_ForceVisible: 0
+  m_ShadowRadius: 0
+  m_ShadowAngle: 0
+  m_LightUnit: 1
+  m_LuxAtDistance: 1
+  m_EnableSpotReflector: 1
+--- !u!1 &549968656
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 549968657}
+  - component: {fileID: 549968659}
+  - component: {fileID: 549968658}
+  m_Layer: 0
+  m_Name: Second Table Lamp
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &549968657
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 549968656}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 3.2, y: 0.78, z: -0.35}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1240524985}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &549968658
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 549968656}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
+--- !u!108 &549968659
+Light:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 549968656}
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 0
@@ -729,7 +1119,7 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!1 &959569045
+--- !u!1 &585728740
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -737,132 +1127,90 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 959569046}
-  - component: {fileID: 959569048}
-  - component: {fileID: 959569047}
+  - component: {fileID: 585728741}
+  - component: {fileID: 585728742}
   m_Layer: 0
-  m_Name: Shade Light
+  m_Name: Balls
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &959569046
+--- !u!4 &585728741
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 959569045}
+  m_GameObject: {fileID: 585728740}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 0.56, y: 0.78, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1814520624}
+  m_Father: {fileID: 2120864360}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &959569047
+--- !u!114 &585728742
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 959569045}
+  m_GameObject: {fileID: 585728740}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Script: {fileID: 11500000, guid: 32e403e6fb394b244a6382d7537c1556, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
-  m_UsePipelineSettings: 1
-  m_AdditionalLightsShadowResolutionTier: 2
-  m_CustomShadowLayers: 0
-  m_LightCookieSize: {x: 1, y: 1}
-  m_LightCookieOffset: {x: 0, y: 0}
-  m_SoftShadowQuality: 0
-  m_RenderingLayersMask:
-    serializedVersion: 0
-    m_Bits: 1
-  m_ShadowRenderingLayersMask:
-    serializedVersion: 0
-    m_Bits: 1
-  m_Version: 4
-  m_LightLayerMask: 1
-  m_ShadowLayerMask: 1
-  m_RenderingLayers: 1
-  m_ShadowRenderingLayers: 1
---- !u!108 &959569048
-Light:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 959569045}
-  m_Enabled: 1
-  serializedVersion: 12
-  m_Type: 0
-  m_Color: {r: 1, g: 0.92156863, b: 0.79607844, a: 1}
-  m_Intensity: 0.95
-  m_Range: 4
-  m_SpotAngle: 150
-  m_InnerSpotAngle: 80
-  m_CookieSize2D: {x: 0.5, y: 0.5}
-  m_Shadows:
-    m_Type: 2
-    m_Resolution: -1
-    m_CustomResolution: -1
-    m_Strength: 0.9
-    m_Bias: 0.05
-    m_NormalBias: 0.4
-    m_NearPlane: 0.05
-    m_CullingMatrixOverride:
-      e00: 1
-      e01: 0
-      e02: 0
-      e03: 0
-      e10: 0
-      e11: 1
-      e12: 0
-      e13: 0
-      e20: 0
-      e21: 0
-      e22: 1
-      e23: 0
-      e30: 0
-      e31: 0
-      e32: 0
-      e33: 1
-    m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
-  m_DrawHalo: 0
-  m_Flare: {fileID: 0}
-  m_RenderMode: 0
-  m_CullingMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_RenderingLayerMask: 1
-  m_Lightmapping: 4
-  m_LightShadowCasterMode: 0
-  m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
-  m_ColorTemperature: 6570
-  m_UseColorTemperature: 0
-  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
-  m_UseBoundingSphereOverride: 0
-  m_UseViewFrustumForShadowCasterCull: 1
-  m_ForceVisible: 0
-  m_ShadowRadius: 0
-  m_ShadowAngle: 0
-  m_LightUnit: 1
-  m_LuxAtDistance: 1
-  m_EnableSpotReflector: 1
---- !u!1001 &978973114
+  m_EditorClassIdentifier: Billiards.Game::Billiards.Game.BallViews
+  ballPrefab: {fileID: 6415585343631768413, guid: 622fffdfea9814d4e997691d3b643cc1, type: 3}
+  materials:
+  - {fileID: 2100000, guid: bd10a840e7966834d8bda7704e9bff65, type: 2}
+  - {fileID: 2100000, guid: 3d8bfbd742eacdc4db0bf814471fbea1, type: 2}
+  - {fileID: 2100000, guid: d471e20883b9711438dab600c1045d15, type: 2}
+  - {fileID: 2100000, guid: 1a72b658f33c4764e84c079fe31b2d3e, type: 2}
+  - {fileID: 2100000, guid: 89d885b6b7653aa4caf63b9615bcc74a, type: 2}
+  - {fileID: 2100000, guid: c30cc6326a4d34b4db8b4a894f412d10, type: 2}
+  - {fileID: 2100000, guid: a134c429bb428c64198b6992f73bb825, type: 2}
+  - {fileID: 2100000, guid: d88056fa3f299a942a05e89573885853, type: 2}
+  - {fileID: 2100000, guid: 61091880f64180b4bb4c99f468d7fdfa, type: 2}
+  - {fileID: 2100000, guid: 5d9b3f0b9c038184aa277d5daa80556c, type: 2}
+  - {fileID: 2100000, guid: 8728def21b075db418e1f0ef47059660, type: 2}
+  - {fileID: 2100000, guid: 9e0bba44f49f1a5459ca4c9f85fd57cc, type: 2}
+  - {fileID: 2100000, guid: 39ca984feefb3ad41addffa1bf564dcd, type: 2}
+  - {fileID: 2100000, guid: 729ad0df1584c824d91b2ee3c7d73261, type: 2}
+  - {fileID: 2100000, guid: f9ea70892c355884287f65a16de894ee, type: 2}
+  - {fileID: 2100000, guid: fa33ec2d33e6b1a4fbbd3056dc1318c6, type: 2}
+  snookerMaterials:
+  - {fileID: 2100000, guid: a6ba393ee4304d94d8ca5985c49e9f2a, type: 2}
+  - {fileID: 2100000, guid: a83af476f89e44749b9911d30721c42c, type: 2}
+  - {fileID: 2100000, guid: a83af476f89e44749b9911d30721c42c, type: 2}
+  - {fileID: 2100000, guid: a83af476f89e44749b9911d30721c42c, type: 2}
+  - {fileID: 2100000, guid: a83af476f89e44749b9911d30721c42c, type: 2}
+  - {fileID: 2100000, guid: a83af476f89e44749b9911d30721c42c, type: 2}
+  - {fileID: 2100000, guid: a83af476f89e44749b9911d30721c42c, type: 2}
+  - {fileID: 2100000, guid: a83af476f89e44749b9911d30721c42c, type: 2}
+  - {fileID: 2100000, guid: a83af476f89e44749b9911d30721c42c, type: 2}
+  - {fileID: 2100000, guid: a83af476f89e44749b9911d30721c42c, type: 2}
+  - {fileID: 2100000, guid: a83af476f89e44749b9911d30721c42c, type: 2}
+  - {fileID: 2100000, guid: a83af476f89e44749b9911d30721c42c, type: 2}
+  - {fileID: 2100000, guid: a83af476f89e44749b9911d30721c42c, type: 2}
+  - {fileID: 2100000, guid: a83af476f89e44749b9911d30721c42c, type: 2}
+  - {fileID: 2100000, guid: a83af476f89e44749b9911d30721c42c, type: 2}
+  - {fileID: 2100000, guid: a83af476f89e44749b9911d30721c42c, type: 2}
+  - {fileID: 2100000, guid: 17e72a0361fe5634b83b0dbcf8fb4fae, type: 2}
+  - {fileID: 2100000, guid: 093d95178fe2cdd458bc933e3288b322, type: 2}
+  - {fileID: 2100000, guid: 4c2eb8589f27cc3489bb90869b45f903, type: 2}
+  - {fileID: 2100000, guid: f3ddb6540d8e7f745ad36ecf275523fd, type: 2}
+  - {fileID: 2100000, guid: 17fdf361fd4acbc47a8dd5aa4a7a6bf0, type: 2}
+  - {fileID: 2100000, guid: 52bd8e0f9a9730d43a1bef3c73446488, type: 2}
+--- !u!1001 &605716383
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 0}
+    m_TransformParent: {fileID: 1240524985}
     m_Modifications:
     - target: {fileID: 1469451125902956905, guid: 3066636c557e38149a4c4c2feaefc9f7, type: 3}
       propertyPath: m_Name
@@ -886,15 +1234,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4536834197810543028, guid: 3066636c557e38149a4c4c2feaefc9f7, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 4536834197810543028, guid: 3066636c557e38149a4c4c2feaefc9f7, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 4536834197810543028, guid: 3066636c557e38149a4c4c2feaefc9f7, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 4536834197810543028, guid: 3066636c557e38149a4c4c2feaefc9f7, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -913,7 +1261,12 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3066636c557e38149a4c4c2feaefc9f7, type: 3}
---- !u!1 &1081045188
+--- !u!4 &605716384 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4536834197810543028, guid: 3066636c557e38149a4c4c2feaefc9f7, type: 3}
+  m_PrefabInstance: {fileID: 605716383}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &614616270
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -921,9 +1274,120 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1081045189}
-  - component: {fileID: 1081045191}
-  - component: {fileID: 1081045190}
+  - component: {fileID: 614616275}
+  - component: {fileID: 614616274}
+  - component: {fileID: 614616273}
+  - component: {fileID: 614616272}
+  - component: {fileID: 614616271}
+  m_Layer: 0
+  m_Name: Sound
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &614616271
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 614616270}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dcdbfa91c1f8fff4f921ab16073f9a49, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.SoundPlayer
+  game: {fileID: 2120864359}
+  view: {fileID: 1935873057}
+  masterVolume: 0.7
+  ballHit: {fileID: 8300000, guid: 9588d62deef5a3c4ca239def686d9c39, type: 3}
+  cushion: {fileID: 8300000, guid: f966ffa33b4c45b4d93b268eda9c1d62, type: 3}
+  cueStrike: {fileID: 8300000, guid: 63ce144a0b8bc7a4389d8056312c54f9, type: 3}
+  pocketDrop: {fileID: 8300000, guid: a877c157adad1fc4daf01640f0f75e58, type: 3}
+  miscue: {fileID: 8300000, guid: f42ca63216b21d949a1a21438c1ddd68, type: 3}
+  uiClick: {fileID: 8300000, guid: 50e067f56e0548a4e87986a8c92ef4f9, type: 3}
+  win: {fileID: 8300000, guid: 794aced633a66794783dff0e39d56c53, type: 3}
+  foul: {fileID: 8300000, guid: ee77840b9d1b57a498dd138ea1b8cffa, type: 3}
+--- !u!114 &614616272
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 614616270}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aedba90c7fc9adc449c99ce6d728593b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.Ambience
+  roomTone: {fileID: 8300000, guid: bab5d3d1e406c4a4480b1e4f2da9e283, type: 3}
+  volume: 0.015
+--- !u!114 &614616273
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 614616270}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2aaee1b1b7a832c4c886ade08b6f7658, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.RollingSound
+  game: {fileID: 2120864359}
+  roll: {fileID: 8300000, guid: 439bb11ef7061d943a86345563d222b9, type: 3}
+  maxVolume: 0.045
+--- !u!167 &614616274
+AudioReverbZone:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 614616270}
+  m_Enabled: 1
+  m_MinDistance: 30
+  m_MaxDistance: 40
+  m_ReverbPreset: 27
+  m_Room: -1300
+  m_RoomHF: -600
+  m_DecayTime: 0.75
+  m_DecayHFRatio: 0.6
+  m_Reflections: -1400
+  m_ReflectionsDelay: 0.008
+  m_Reverb: -200
+  m_ReverbDelay: 0.015
+  m_HFReference: 5000
+  m_Diffusion: 100
+  m_Density: 100
+  m_LFReference: 250
+  m_RoomLF: 0
+--- !u!4 &614616275
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 614616270}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &634261902
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 634261903}
+  - component: {fileID: 634261905}
+  - component: {fileID: 634261904}
   m_Layer: 0
   m_Name: Shade Light
   m_TagString: Untagged
@@ -931,28 +1395,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1081045189
+--- !u!4 &634261903
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1081045188}
+  m_GameObject: {fileID: 634261902}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
   m_LocalPosition: {x: -0.56, y: 0.78, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1814520624}
+  m_Father: {fileID: 995049853}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1081045190
+--- !u!114 &634261904
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1081045188}
+  m_GameObject: {fileID: 634261902}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
@@ -975,13 +1439,13 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
---- !u!108 &1081045191
+--- !u!108 &634261905
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1081045188}
+  m_GameObject: {fileID: 634261902}
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 0
@@ -1040,96 +1504,7 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!1001 &1083786667
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 424428899}
-    m_Modifications:
-    - target: {fileID: 2691828242225285710, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2691828242225285710, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2691828242225285710, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2691828242225285710, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2691828242225285710, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2691828242225285710, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2691828242225285710, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2691828242225285710, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2691828242225285710, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2691828242225285710, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4793856474495788744, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
-      propertyPath: m_Name
-      value: Cue
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 4793856474495788744, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1083786670}
-  m_SourcePrefab: {fileID: 100100000, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
---- !u!4 &1083786668 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 2691828242225285710, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
-  m_PrefabInstance: {fileID: 1083786667}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &1083786669 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 4793856474495788744, guid: e9a57804d179c1b43b23a7a6893cd112, type: 3}
-  m_PrefabInstance: {fileID: 1083786667}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1083786670
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1083786669}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a61c6b3b14bfd7946af8758e5de69084, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Billiards.Game::Billiards.Game.CueView
-  restGap: 0.03
-  fullPowerGap: 0.24
-  strikeDuration: 0.08
-  withdrawDuration: 0.2
-  withdrawDistance: 0.12
-  elevation: 6
-  railClearance: 0.052
---- !u!1 &1415119009
+--- !u!1 &872993974
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1137,47 +1512,64 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1415119011}
-  - component: {fileID: 1415119010}
+  - component: {fileID: 872993975}
+  - component: {fileID: 872993976}
   m_Layer: 0
-  m_Name: Call Marker
+  m_Name: Table Reflections
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1415119010
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1415119009}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d31f1799a66e89542bc2a99dbc2d8617, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Billiards.Game::Billiards.Game.CallMarker
-  cameraRig: {fileID: 1963413471}
-  ringMaterial: {fileID: 2100000, guid: c11f11a2ad82bae429ef97b6ae35a771, type: 2}
-  widthInPixels: 3
-  height: 0.055
---- !u!4 &1415119011
+--- !u!4 &872993975
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1415119009}
+  m_GameObject: {fileID: 872993974}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0.09, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 424428899}
+  m_Father: {fileID: 1914344734}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1583854299
+--- !u!215 &872993976
+ReflectionProbe:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 872993974}
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Type: 0
+  m_Mode: 2
+  m_RefreshMode: 0
+  m_TimeSlicingMode: 0
+  m_Resolution: 256
+  m_UpdateFrequency: 0
+  m_BoxSize: {x: 3.839, y: 0.84, z: 2.048}
+  m_BoxOffset: {x: 0, y: 0.29, z: 0}
+  m_NearClip: 0.05
+  m_FarClip: 12
+  m_ShadowDistance: 100
+  m_ClearFlags: 2
+  m_BackGroundColor: {r: 0, g: 0, b: 0, a: 1}
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IntensityMultiplier: 1
+  m_BlendDistance: 0
+  m_HDR: 1
+  m_BoxProjection: 1
+  m_RenderDynamicObjects: 0
+  m_UseOcclusionCulling: 1
+  m_Importance: 1
+  m_CustomBakedTexture: {fileID: 8900000, guid: 8c84c59809118af4a9e7c2412acd628b, type: 3}
+--- !u!1 &995049852
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1185,195 +1577,39 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1583854304}
-  - component: {fileID: 1583854303}
-  - component: {fileID: 1583854302}
-  - component: {fileID: 1583854301}
-  - component: {fileID: 1583854300}
+  - component: {fileID: 995049853}
   m_Layer: 0
-  m_Name: Sound
+  m_Name: Table Lamp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1583854300
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1583854299}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dcdbfa91c1f8fff4f921ab16073f9a49, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.SoundPlayer
-  game: {fileID: 424428898}
-  view: {fileID: 1963413470}
-  masterVolume: 0.7
-  ballHit: {fileID: 8300000, guid: 9588d62deef5a3c4ca239def686d9c39, type: 3}
-  cushion: {fileID: 8300000, guid: f966ffa33b4c45b4d93b268eda9c1d62, type: 3}
-  cueStrike: {fileID: 8300000, guid: 63ce144a0b8bc7a4389d8056312c54f9, type: 3}
-  pocketDrop: {fileID: 8300000, guid: a877c157adad1fc4daf01640f0f75e58, type: 3}
-  uiClick: {fileID: 8300000, guid: 50e067f56e0548a4e87986a8c92ef4f9, type: 3}
-  win: {fileID: 8300000, guid: 794aced633a66794783dff0e39d56c53, type: 3}
-  foul: {fileID: 8300000, guid: ee77840b9d1b57a498dd138ea1b8cffa, type: 3}
---- !u!114 &1583854301
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1583854299}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aedba90c7fc9adc449c99ce6d728593b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.Ambience
-  roomTone: {fileID: 8300000, guid: bab5d3d1e406c4a4480b1e4f2da9e283, type: 3}
-  volume: 0.015
---- !u!114 &1583854302
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1583854299}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2aaee1b1b7a832c4c886ade08b6f7658, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Billiards.Presentation::Billiards.Presentation.RollingSound
-  game: {fileID: 424428898}
-  roll: {fileID: 8300000, guid: 439bb11ef7061d943a86345563d222b9, type: 3}
-  maxVolume: 0.045
---- !u!167 &1583854303
-AudioReverbZone:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1583854299}
-  m_Enabled: 1
-  m_MinDistance: 30
-  m_MaxDistance: 40
-  m_ReverbPreset: 27
-  m_Room: -1300
-  m_RoomHF: -600
-  m_DecayTime: 0.75
-  m_DecayHFRatio: 0.6
-  m_Reflections: -1400
-  m_ReflectionsDelay: 0.008
-  m_Reverb: -200
-  m_ReverbDelay: 0.015
-  m_HFReference: 5000
-  m_Diffusion: 100
-  m_Density: 100
-  m_LFReference: 250
-  m_RoomLF: 0
---- !u!4 &1583854304
+--- !u!4 &995049853
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1583854299}
+  m_GameObject: {fileID: 995049852}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1653973074
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1653973075}
-  m_Layer: 0
-  m_Name: Second Table Lamp
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1653973075
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1653973074}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 757297787}
-  m_Father: {fileID: 0}
+  - {fileID: 634261903}
+  - {fileID: 1954619537}
+  - {fileID: 1322750799}
+  m_Father: {fileID: 1240524985}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1674718688
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1674718689}
-  - component: {fileID: 1674718690}
-  m_Layer: 0
-  m_Name: Cue Ball Placement
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1674718689
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1674718688}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 424428899}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1674718690
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1674718688}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 377460f2deca6d74997376fd0cd7aa09, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Billiards.Game::Billiards.Game.CueBallPlacement
-  cameraRig: {fileID: 1963413471}
-  ringMaterial: {fileID: 2100000, guid: c11f11a2ad82bae429ef97b6ae35a771, type: 2}
-  widthInPixels: 3
-  ringSize: 1.5
---- !u!1001 &1720412630
+--- !u!1001 &1054362179
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 0}
+    m_TransformParent: {fileID: 1240524985}
     m_Modifications:
     - target: {fileID: 6290531313081584870, guid: 99de5eb141034884a90d4dcf62e797db, type: 3}
       propertyPath: m_Name
@@ -1397,15 +1633,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7753453032662812048, guid: 99de5eb141034884a90d4dcf62e797db, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 7753453032662812048, guid: 99de5eb141034884a90d4dcf62e797db, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 7753453032662812048, guid: 99de5eb141034884a90d4dcf62e797db, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 7753453032662812048, guid: 99de5eb141034884a90d4dcf62e797db, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -1424,12 +1660,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 99de5eb141034884a90d4dcf62e797db, type: 3}
---- !u!1 &1720412631 stripped
+--- !u!4 &1054362180 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7753453032662812048, guid: 99de5eb141034884a90d4dcf62e797db, type: 3}
+  m_PrefabInstance: {fileID: 1054362179}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1054362181 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7927231872434378828, guid: 99de5eb141034884a90d4dcf62e797db, type: 3}
-  m_PrefabInstance: {fileID: 1720412630}
+  m_PrefabInstance: {fileID: 1054362179}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &1763776037
+--- !u!1 &1240524984
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1437,8 +1678,512 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1763776038}
-  - component: {fileID: 1763776039}
+  - component: {fileID: 1240524985}
+  m_Layer: 0
+  m_Name: Pool
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1240524985
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1240524984}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 605716384}
+  - {fileID: 1054362180}
+  - {fileID: 995049853}
+  - {fileID: 549968657}
+  - {fileID: 1868028208}
+  m_Father: {fileID: 1442305325}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1322750798
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1322750799}
+  - component: {fileID: 1322750801}
+  - component: {fileID: 1322750800}
+  m_Layer: 0
+  m_Name: Shade Light
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1322750799
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1322750798}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 0.56, y: 0.78, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 995049853}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1322750800
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1322750798}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
+--- !u!108 &1322750801
+Light:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1322750798}
+  m_Enabled: 1
+  serializedVersion: 12
+  m_Type: 0
+  m_Color: {r: 1, g: 0.92156863, b: 0.79607844, a: 1}
+  m_Intensity: 0.95
+  m_Range: 4
+  m_SpotAngle: 150
+  m_InnerSpotAngle: 80
+  m_CookieSize2D: {x: 0.5, y: 0.5}
+  m_Shadows:
+    m_Type: 2
+    m_Resolution: -1
+    m_CustomResolution: -1
+    m_Strength: 0.9
+    m_Bias: 0.05
+    m_NormalBias: 0.4
+    m_NearPlane: 0.05
+    m_CullingMatrixOverride:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    m_UseCullingMatrixOverride: 0
+  m_Cookie: {fileID: 0}
+  m_DrawHalo: 0
+  m_Flare: {fileID: 0}
+  m_RenderMode: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingLayerMask: 1
+  m_Lightmapping: 4
+  m_LightShadowCasterMode: 0
+  m_AreaSize: {x: 1, y: 1}
+  m_BounceIntensity: 1
+  m_ColorTemperature: 6570
+  m_UseColorTemperature: 0
+  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_UseBoundingSphereOverride: 0
+  m_UseViewFrustumForShadowCasterCull: 1
+  m_ForceVisible: 0
+  m_ShadowRadius: 0
+  m_ShadowAngle: 0
+  m_LightUnit: 1
+  m_LuxAtDistance: 1
+  m_EnableSpotReflector: 1
+--- !u!1 &1395865922
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1395865924}
+  - component: {fileID: 1395865923}
+  m_Layer: 0
+  m_Name: Call Marker
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1395865923
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1395865922}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d31f1799a66e89542bc2a99dbc2d8617, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Game::Billiards.Game.CallMarker
+  cameraRig: {fileID: 1935873058}
+  ringMaterial: {fileID: 2100000, guid: c11f11a2ad82bae429ef97b6ae35a771, type: 2}
+  widthInPixels: 3
+  height: 0.055
+--- !u!4 &1395865924
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1395865922}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2120864360}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1442305324
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1442305325}
+  - component: {fileID: 1442305326}
+  m_Layer: 0
+  m_Name: Tables
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1442305325
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1442305324}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1240524985}
+  - {fileID: 1914344734}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1442305326
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1442305324}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 777b336221d4bfd469da38be3fadd1e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Game::Billiards.Game.TableSets
+  pool: {fileID: 1240524984}
+  snooker: {fileID: 1914344733}
+  poolBounce: {r: 0.42, g: 0.6, b: 0.58, a: 1}
+  snookerBounce: {r: 0.4, g: 0.6, b: 0.44, a: 1}
+--- !u!1001 &1490329541
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1914344734}
+    m_Modifications:
+    - target: {fileID: 474307368905587895, guid: fb46abe94ed22e84aa0bf30a6c384735, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 474307368905587895, guid: fb46abe94ed22e84aa0bf30a6c384735, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 474307368905587895, guid: fb46abe94ed22e84aa0bf30a6c384735, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 474307368905587895, guid: fb46abe94ed22e84aa0bf30a6c384735, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 474307368905587895, guid: fb46abe94ed22e84aa0bf30a6c384735, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 474307368905587895, guid: fb46abe94ed22e84aa0bf30a6c384735, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 474307368905587895, guid: fb46abe94ed22e84aa0bf30a6c384735, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 474307368905587895, guid: fb46abe94ed22e84aa0bf30a6c384735, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 474307368905587895, guid: fb46abe94ed22e84aa0bf30a6c384735, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 474307368905587895, guid: fb46abe94ed22e84aa0bf30a6c384735, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2404088331713436953, guid: fb46abe94ed22e84aa0bf30a6c384735, type: 3}
+      propertyPath: m_Name
+      value: Room_Snooker
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: fb46abe94ed22e84aa0bf30a6c384735, type: 3}
+--- !u!1 &1490329542 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4552649175254476488, guid: fb46abe94ed22e84aa0bf30a6c384735, type: 3}
+  m_PrefabInstance: {fileID: 1490329541}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1490329543 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 474307368905587895, guid: fb46abe94ed22e84aa0bf30a6c384735, type: 3}
+  m_PrefabInstance: {fileID: 1490329541}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1637867992
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1637867993}
+  - component: {fileID: 1637867995}
+  - component: {fileID: 1637867994}
+  m_Layer: 0
+  m_Name: Shade Light
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1637867993
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1637867992}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 1.2, y: 0.78, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 36828886}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1637867994
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1637867992}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
+--- !u!108 &1637867995
+Light:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1637867992}
+  m_Enabled: 1
+  serializedVersion: 12
+  m_Type: 0
+  m_Color: {r: 1, g: 0.92156863, b: 0.79607844, a: 1}
+  m_Intensity: 0.95
+  m_Range: 4
+  m_SpotAngle: 150
+  m_InnerSpotAngle: 80
+  m_CookieSize2D: {x: 0.5, y: 0.5}
+  m_Shadows:
+    m_Type: 2
+    m_Resolution: -1
+    m_CustomResolution: -1
+    m_Strength: 0.9
+    m_Bias: 0.05
+    m_NormalBias: 0.4
+    m_NearPlane: 0.05
+    m_CullingMatrixOverride:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    m_UseCullingMatrixOverride: 0
+  m_Cookie: {fileID: 0}
+  m_DrawHalo: 0
+  m_Flare: {fileID: 0}
+  m_RenderMode: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingLayerMask: 1
+  m_Lightmapping: 4
+  m_LightShadowCasterMode: 0
+  m_AreaSize: {x: 1, y: 1}
+  m_BounceIntensity: 1
+  m_ColorTemperature: 6570
+  m_UseColorTemperature: 0
+  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_UseBoundingSphereOverride: 0
+  m_UseViewFrustumForShadowCasterCull: 1
+  m_ForceVisible: 0
+  m_ShadowRadius: 0
+  m_ShadowAngle: 0
+  m_LightUnit: 1
+  m_LuxAtDistance: 1
+  m_EnableSpotReflector: 1
+--- !u!1 &1739027342
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1739027344}
+  - component: {fileID: 1739027343}
+  m_Layer: 0
+  m_Name: Post Processing
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1739027343
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1739027342}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 0
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: 8b6c2e7a122f56247b8a6ed9cd4dfa00, type: 2}
+--- !u!4 &1739027344
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1739027342}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1749940478
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1749940479}
+  - component: {fileID: 1749940480}
   m_Layer: 0
   m_Name: Computer Player
   m_TagString: Untagged
@@ -1446,45 +2191,49 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1763776038
+--- !u!4 &1749940479
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1763776037}
+  m_GameObject: {fileID: 1749940478}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 424428899}
+  m_Father: {fileID: 2120864360}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1763776039
+--- !u!114 &1749940480
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1763776037}
+  m_GameObject: {fileID: 1749940478}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f2070cbaf5f901047bcf8f831a99506e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Billiards.AI::Billiards.AI.ComputerPlayer
-  controller: {fileID: 424428898}
-  difficulty:
+  controller: {fileID: 2120864359}
+  poolDifficulty:
     AimErrorDegrees: 0.6
     PowerErrorPercent: 5
     SimulatedCandidates: 10
+  snookerDifficulty:
+    AimErrorDegrees: 0.15
+    PowerErrorPercent: 4
+    SimulatedCandidates: 8
   mistakeSeed: 0
   thinkMillisecondsPerFrame: 3
   maxThinkSeconds: 3
   choiceSeconds: 0.8
   aimSeconds: 0.8
   pullBackSeconds: 0.5
---- !u!1 &1814520623
+--- !u!1 &1750746834
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1492,33 +2241,47 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1814520624}
+  - component: {fileID: 1750746835}
+  - component: {fileID: 1750746836}
   m_Layer: 0
-  m_Name: Table Lamp
+  m_Name: Cue Ball Placement
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1814520624
+--- !u!4 &1750746835
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1814520623}
+  m_GameObject: {fileID: 1750746834}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1081045189}
-  - {fileID: 1986624722}
-  - {fileID: 959569046}
-  m_Father: {fileID: 0}
+  m_Children: []
+  m_Father: {fileID: 2120864360}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1963413469
+--- !u!114 &1750746836
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1750746834}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 377460f2deca6d74997376fd0cd7aa09, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Game::Billiards.Game.CueBallPlacement
+  cameraRig: {fileID: 1935873058}
+  ringMaterial: {fileID: 2100000, guid: c11f11a2ad82bae429ef97b6ae35a771, type: 2}
+  widthInPixels: 3
+  ringSize: 1.5
+--- !u!1 &1851888053
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1526,11 +2289,238 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1963413474}
-  - component: {fileID: 1963413470}
-  - component: {fileID: 1963413473}
-  - component: {fileID: 1963413472}
-  - component: {fileID: 1963413471}
+  - component: {fileID: 1851888054}
+  - component: {fileID: 1851888056}
+  - component: {fileID: 1851888055}
+  m_Layer: 0
+  m_Name: Shade Light
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1851888054
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1851888053}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: -0.4, y: 0.78, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 36828886}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1851888055
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1851888053}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
+--- !u!108 &1851888056
+Light:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1851888053}
+  m_Enabled: 1
+  serializedVersion: 12
+  m_Type: 0
+  m_Color: {r: 1, g: 0.92156863, b: 0.79607844, a: 1}
+  m_Intensity: 0.95
+  m_Range: 4
+  m_SpotAngle: 150
+  m_InnerSpotAngle: 80
+  m_CookieSize2D: {x: 0.5, y: 0.5}
+  m_Shadows:
+    m_Type: 2
+    m_Resolution: -1
+    m_CustomResolution: -1
+    m_Strength: 0.9
+    m_Bias: 0.05
+    m_NormalBias: 0.4
+    m_NearPlane: 0.05
+    m_CullingMatrixOverride:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    m_UseCullingMatrixOverride: 0
+  m_Cookie: {fileID: 0}
+  m_DrawHalo: 0
+  m_Flare: {fileID: 0}
+  m_RenderMode: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingLayerMask: 1
+  m_Lightmapping: 4
+  m_LightShadowCasterMode: 0
+  m_AreaSize: {x: 1, y: 1}
+  m_BounceIntensity: 1
+  m_ColorTemperature: 6570
+  m_UseColorTemperature: 0
+  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_UseBoundingSphereOverride: 0
+  m_UseViewFrustumForShadowCasterCull: 1
+  m_ForceVisible: 0
+  m_ShadowRadius: 0
+  m_ShadowAngle: 0
+  m_LightUnit: 1
+  m_LuxAtDistance: 1
+  m_EnableSpotReflector: 1
+--- !u!1 &1868028207
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1868028208}
+  - component: {fileID: 1868028209}
+  m_Layer: 0
+  m_Name: Table Reflections
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1868028208
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1868028207}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.09, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1240524985}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!215 &1868028209
+ReflectionProbe:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1868028207}
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Type: 0
+  m_Mode: 2
+  m_RefreshMode: 0
+  m_TimeSlicingMode: 0
+  m_Resolution: 256
+  m_UpdateFrequency: 0
+  m_BoxSize: {x: 2.2, y: 0.84, z: 1.235}
+  m_BoxOffset: {x: 0, y: 0.29, z: 0}
+  m_NearClip: 0.05
+  m_FarClip: 12
+  m_ShadowDistance: 100
+  m_ClearFlags: 2
+  m_BackGroundColor: {r: 0, g: 0, b: 0, a: 1}
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IntensityMultiplier: 1
+  m_BlendDistance: 0
+  m_HDR: 1
+  m_BoxProjection: 1
+  m_RenderDynamicObjects: 0
+  m_UseOcclusionCulling: 1
+  m_Importance: 1
+  m_CustomBakedTexture: {fileID: 8900000, guid: a195fc82e02a36b4e8f4232d9d6f9678, type: 3}
+--- !u!1 &1914344733
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1914344734}
+  m_Layer: 0
+  m_Name: Snooker
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &1914344734
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1914344733}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 112705093}
+  - {fileID: 1490329543}
+  - {fileID: 36828886}
+  - {fileID: 872993975}
+  m_Father: {fileID: 1442305325}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1935873056
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1935873061}
+  - component: {fileID: 1935873057}
+  - component: {fileID: 1935873060}
+  - component: {fileID: 1935873059}
+  - component: {fileID: 1935873058}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -1538,13 +2528,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!20 &1963413470
+--- !u!20 &1935873057
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1963413469}
+  m_GameObject: {fileID: 1935873056}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
@@ -1589,19 +2579,19 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!114 &1963413471
+--- !u!114 &1935873058
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1963413469}
+  m_GameObject: {fileID: 1935873056}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 149600f0700cfb444b713508f1e815ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Billiards.Game::Billiards.Game.CameraRig
-  view: {fileID: 1963413470}
+  view: {fileID: 1935873057}
   topDownFieldOfView: 22
   framing:
     margin: 0.04
@@ -1612,10 +2602,12 @@ MonoBehaviour:
     distance: 0.65
     cueBallScreenHeight: 0.42
     elevation: 19
+    aboveCue: 9
     minElevation: 12
     maxElevation: 50
   watchFieldOfView: 45
   watchPitch: 25
+  roomHalfSize: {x: 4.4, y: 2.55}
   menu:
     lookAt: {x: 0.1, y: 0, z: 0.28}
     distance: 1.5
@@ -1629,23 +2621,24 @@ MonoBehaviour:
   kickStrength: 0.012
   kickDamping: 12
   hiddenFromTopDown:
-  - {fileID: 1720412631}
+  - {fileID: 1054362181}
+  - {fileID: 1490329542}
   hideAboveHeight: 0.75
---- !u!81 &1963413472
+--- !u!81 &1935873059
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1963413469}
+  m_GameObject: {fileID: 1935873056}
   m_Enabled: 1
---- !u!114 &1963413473
+--- !u!114 &1935873060
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1963413469}
+  m_GameObject: {fileID: 1935873056}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
@@ -1683,22 +2676,22 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
---- !u!4 &1963413474
+--- !u!4 &1935873061
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1963413469}
+  m_GameObject: {fileID: 1935873056}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 4.296333, z: 0.01656224}
+  m_LocalPosition: {x: 0, y: 4.2963324, z: 0.016562238}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1986624721
+--- !u!1 &1954619536
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1706,9 +2699,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1986624722}
-  - component: {fileID: 1986624724}
-  - component: {fileID: 1986624723}
+  - component: {fileID: 1954619537}
+  - component: {fileID: 1954619539}
+  - component: {fileID: 1954619538}
   m_Layer: 0
   m_Name: Shade Light
   m_TagString: Untagged
@@ -1716,28 +2709,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1986624722
+--- !u!4 &1954619537
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1986624721}
+  m_GameObject: {fileID: 1954619536}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0.78, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1814520624}
+  m_Father: {fileID: 995049853}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1986624723
+--- !u!114 &1954619538
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1986624721}
+  m_GameObject: {fileID: 1954619536}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
@@ -1760,13 +2753,13 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
---- !u!108 &1986624724
+--- !u!108 &1954619539
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1986624721}
+  m_GameObject: {fileID: 1954619536}
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 0
@@ -1825,7 +2818,7 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!1 &2131912363
+--- !u!1 &2120864358
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1833,71 +2826,85 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2131912364}
-  - component: {fileID: 2131912365}
+  - component: {fileID: 2120864360}
+  - component: {fileID: 2120864361}
+  - component: {fileID: 2120864359}
   m_Layer: 0
-  m_Name: Balls
+  m_Name: Game
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &2131912364
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2131912363}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 424428899}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2131912365
+--- !u!114 &2120864359
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2131912363}
+  m_GameObject: {fileID: 2120864358}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 32e403e6fb394b244a6382d7537c1556, type: 3}
+  m_Script: {fileID: 11500000, guid: d44fc781359506a45b76b5d3d95f8f39, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Billiards.Game::Billiards.Game.BallViews
-  ballPrefab: {fileID: 4153457056323550673, guid: 622fffdfea9814d4e997691d3b643cc1, type: 3}
-  materials:
-  - {fileID: 2100000, guid: bd10a840e7966834d8bda7704e9bff65, type: 2}
-  - {fileID: 2100000, guid: 3d8bfbd742eacdc4db0bf814471fbea1, type: 2}
-  - {fileID: 2100000, guid: d471e20883b9711438dab600c1045d15, type: 2}
-  - {fileID: 2100000, guid: 1a72b658f33c4764e84c079fe31b2d3e, type: 2}
-  - {fileID: 2100000, guid: 89d885b6b7653aa4caf63b9615bcc74a, type: 2}
-  - {fileID: 2100000, guid: c30cc6326a4d34b4db8b4a894f412d10, type: 2}
-  - {fileID: 2100000, guid: a134c429bb428c64198b6992f73bb825, type: 2}
-  - {fileID: 2100000, guid: d88056fa3f299a942a05e89573885853, type: 2}
-  - {fileID: 2100000, guid: 61091880f64180b4bb4c99f468d7fdfa, type: 2}
-  - {fileID: 2100000, guid: 5d9b3f0b9c038184aa277d5daa80556c, type: 2}
-  - {fileID: 2100000, guid: 8728def21b075db418e1f0ef47059660, type: 2}
-  - {fileID: 2100000, guid: 9e0bba44f49f1a5459ca4c9f85fd57cc, type: 2}
-  - {fileID: 2100000, guid: 39ca984feefb3ad41addffa1bf564dcd, type: 2}
-  - {fileID: 2100000, guid: 729ad0df1584c824d91b2ee3c7d73261, type: 2}
-  - {fileID: 2100000, guid: f9ea70892c355884287f65a16de894ee, type: 2}
-  - {fileID: 2100000, guid: fa33ec2d33e6b1a4fbbd3056dc1318c6, type: 2}
+  m_EditorClassIdentifier: Billiards.Game::Billiards.Game.GameController
+  physics: {fileID: 11400000, guid: 4aa1ec8b9b7f9ec488996052c8d02dd1, type: 2}
+  cameraRig: {fileID: 1935873058}
+  shotInput: {fileID: 2120864361}
+  cueBallPlacement: {fileID: 1750746836}
+  ballViews: {fileID: 585728742}
+  cueView: {fileID: 68900062}
+  aimGuide: {fileID: 345733255}
+  callMarker: {fileID: 1395865923}
+  useFixedSeed: 0
+  fixedSeed: 1
+--- !u!4 &2120864360
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2120864358}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1750746835}
+  - {fileID: 585728741}
+  - {fileID: 345733254}
+  - {fileID: 1395865924}
+  - {fileID: 68900060}
+  - {fileID: 1749940479}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2120864361
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2120864358}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19a5a337fd144974b8f42e5b8891cd2d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Billiards.Game::Billiards.Game.ShotInput
+  cameraRig: {fileID: 1935873058}
+  fullPowerPull: 0.28
+  cancelBelow: 0.03
+  fineAimScale: 0.1
+  catchUpTravel: 0.1
+  sightsSensitivity: 0.06
+  spinSpeed: 1.2
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 978973114}
-  - {fileID: 1720412630}
-  - {fileID: 1814520624}
-  - {fileID: 1653973075}
-  - {fileID: 420059489}
-  - {fileID: 122208690}
-  - {fileID: 1963413474}
-  - {fileID: 424428899}
-  - {fileID: 44273551}
-  - {fileID: 1583854304}
+  - {fileID: 1739027344}
+  - {fileID: 1442305325}
+  - {fileID: 1935873061}
+  - {fileID: 2120864360}
+  - {fileID: 278159081}
+  - {fileID: 614616275}

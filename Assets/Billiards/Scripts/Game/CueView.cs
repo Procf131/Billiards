@@ -31,13 +31,14 @@ namespace Billiards.Game
         private float strikeStartGap;
         private float strikeTime;
 
-        public void Aim(Vector2 cueBallPosition, CueStrike strike, float power01)
+        /// <param name="cueElevation">Angle to show. Strike.Elevation only holds the part that affects the ball.</param>
+        public void Aim(Vector2 cueBallPosition, CueStrike strike, float cueElevation, float power01)
         {
             gameObject.SetActive(true);
             cueBall = cueBallPosition;
             direction = strike.Direction;
             spin = strike.TipOffset;
-            elevation = Mathf.Max(strike.Elevation, elevation - lowerSpeed * Time.deltaTime);
+            elevation = Mathf.Max(cueElevation, elevation - lowerSpeed * Time.deltaTime);
             strikeStartGap = Mathf.Lerp(restGap, fullPowerGap, power01);
             strikeTime = 0f;
             SetGap(strikeStartGap);

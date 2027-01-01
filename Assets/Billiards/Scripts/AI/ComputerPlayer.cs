@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using System.Diagnostics;
 using Billiards.Core;
 using Billiards.Game;
 using UnityEngine;
@@ -15,7 +14,8 @@ namespace Billiards.AI
     public sealed class ComputerPlayer : MonoBehaviour
     {
         [SerializeField] private GameController controller;
-        [SerializeField] private ComputerDifficulty difficulty = ComputerDifficulty.Default;
+        [SerializeField] private ComputerDifficulty poolDifficulty = ComputerDifficulty.Default;
+        [SerializeField] private ComputerDifficulty snookerDifficulty = ComputerDifficulty.Snooker;
         [Tooltip("Same seed = same series of mistakes. 0 = different every game.")]
         [SerializeField] private int mistakeSeed;
 
@@ -32,9 +32,13 @@ namespace Billiards.AI
         private readonly BallState[] table = new BallState[BallSet.Count];
         private System.Random random;
 
+        private ComputerDifficulty Difficulty =>
+            controller.Settings.Mode == GameMode.Snooker ? snookerDifficulty : poolDifficulty;
+
         private void Awake()
         {
             random = new System.Random(mistakeSeed != 0 ? mistakeSeed : Environment.TickCount);
+            controller.TrickSpotter = new TrickCoach(controller, this);
         }
 
         private void OnEnable()
@@ -67,14 +71,12 @@ namespace Billiards.AI
             yield return Animate(choiceSeconds, progress => { });
             if (IsInterrupted() || controller.Stage != TurnStage.Choosing) yield break;
 
-            controller.Choose(ShotPlanner.Choose(controller.CloneRules(), table, difficulty.AimErrorDegrees));
+            controller.Choose(ShotPlanner.Choose(controller.CloneRules(), table, Difficulty.AimErrorDegrees));
         }
 
         private IEnumerator TakeShot(bool ballInHand)
         {
-            var situation = new Situation(table, controller.CloneRules(), controller.Physics,
-                controller.SpeedForPower, ballInHand, controller.Settings.RealisticCue);
-            var planner = new ShotPlanner(situation, difficulty);
+            var planner = new ShotPlanner(LookAt(controller, table, ballInHand), Difficulty);
             yield return Think(planner.Think());
             if (IsInterrupted()) yield break;
 
@@ -89,10 +91,9 @@ namespace Billiards.AI
                 }
             }
 
-            shot = difficulty.AddError(shot, random);
+            shot = Difficulty.AddError(shot, random);
             controller.SetCall(shot.Call);
             controller.Bridge = shot.Stance.Bridge;
-            controller.Spin = shot.TipOffset;
             yield return Aim(shot);
             if (IsInterrupted()) yield break;
 
@@ -107,22 +108,11 @@ namespace Billiards.AI
             {
                 if (!controller.Paused)
                 {
-                    if (!RunFor(thinking, thinkMillisecondsPerFrame)) yield break;
+                    if (!FrameBudget.Run(thinking, thinkMillisecondsPerFrame)) yield break;
                     elapsed += Time.deltaTime;
                 }
                 yield return null;
             }
-        }
-
-        /// <summary>Returns false once the work is finished.</summary>
-        private static bool RunFor(IEnumerator work, float milliseconds)
-        {
-            Stopwatch watch = Stopwatch.StartNew();
-            while (watch.Elapsed.TotalMilliseconds < milliseconds)
-            {
-                if (!work.MoveNext()) return false;
-            }
-            return true;
         }
 
         private IEnumerator Aim(ShotCandidate shot)
@@ -135,6 +125,9 @@ namespace Billiards.AI
                 float turned = turn * Mathf.SmoothStep(0f, 1f, progress);
                 controller.PreviewAim(ShotGeometry.Rotate(from, turned), 0f);
             });
+
+            // Not earlier: the game trims the spin to what is possible in the direction the cue points in.
+            controller.Spin = shot.TipOffset;
             yield return Animate(pullBackSeconds, progress => controller.PreviewAim(shot.Direction, shot.Power01 * progress));
         }
 
@@ -151,6 +144,13 @@ namespace Billiards.AI
                 }
                 yield return null;
             }
+        }
+
+        internal static Situation LookAt(GameController controller, BallState[] balls, bool ballInHand)
+        {
+            // The game judges every stance with the hand picked in the options, so plan with the same one.
+            return new Situation(balls, controller.CloneRules(), controller.Physics, controller.SpeedForPower,
+                ballInHand, controller.Settings.RealisticCue, !PlayerOptions.LeftHanded);
         }
 
         private void PlaceAnywhere()

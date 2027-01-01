@@ -8,10 +8,10 @@ namespace Billiards.Presentation
     public static class HudText
     {
         // Same order as TableGeometry.Pockets, as seen from above.
-        private static readonly string[] PocketNames =
+        private static readonly string[] CalledPockets =
         {
-            "top left corner", "top middle", "top right corner",
-            "bottom right corner", "bottom middle", "bottom left corner"
+            "Called: top left corner", "Called: top middle", "Called: top right corner",
+            "Called: bottom right corner", "Called: bottom middle", "Called: bottom left corner"
         };
 
         /// <summary>Returns ready-made strings only: this runs every frame while spin keys are held.</summary>
@@ -23,7 +23,7 @@ namespace Billiards.Presentation
                 case TurnStage.Choosing: return player.Deciding;
                 case TurnStage.PlacingCueBall: return player.PlacingCueBall;
                 case TurnStage.Simulating: return "Balls are rolling";
-                case TurnStage.RackOver: return "Rack over";
+                case TurnStage.RackOver: return match.Mode == GameMode.Snooker ? "Frame over" : "Rack over";
                 case TurnStage.MatchOver: return "Match over";
                 case TurnStage.Menu: return "";
             }
@@ -52,20 +52,49 @@ namespace Billiards.Presentation
             {
                 parts.Add(DescribeFoul(result.Foul));
                 if (IsOnTwoFouls(afterShot, result.Shooter)) parts.Add(shooter.IsOnTwoFouls);
+                if (result.PenaltyPoints > 0)
+                {
+                    PlayerLines opponent = PlayerLines.Of(1 - result.Shooter, versusComputer);
+                    parts.Add($"{opponent.GetsPoints} {result.PenaltyPoints} points.");
+                }
+                if (afterShot.FreeBall) parts.Add("Free ball!");
             }
             else if (result.WasPushOut) parts.Add(shooter.PushedOut + ".");
             else if (result.MissedCall) parts.Add("Not the called shot, the turn passes.");
 
             if (result.GroupsJustAssigned) parts.Add(DescribeGroup(shooter, afterShot.GroupOf(result.Shooter)));
-            if (System.Array.IndexOf(result.Respots, BallSet.Eight) >= 0) parts.Add("Eight ball respotted.");
-            else if (System.Array.IndexOf(result.Respots, BallSet.Nine) >= 0) parts.Add("Nine ball respotted.");
 
+            if (afterShot.TouchingBall >= 0) parts.Add("Touching ball: you may play away from it.");
+
+            // In snooker colours come back all the time, that is no news.
+            if (afterShot.Mode != GameMode.Snooker) AddRespots(result.Respots, parts);
             return string.Join(" ", parts);
         }
 
-        /// <summary>Why the current player has to choose something before the next shot.</summary>
-        public static (string title, string explanation) ChoiceReason(TurnResult lastResult, bool versusComputer)
+        public static string DescribeRefusal(ShotRefusal refusal)
         {
+            return refusal == ShotRefusal.PocketNotCalled ? "Call a pocket first." : "Not possible right now.";
+        }
+
+        /// <summary>"Player 1 leads tonight 3 : 1": matches since the program was started.</summary>
+        public static string Tally(int wonByFirst, int wonBySecond, bool versusComputer)
+        {
+            if (wonByFirst == wonBySecond) return $"Tonight it is {wonByFirst} : {wonBySecond}";
+
+            int leader = wonByFirst > wonBySecond ? 0 : 1;
+            int more = System.Math.Max(wonByFirst, wonBySecond);
+            int fewer = System.Math.Min(wonByFirst, wonBySecond);
+            return $"{PlayerLines.Of(leader, versusComputer).LeadsTonight} {more} : {fewer}";
+        }
+
+        /// <summary>Why the current player has to choose something before the next shot.</summary>
+        public static (string title, string explanation) ChoiceReason(
+            MatchSnapshot match, TurnResult lastResult, bool versusComputer)
+        {
+            if (match.Mode == GameMode.Snooker)
+            {
+                return ("After a foul", "Play from where the balls lie, or make your opponent play again.");
+            }
             if (lastResult.WasPushOut)
             {
                 string title = PlayerLines.Of(lastResult.Shooter, versusComputer).PushedOut;
@@ -91,21 +120,27 @@ namespace Billiards.Presentation
                 case RackEnd.EightBallWrongPocket: return loser + " sank the eight ball in the wrong pocket.";
                 case RackEnd.FoulOnEightBall: return loser + " fouled while sinking the eight ball.";
                 case RackEnd.ThreeFouls: return loser + " fouled three times in a row.";
+                case RackEnd.MorePoints: return $"{match.PointsOf(match.Winner)} points to {match.PointsOf(1 - match.Winner)}.";
                 default: return "";
             }
         }
 
         public static bool HasCall(ShotCall call)
         {
-            return call.Safety || (call.BallId > 0 && call.PocketIndex >= 0);
+            return call.Safety || call.PocketIndex >= 0;
         }
 
         /// <summary>The announced shot, or how to announce one.</summary>
         public static string DescribeCall(ShotCall call)
         {
-            if (!HasCall(call)) return "Aim a ball at a pocket to call it";
-            if (call.Safety) return "Safety";
-            return call.BallId + " ball, " + PocketNames[call.PocketIndex];
+            if (!HasCall(call)) return "Call a pocket";
+            return call.Safety ? "Called: safety" : CalledPockets[call.PocketIndex];
+        }
+
+        private static void AddRespots(int[] respots, List<string> parts)
+        {
+            if (System.Array.IndexOf(respots, BallSet.Eight) >= 0) parts.Add("Eight ball respotted.");
+            else if (System.Array.IndexOf(respots, BallSet.Nine) >= 0) parts.Add("Nine ball respotted.");
         }
 
         private static string DescribeGroup(PlayerLines player, BallGroup group)
@@ -122,6 +157,8 @@ namespace Billiards.Presentation
                 case Foul.WrongBallFirst: return "Foul: wrong ball hit first.";
                 case Foul.NoCushionAfterContact: return "Foul: no ball reached a cushion.";
                 case Foul.PlayedBehindHeadString: return "Foul: a ball past the line must be hit first.";
+                case Foul.WrongBallPotted: return "Foul: a ball dropped that was not on.";
+                case Foul.SnookeredByFreeBall: return "Foul: snookered behind the free ball.";
                 case Foul.IllegalBreak: return "Illegal break: too few balls reached a cushion.";
                 default: return "Foul.";
             }

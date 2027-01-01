@@ -79,17 +79,21 @@ namespace Billiards.EditorTools
         }
 
         // Slopes down from the rail to a narrow round nose, exactly at the collision edge, then cuts back below it.
-        private static Edge[] Profile() => new[]
+        private static Edge[] Profile()
         {
-            new Edge(BaseDepth, 0f, FaceNormal),
-            new Edge(0.0018f, 0.0325f, FaceNormal),
-            new Edge(0.0003f, 0.0348f, new Vector2(0.95f, -0.3f)),
-            new Edge(0f, Table.Spec.CushionHeight, new Vector2(1f, 0.1f)),
-            new Edge(0.001f, 0.0377f, new Vector2(0.8f, 0.6f)),
-            new Edge(0.0032f, 0.0391f, new Vector2(0.35f, 0.94f)),
-            new Edge(0.008f, 0.0402f, new Vector2(0.17f, 1f)),
-            new Edge(Table.Spec.CushionDepth, 0.0475f, new Vector2(0.17f, 1f))
-        };
+            float nose = Table.Spec.CushionHeight;
+            return new[]
+            {
+                new Edge(BaseDepth, 0f, FaceNormal),
+                new Edge(0.0018f, nose - 0.0035f, FaceNormal),
+                new Edge(0.0003f, nose - 0.0012f, new Vector2(0.95f, -0.3f)),
+                new Edge(0f, nose, new Vector2(1f, 0.1f)),
+                new Edge(0.001f, nose + 0.0017f, new Vector2(0.8f, 0.6f)),
+                new Edge(0.0032f, nose + 0.0031f, new Vector2(0.35f, 0.94f)),
+                new Edge(0.008f, nose + 0.0042f, new Vector2(0.17f, 1f)),
+                new Edge(Table.Spec.CushionDepth, 0.0475f, new Vector2(0.17f, 1f))
+            };
+        }
 
         /// <summary>From this edge on, the profile runs over the top and depth only increases.</summary>
         private const int FirstTopEdge = 7;

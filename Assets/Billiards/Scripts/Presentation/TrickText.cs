@@ -64,7 +64,7 @@ namespace Billiards.Presentation
         public static string NextReward(int streak)
         {
             int next = StreakRewards.NextAfter(streak);
-            return next == 0 ? "" : $"{next}: {ShortNameOf(StreakRewards.At(next).Value).ToLowerInvariant()}";
+            return next == 0 ? "" : $"Next: {ShortNameOf(StreakRewards.At(next).Value).ToLowerInvariant()}";
         }
 
         public static string FreeHelp(Perk perk)

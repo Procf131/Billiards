@@ -14,8 +14,7 @@ namespace Billiards.EditorTools
         private const float OuterBevel = 0.014f;
         private const float ArcStep = 9f;
 
-        /// <summary>A casting stands proud of the wood on every side and starts with a small chamfer.</summary>
-        private const float CastingRise = 0.0012f;
+        /// <summary>A casting starts with a small chamfer.</summary>
         private const float CastingChamfer = 0.003f;
 
         /// <summary>A point on the outer outline of the table seen from above, and the direction out of the table.</summary>
@@ -103,7 +102,13 @@ namespace Billiards.EditorTools
         private static float CornerCut => Table.Spec.CornerPocketRadius + PocketArt.RailCutMargin;
         private static float SideCut => Table.Spec.SidePocketRadius + PocketArt.RailCutMargin;
         private static Vector2 SidePocket => new Vector2(0f, Table.Spec.HalfWidth + Table.Spec.SidePocketOffset);
-        private Vector2 CastingUv => TrimSheet.Uv(style.Corner, 0.5f, 0.5f);
+
+        /// <summary>Edges that face diagonally upwards get the lighter end of the colour band, as if worn and lit.</summary>
+        private Vector2 CastingUv(Vector3 normal)
+        {
+            normal.Normalize();
+            return TrimSheet.Uv(style.Corner, 0.5f, 2f * normal.y * new Vector2(normal.x, normal.z).magnitude);
+        }
 
         public static void AddRails(MeshBuilder builder, TableStyle style)
         {
@@ -191,7 +196,7 @@ namespace Billiards.EditorTools
             AddInnerEdge(side * CastingTopStart, side * (cornerPocket.x - CornerCut * 0.9f), true);
             AddCastingChamfer(side);
 
-            float edge = inner - CastingRise;
+            float edge = inner - style.CornerRise;
             var outline = new List<Vector2> { new Vector2(CastingTopStart, edge) };
             foreach (OutlinePoint point in CornerOutline(1f)) outline.Add(point.Position - point.Outward * OuterBevel);
             AddArc(outline, cornerPocket, CornerCut, 45f, 180f - PocketEdgeAngle(cornerPocket, CornerCut, edge));
@@ -214,9 +219,10 @@ namespace Billiards.EditorTools
             builder.AddGrid(section.Count, 2, (row, column) =>
             {
                 Vector2 normal = section[row].normal.normalized;
-                Vector2 point = section[row].point + normal * (column * CastingRise);
+                Vector2 point = section[row].point + normal * (column * style.CornerRise);
                 float x = side * (castingStart + column * CastingChamfer);
-                return new MeshVertex(new Vector3(x, point.y, point.x), new Vector3(-side, normal.y, normal.x), CastingUv);
+                var slope = new Vector3(-side, normal.y, normal.x);
+                return new MeshVertex(new Vector3(x, point.y, point.x), slope, CastingUv(slope));
             });
         }
 
@@ -243,7 +249,7 @@ namespace Billiards.EditorTools
         /// <summary>The visible step between the cushions and the top of the rail.</summary>
         private void AddInnerEdge(float fromX, float toX, bool isCasting)
         {
-            float top = TableArt.RailHeight + (isCasting ? CastingRise : 0f);
+            float top = TableArt.RailHeight + (isCasting ? style.CornerRise : 0f);
             builder.AddGrid(2, 2, (row, column) =>
             {
                 float height = row == 0 ? 0.03f : top;
@@ -253,7 +259,7 @@ namespace Billiards.EditorTools
 
         private MeshVertex Vertex(Vector3 position, Vector3 normal, float acrossGrain, bool isCasting)
         {
-            if (isCasting) return new MeshVertex(position + normal.normalized * CastingRise, normal, CastingUv);
+            if (isCasting) return new MeshVertex(position + normal.normalized * style.CornerRise, normal, CastingUv(normal));
             return new MeshVertex(position, normal, SurfaceTextures.WoodUv(position.x + grainOffset, acrossGrain + grainOffset));
         }
 

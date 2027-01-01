@@ -17,7 +17,7 @@ namespace Billiards.EditorTools
             pool.SetActive(false); // or it would show up in the reflections of the other one
 
             GameObject snooker = Build("Snooker", "Table_Snooker", "Room_Snooker", out GameObject snookerOverhead);
-            LightingBuilder.AddLamp(snooker, new[] { -1.2f, -0.4f, 0.4f, 1.2f }, 0.95f);
+            LightingBuilder.AddLamp(snooker, new[] { -1.4f, -0.5f, 0.5f, 1.4f }, 1.05f);
             ReflectionBuilder.AddTo(snooker, TableSpec.Snooker);
             snooker.SetActive(false);
             pool.SetActive(true);

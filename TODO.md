@@ -9,12 +9,14 @@ Roughly in the order that makes sense: each step uses what the one before it bui
       when somebody drops out. Unity Relay and Lobby are free at this size but need the project linked to a Unity account.
 
 ## 2. Trick shot challenges
-- [x] Levels with a goal and three stars, alone.
+- [x] 15 levels with a goal and three stars, alone. `Tests/AI/ChallengeTests.cs` replays a solution of each one, so a physics change
+      that makes a level impossible fails a test.
 - [ ] Against each other: the same level, whoever needs fewer shots.
 - [ ] A level editor: place the balls in the game, play the shot once, and it becomes a level.
 
 ## 3. Wild balls
 - [x] Six special balls in every rack: bomb, iron, magnet, ghost, rubber (House rules > Wild balls).
+- [ ] The computer plays wild balls by simulating them, but it never uses them on purpose, for example a bomb to open a cluster.
 - [ ] More kinds: golden (worth double), splitter (becomes two), swapper (trades places with the white). They need the rules to know
       about them; the first five did not.
 - [ ] Table events between racks: bigger pockets, tilted table, slow cloth, one pocket closed.
@@ -45,3 +47,12 @@ Roughly in the order that makes sense: each step uses what the one before it bui
 
 ## Known limits of the physics
 - [ ] Push shots where the tip stays on the ball.
+- [ ] Realistic cueing, full power across an empty table: the cue ball hops over the far rail in about one of four shots. Breaks are
+      not affected (0 of 144).
+
+## Known limits of the picture
+- [ ] The bridge hand is the heaviest model (95,000 triangles, five poses). `Cell` in `Editor/Models/HandArt.cs` makes it lighter.
+- [ ] Bar stools and lamps in the background are very simple shapes.
+
+## Code
+- [ ] `GameController` has about 520 lines. The next thing to move out is buying help and the trick cards.

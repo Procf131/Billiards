@@ -235,6 +235,9 @@ namespace Billiards.Rules
 
         private static ChallengeLevel ThreeInOne()
         {
+            // In this and the next two levels the cue ball lies near the cushion on purpose: the cue has to go over the
+            // rail, so the cue ball hops. From further away it bounces straight back into the middle pocket.
+
             // From here the three pockets lie just over 60 degrees apart, so three balls fit around the one in the middle.
             var middle = new Vector2(0f, -0.055f);
             return new ChallengeLevel
@@ -282,13 +285,13 @@ namespace Billiards.Rules
 
         private static ChallengeLevel OneShotClear()
         {
-            // Found by simulation. The black ball in the middle goes as well: with some follow in the cue ball it
-            // gets pushed after the others into the middle pocket. Same colours left and right.
+            // Found by simulation. Hit hard enough, the black ball in the middle follows the others into the middle
+            // pocket. Same colours left and right.
             var middle = new Vector2(0f, 0.01f);
             return new ChallengeLevel
             {
                 Name = "The peacock",
-                Hint = "Nine balls, one shot. Straight up the middle, three quarters of full power, a little above the centre.",
+                Hint = "Nine balls, one shot. Straight up the middle, as hard as it goes.",
                 Way = "with the whole table cleared at once",
                 IsSecret = true,
                 Balls =

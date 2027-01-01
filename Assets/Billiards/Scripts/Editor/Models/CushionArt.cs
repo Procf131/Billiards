@@ -11,8 +11,12 @@ namespace Billiards.EditorTools
     /// </summary>
     public sealed class CushionArt
     {
-        /// <summary>How far behind the edge of the hole the cut-off corner lies.</summary>
-        private const float CutClearance = 0.004f;
+        /// <summary>The cushion ends this far behind the edge of a hole, and the facing reaches this far past it.</summary>
+        private const float HoleClearance = 0.0006f;
+        private const float FacingOverlap = 0.01f;
+
+        /// <summary>Number of steps in which the cut-off corner follows the round hole.</summary>
+        private const int CutSteps = 5;
 
         private const float BaseDepth = 0.013f;
         private const float SeamHeight = 0.0025f;
@@ -22,6 +26,9 @@ namespace Billiards.EditorTools
         /// really does, so the lamp only grazes it: the face stays clearly darker than the top, but not black.
         /// </summary>
         private static readonly Vector2 FaceNormal = new Vector2(0.9f, -0.44f);
+
+        /// <summary>The facings lean the other way: from above two of them per corner can be seen, and would look like slits.</summary>
+        private static readonly Vector2 FacingNormal = new Vector2(0.65f, 0.76f);
 
         /// <summary>One edge along the cushion: depth from nose (0) to back (1), height, normal (towards play, up).</summary>
         private readonly struct Edge
@@ -43,7 +50,9 @@ namespace Billiards.EditorTools
         {
             private readonly Vector2 nose;
             private readonly Vector2 back;
-            private readonly Vector2 cutBack;
+            private readonly Vector2 towardsMiddle;
+            private readonly Vector2 hole;
+            private readonly float holeRadius;
 
             /// <summary>Depth at which the facing reaches the hole.</summary>
             public readonly float CutDepth;
@@ -52,14 +61,17 @@ namespace Billiards.EditorTools
             {
                 this.nose = nose;
                 this.back = back;
+                this.towardsMiddle = towardsMiddle;
+                hole = Vector2.zero;
+                holeRadius = 0f;
                 CutDepth = 1f;
-                cutBack = back;
                 foreach (Pocket pocket in Table.Geometry.Pockets)
                 {
                     float length = PocketArt.FacingLength(nose, back, pocket);
                     if (length >= 1f) continue;
                     CutDepth = length;
-                    while ((cutBack - pocket.Center).magnitude < pocket.Radius + CutClearance) cutBack += towardsMiddle * 0.0005f;
+                    hole = pocket.Center;
+                    holeRadius = pocket.Radius + HoleClearance;
                 }
             }
 
@@ -71,10 +83,19 @@ namespace Billiards.EditorTools
                 return Vector2.Dot(normal, direction) < 0f ? -normal : normal;
             }
 
+            public Vector2 OnFacing(float depth) => Vector2.LerpUnclamped(nose, back, depth);
+
+            /// <summary>End of the cushion at a depth: on the facing, or further back where that would hang over the hole.</summary>
             public Vector2 PointAt(float depth)
             {
-                if (depth <= CutDepth) return Vector2.Lerp(nose, back, depth);
-                return Vector2.Lerp(Vector2.Lerp(nose, back, CutDepth), cutBack, (depth - CutDepth) / (1f - CutDepth));
+                Vector2 point = OnFacing(depth);
+                if (depth <= CutDepth) return point;
+
+                // Along the cushion to where the line leaves the circle of the hole.
+                Vector2 fromHole = point - hole;
+                float halfB = Vector2.Dot(fromHole, towardsMiddle);
+                float c = fromHole.sqrMagnitude - holeRadius * holeRadius;
+                return c < 0f ? point + towardsMiddle * (Mathf.Sqrt(halfB * halfB - c) - halfB) : point;
             }
         }
 
@@ -95,6 +116,16 @@ namespace Billiards.EditorTools
             };
         }
 
+        /// <summary>Height of the sloping top at a distance behind the nose, in metres.</summary>
+        public static float TopHeight(float metresBehindNose)
+        {
+            Edge[] profile = Profile();
+            Edge front = profile[profile.Length - 2];
+            Edge rear = profile[profile.Length - 1];
+            return Mathf.Lerp(front.Height, rear.Height,
+                Mathf.InverseLerp(front.Depth, rear.Depth, metresBehindNose / Table.Spec.CushionDepth));
+        }
+
         /// <summary>From this edge on, the profile runs over the top and depth only increases.</summary>
         private const int FirstTopEdge = 7;
 
@@ -112,8 +143,8 @@ namespace Billiards.EditorTools
             start = new End(shape.NoseStart, shape.BackStart, along);
             end = new End(shape.NoseEnd, shape.BackEnd, -along);
 
-            AddEdgeAtDepth(start.CutDepth);
-            AddEdgeAtDepth(end.CutDepth);
+            AddCutEdges(start.CutDepth);
+            AddCutEdges(end.CutDepth);
         }
 
         public static void AddCushion(MeshBuilder builder, CushionShape shape)
@@ -127,11 +158,14 @@ namespace Billiards.EditorTools
             builder.UseSubmesh(TableArt.MatteSubmesh);
             float baseDepth = BaseDepth / Table.Spec.CushionDepth;
             AddSeam(builder, cushion.start.PointAt(baseDepth), cushion.end.PointAt(baseDepth), cushion.towardsPlay);
-            cushion.AddFacingSeam(builder, cushion.start, -cushion.along);
-            cushion.AddFacingSeam(builder, cushion.end, cushion.along);
         }
 
-        // A cut starts in the middle of the flat top, so the sweep needs an extra edge there.
+        // A cut starts in the middle of the top and is round, so the sweep needs extra edges there.
+        private void AddCutEdges(float cutDepth)
+        {
+            for (int i = 0; i < CutSteps; i++) AddEdgeAtDepth(Mathf.Lerp(cutDepth, 1f, i / (float)CutSteps));
+        }
+
         private void AddEdgeAtDepth(float depth)
         {
             int next = edges.FindIndex(FirstTopEdge, edge => edge.Depth >= depth - 0.0001f);
@@ -159,27 +193,24 @@ namespace Billiards.EditorTools
 
         private void AddFacing(MeshBuilder builder, End side, Vector2 outwards)
         {
-            Vector3 normal = TableSpace.ToWorld(side.NormalTowards(outwards) * FaceNormal.x, FaceNormal.y);
+            Vector3 normal = TableSpace.ToWorld(side.NormalTowards(outwards) * FacingNormal.x, FacingNormal.y);
 
             var outline = new List<MeshVertex>();
             foreach (Edge edge in edges)
             {
                 if (edge.Depth <= side.CutDepth + 0.0001f) AddCorner(edge.Depth, edge.Height);
             }
-            AddCorner(side.CutDepth, 0f);
+
+            // A little further than the edge of the hole, so that no light shines through beside the liner.
+            AddCorner(side.CutDepth + FacingOverlap, outline[outline.Count - 1].Position.y);
+            AddCorner(side.CutDepth + FacingOverlap, 0f);
             builder.AddPolygon(outline.ToArray());
 
             void AddCorner(float depth, float height)
             {
-                Vector2 point = side.PointAt(depth);
+                Vector2 point = side.OnFacing(depth);
                 outline.Add(Vertex(TableSpace.ToWorld(point, height), normal, Vector2.Dot(point, side.Facing), height));
             }
-        }
-
-        private void AddFacingSeam(MeshBuilder builder, End side, Vector2 outwards)
-        {
-            Vector2 atNose = side.PointAt(BaseDepth / Table.Spec.CushionDepth);
-            AddSeam(builder, atNose, side.PointAt(side.CutDepth), side.NormalTowards(outwards));
         }
 
         /// <summary>The thin dark line where a cushion meets the bed.</summary>

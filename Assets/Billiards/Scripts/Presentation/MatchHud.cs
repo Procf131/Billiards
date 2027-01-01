@@ -65,6 +65,7 @@ namespace Billiards.Presentation
 
             statusLabel.text = HudText.Status(game.Stage, match, settings.ComputerPlaysPlayer2);
             statusLabel.EnableInClassList("status--warning", IsLastWarning(match));
+            statusLabel.EnableInClassList("hidden", statusLabel.text.Length == 0);
         }
 
         private bool IsLastWarning(MatchSnapshot match)

@@ -187,6 +187,7 @@ namespace Billiards.Game
             shooter.BeginTurn(session);
             shooter.Changed += NotifyStateChanged;
             shooter.Refused += reason => ShotRefused?.Invoke(reason);
+            Tricks.FoundNothing += () => Perks.Refund(Match.CurrentPlayer, Perk.TrickPlay);
 
             shotRunner = new ShotRunner(cueView, ballViews, cameraRig);
             shotRunner.SimulationEvent += simEvent => SimulationEvent?.Invoke(simEvent);

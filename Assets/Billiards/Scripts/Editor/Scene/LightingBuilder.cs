@@ -70,7 +70,7 @@ namespace Billiards.EditorTools
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(0.30f, 0.30f, 0.32f);
             RenderSettings.ambientEquatorColor = new Color(0.33f, 0.34f, 0.34f);
-            RenderSettings.ambientGroundColor = new Color(0.42f, 0.60f, 0.58f);
+            RenderSettings.ambientGroundColor = new Color(0.62f, 0.74f, 0.72f);
             RenderSettings.fog = false;
         }
 
@@ -134,12 +134,13 @@ namespace Billiards.EditorTools
             }
         }
 
-        // The template's radius of 30 cm suits a street, not a table: it smears blotches over the balls.
+        // The template's radius of 30 cm suits a street, not a table. And it must stay weak: the lower half of every
+        // ball is close to the cloth and would turn dark and blotchy. Balls have their own contact shadow.
         private static void TuneAmbientOcclusion(ScriptableRendererFeature feature)
         {
             var settings = new SerializedObject(feature);
             settings.FindProperty("m_Settings.Radius").floatValue = 0.05f;
-            settings.FindProperty("m_Settings.Intensity").floatValue = 1.5f;
+            settings.FindProperty("m_Settings.Intensity").floatValue = 0.6f;
             settings.FindProperty("m_Settings.DirectLightingStrength").floatValue = 0.2f;
             settings.ApplyModifiedPropertiesWithoutUndo();
         }

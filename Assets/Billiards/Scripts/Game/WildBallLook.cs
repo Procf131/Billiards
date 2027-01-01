@@ -14,9 +14,9 @@ namespace Billiards.Game
         [SerializeField] private Renderer skin;
         [SerializeField] private Renderer clothGlow;
         [SerializeField, Range(0f, 1f)] private float skinOpacity = 0.95f;
-        [SerializeField, Range(0f, 1f)] private float clothOpacity = 0.75f;
+        [SerializeField, Range(0f, 1f)] private float clothOpacity = 0.45f;
         [Tooltip("A ghost is milky all over, not only at its edge.")]
-        [SerializeField, Range(0f, 1f)] private float ghostFill = 0.55f;
+        [SerializeField, Range(0f, 1f)] private float ghostFill = 0.28f;
 
         private MaterialPropertyBlock colors;
         private BallKind kind;

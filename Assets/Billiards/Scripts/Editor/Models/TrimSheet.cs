@@ -21,9 +21,9 @@ namespace Billiards.EditorTools
         LampGlow,
         NeonGlow,
         WallLampGlow,
-        Glove,
         GloveTrim,
-        Sleeve
+        GloveSeam,
+        GloveCuff
     }
 
     /// <summary>
@@ -52,9 +52,10 @@ namespace Billiards.EditorTools
             Color leather = Color.Lerp(Palette.PocketBlack, Palette.WoodDark, 0.3f);
             PaintBand(pixels, Swatch.PocketWall, leather, Color.black, 0f);
             PaintBand(pixels, Swatch.Leather, leather, leather, 0.35f, 0.15f);
-            Color bronze = Color.Lerp(Palette.PocketBlack, Palette.WoodDark, 0.25f);
-            PaintBand(pixels, Swatch.Casting, bronze, bronze, 0.66f);
-            PaintBand(pixels, Swatch.PocketPlate, Shade(Palette.Ivory, 0.8f), Shade(Palette.Ivory, 0.8f), 0.45f, 0.05f);
+            Color bronze = Color.Lerp(Color.Lerp(Palette.PocketBlack, Palette.Brass, 0.07f), Palette.Ivory, 0.13f);
+            PaintBand(pixels, Swatch.Casting, bronze, Shade(bronze, 1.7f), 0.66f);
+            Color tan = Color.Lerp(Palette.WoodDark, Palette.Ivory, 0.33f);
+            PaintBand(pixels, Swatch.PocketPlate, tan, Shade(tan, 1.35f), 0.45f, 0.05f);
             PaintBand(pixels, Swatch.Brass, Palette.Brass, Palette.Brass, 0.75f);
             PaintBand(pixels, Swatch.Ivory, Palette.Ivory, Palette.Ivory, 0.7f);
             Color line = Shade(Color.Lerp(Palette.ClothLine, Palette.Ivory, 0.5f), 0.8f); // pale enough for every cloth colour
@@ -68,10 +69,9 @@ namespace Billiards.EditorTools
             PaintBand(pixels, Swatch.LampGlow, Palette.LampLight, Palette.LampLight, 0f);
             PaintBand(pixels, Swatch.NeonGlow, Shade(Palette.Brass, 0.75f), Shade(Palette.Brass, 0.75f), 0f);
             PaintBand(pixels, Swatch.WallLampGlow, Shade(Palette.LampLight, 0.33f), Shade(Palette.LampLight, 0.2f), 0f);
-            PaintBand(pixels, Swatch.Glove, Shade(Palette.Room, 2.1f), Shade(Palette.Room, 2.1f), 0.35f);
             PaintBand(pixels, Swatch.GloveTrim, Palette.Cloth, Palette.Cloth, 0.2f);
-            Color sleeve = Color.Lerp(Palette.WoodDark, Palette.Room, 0.6f);
-            PaintBand(pixels, Swatch.Sleeve, sleeve, sleeve, 0f);
+            PaintBand(pixels, Swatch.GloveSeam, Shade(Palette.Room, 4.5f), Shade(Palette.Room, 4.5f), 0f);
+            PaintBand(pixels, Swatch.GloveCuff, Shade(Palette.Room, 1.8f), Shade(Palette.Room, 1.8f), 0f);
             return pixels;
         }
 

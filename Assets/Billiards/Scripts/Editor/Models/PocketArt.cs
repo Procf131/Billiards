@@ -7,7 +7,7 @@ namespace Billiards.EditorTools
 {
     /// <summary>
     /// A pocket: the cloth rolling over the edge of a black hole, and around the part of the hole that cuts
-    /// into the wooden rail a leather rim. A black liner, or on a snooker table a net, hangs from the rim down
+    /// into the wooden rail a leather collar. A black liner, or on a snooker table a net, hangs from it down
     /// past the cloth, so there is no gap to look through.
     /// </summary>
     public static class PocketArt
@@ -19,6 +19,7 @@ namespace Billiards.EditorTools
         private const float LeatherWidth = 0.01f;
         private const float LipRadius = 0.004f;
         private const float ArcStep = 7.5f;
+        private const float CollarStep = 3f;
 
         /// <summary>The rim stands a little higher than the rails and castings around it.</summary>
         private const float RimHeight = TableArt.RailHeight + 0.0025f;
@@ -26,8 +27,8 @@ namespace Billiards.EditorTools
         /// <summary>Where the rounded leather turns into the liner.</summary>
         private const float LinerTop = RimHeight - 0.007f;
 
-        /// <summary>The rim ends are closed down to here, which is below the top of the cushions.</summary>
-        private const float RimEndBottom = 0.04f;
+        /// <summary>Over this arc each end of the collar runs out into the top of the cushion.</summary>
+        private const float TaperArc = 12f;
 
         /// <summary>One ring of a pocket surface: offset from the hole radius, height, and normal (outwards, up).</summary>
         private readonly struct Ring
@@ -52,9 +53,17 @@ namespace Billiards.EditorTools
             new Ring(0f, -0.01f, -1f, 0f)
         };
 
-        private static readonly Ring[] Cup =
+        /// <summary>The upper part of the hole below the cloth, where a net can be seen.</summary>
+        private static readonly Ring[] Wall =
         {
             new Ring(0.002f, -0.006f, -1f, 0f),
+            new Ring(0.002f, -0.045f, -1f, 0f)
+        };
+
+        /// <summary>Everything further down is black in any case.</summary>
+        private static readonly Ring[] Bottom =
+        {
+            new Ring(0.002f, -0.045f, -1f, 0f),
             new Ring(-0.004f, -0.11f, -1f, 0f),
             new Ring(-1f, -0.11f, 0f, 1f) // clamped to the centre of the hole
         };
@@ -66,6 +75,7 @@ namespace Billiards.EditorTools
             new Ring(-0.0005f, -0.03f, -1f, 0f)
         };
 
+        // The collar of a pool pocket: rounded leather, a thin brass edge and a dark outer side.
         private static readonly Ring[] Leather =
         {
             new Ring(0.0004f, LinerTop, -1f, 0.1f),
@@ -87,6 +97,21 @@ namespace Billiards.EditorTools
             new Ring(RimWidth, RimHeight - 0.007f, 1f, 0.3f)
         };
 
+        /// <summary>The collar of a snooker pocket: one round leather roll.</summary>
+        private static readonly Ring[] Roll = BuildRoll();
+
+        private static Ring[] BuildRoll()
+        {
+            const float halfWidth = 0.008f;
+            const float height = 0.007f;
+            const float bottom = TableArt.RailHeight - 0.002f;
+            return Array.ConvertAll(Shapes.Angles(180f, 0f, 20f), angle =>
+            {
+                Vector2 circle = Shapes.OnCircle(angle);
+                return new Ring(halfWidth * (1f + circle.x), bottom + height * circle.y, circle.x, circle.y);
+            });
+        }
+
         // ---- Cloth ----
 
         /// <summary>The bed outline around one hole, from the rail before it to the rail after it (clockwise).</summary>
@@ -94,7 +119,7 @@ namespace Billiards.EditorTools
         {
             Arc arc = ClothArc(pocket);
             var points = new Vector2[arc.Columns];
-            for (int i = 0; i < points.Length; i++) points[i] = OnPocket(pocket, arc.AngleAt(i, LipRadius), LipRadius);
+            for (int i = 0; i < points.Length; i++) points[i] = OnPocket(pocket, arc.AngleAt(i), LipRadius);
             return points;
         }
 
@@ -113,60 +138,61 @@ namespace Billiards.EditorTools
 
         public static void AddPocket(MeshBuilder builder, Pocket pocket, TableStyle style)
         {
-            var rim = new Arc(OutwardAngle(pocket), offset => HalfRimAngle(pocket, offset));
+            var hole = new Arc(0f, 180f, ArcStep);
+            builder.UseSubmesh(TableArt.MatteSubmesh);
+            AddRings(builder, pocket, Bottom, hole, LinerUv);
+            if (style.HasNets) builder.UseSubmesh(TableArt.NetSubmesh);
+            AddRings(builder, pocket, Wall, hole, WallUv(hole));
 
-            builder.UseSubmesh(style.HasNets ? TableArt.NetSubmesh : TableArt.MatteSubmesh);
-            var fullCircle = new Arc(0f, _ => 180f);
-            AddRings(builder, pocket, Cup, fullCircle, WallUv(fullCircle));
-            AddRings(builder, pocket, Liner, rim, WallUv(rim));
+            var collar = new Arc(OutwardAngle(pocket), HalfCollarAngle(pocket, out float cushionTop), CollarStep);
+            AddCollarRings(builder, pocket, Liner, collar, cushionTop, WallUv(collar));
 
             builder.UseSubmesh(style.FittingsSubmesh);
-            AddRings(builder, pocket, Leather, rim, Trim(style.Rim));
-            AddRings(builder, pocket, RimEdge, rim, Trim(style.RimEdge));
-            AddRings(builder, pocket, Skirt, rim, Trim(style.Rim));
-            AddRimEnd(builder, pocket, rim, 0, style.Rim);
-            AddRimEnd(builder, pocket, rim, rim.Columns - 1, style.Rim);
+            if (style.HasRoundCollar)
+            {
+                AddCollarRings(builder, pocket, Roll, collar, cushionTop, (_, around, along) =>
+                    TrimSheet.Uv(style.Collar, around, Mathf.Sin(along * Mathf.PI))); // lightest on its crest
+            }
+            else
+            {
+                AddCollarRings(builder, pocket, Leather, collar, cushionTop, Trim(style.Collar));
+                AddCollarRings(builder, pocket, RimEdge, collar, cushionTop, Trim(Swatch.Brass));
+                AddCollarRings(builder, pocket, Skirt, collar, cushionTop, Trim(style.Collar));
+            }
 
             Func<Vector3, float, float, Vector2> WallUv(Arc arc)
             {
                 if (!style.HasNets) return LinerUv;
-                return (position, around, _) => NetUv(position, arc.AngleAt(around, 0f), pocket);
+                return (position, around, _) => NetUv(position, arc.AngleAt(around), pocket);
             }
         }
 
-        /// <summary>Closes one end of the rim. The cap lies in the plane of the cushion facing, flush with it.</summary>
-        private static void AddRimEnd(MeshBuilder builder, Pocket pocket, Arc rim, int column, Swatch swatch)
+        /// <summary>
+        /// Rings that get thinner towards both ends and meet the cushion there in one point, so that the collar
+        /// seems to grow out of it.
+        /// </summary>
+        private static void AddCollarRings(MeshBuilder builder, Pocket pocket, Ring[] rings, Arc arc, float cushionTop,
+            Func<Vector3, float, float, Vector2> uvAt)
         {
-            Vector2 inside = PointAt(Leather[0].Offset);
-            Vector2 outside = PointAt(RimWidth);
-            Vector2 normal = Vector2.Perpendicular(outside - inside);
-            Vector2 rimBody = PointAt(0f, column == 0 ? 1 : column - 1);
-            if (Vector2.Dot(normal, rimBody - inside) > 0f) normal = -normal;
-
-            var outline = new List<MeshVertex> { Vertex(inside, RimEndBottom) };
-            foreach (Ring ring in Leather) outline.Add(Vertex(PointAt(ring.Offset), ring.Height));
-            foreach (Ring ring in Skirt) outline.Add(Vertex(PointAt(ring.Offset), ring.Height));
-            outline.Add(Vertex(outside, RimEndBottom));
-            builder.AddPolygon(outline.ToArray());
-
-            Vector2 PointAt(float offset, int at = -1) => OnPocket(pocket, rim.AngleAt(at < 0 ? column : at, offset), offset);
-            MeshVertex Vertex(Vector2 point, float height) => new MeshVertex(
-                TableSpace.ToWorld(point, height), TableSpace.ToWorld(normal), TrimSheet.Uv(swatch, 0.5f, 0.5f));
+            AddRings(builder, pocket, rings, arc, uvAt, (ring, column) =>
+            {
+                float size = Mathf.Clamp01(Mathf.Min(column, arc.Columns - 1 - column) * arc.Step / TaperArc);
+                float height = ring.Height < 0f ? ring.Height : Mathf.Lerp(cushionTop, ring.Height, Mathf.SmoothStep(0f, 1f, size));
+                return new Ring(ring.Offset * size * (2f - size), height, ring.Normal.x, ring.Normal.y);
+            });
         }
 
         /// <summary>
-        /// How far along a cushion facing (0 = nose, 1 = back) it meets a circle around a pocket, or 1 if it doesn't.
+        /// How far along a cushion facing (0 = nose, 1 = back) it meets the edge of a hole, or 1 if it doesn't.
         /// </summary>
-        /// <param name="offset">How much larger than the hole the circle is.</param>
-        public static float FacingLength(Vector2 nose, Vector2 back, Pocket pocket, float offset = 0f)
+        public static float FacingLength(Vector2 nose, Vector2 back, Pocket pocket)
         {
             // "Distance to the pocket centre = radius" is a quadratic in the position along the facing.
             Vector2 facing = back - nose;
             Vector2 fromCentre = nose - pocket.Center;
-            float radius = pocket.Radius + offset;
             float a = facing.sqrMagnitude;
             float halfB = Vector2.Dot(fromCentre, facing);
-            float c = fromCentre.sqrMagnitude - radius * radius;
+            float c = fromCentre.sqrMagnitude - pocket.Radius * pocket.Radius;
             float discriminant = halfB * halfB - a * c;
             if (discriminant < 0f) return 1f;
 
@@ -174,61 +200,58 @@ namespace Billiards.EditorTools
             return entry > 0f ? Mathf.Min(entry, 1f) : 1f;
         }
 
-        /// <summary>The rim runs from the cushion facing on one side of the pocket to the one on the other side.</summary>
-        private static float HalfRimAngle(Pocket pocket, float offset)
+        /// <summary>The collar runs from the cushion facing on one side of the pocket to the one on the other side.</summary>
+        /// <param name="cushionTop">Height of the cushion where the collar meets it.</param>
+        private static float HalfCollarAngle(Pocket pocket, out float cushionTop)
         {
             foreach (CushionShape cushion in Table.Geometry.Cushions)
             {
-                if (TryGetContactAngle(cushion.NoseStart, cushion.BackStart, pocket, offset, out float angle)
-                    || TryGetContactAngle(cushion.NoseEnd, cushion.BackEnd, pocket, offset, out angle))
+                foreach ((Vector2 nose, Vector2 back) in new[] { (cushion.NoseStart, cushion.BackStart), (cushion.NoseEnd, cushion.BackEnd) })
                 {
-                    return Mathf.Abs(Mathf.DeltaAngle(angle, OutwardAngle(pocket)));
+                    float length = FacingLength(nose, back, pocket);
+                    if (length >= 1f) continue;
+
+                    Vector2 contact = Vector2.Lerp(nose, back, length) - pocket.Center;
+                    cushionTop = CushionArt.TopHeight(length * Table.Spec.CushionDepth);
+                    return Mathf.Abs(Mathf.DeltaAngle(Mathf.Atan2(contact.y, contact.x) * Mathf.Rad2Deg, OutwardAngle(pocket)));
                 }
             }
             throw new InvalidOperationException("No cushion ends at this pocket.");
         }
 
-        private static bool TryGetContactAngle(Vector2 nose, Vector2 back, Pocket pocket, float offset, out float angle)
-        {
-            float length = FacingLength(nose, back, pocket, offset);
-            Vector2 contact = Vector2.Lerp(nose, back, length) - pocket.Center;
-            angle = Mathf.Atan2(contact.y, contact.x) * Mathf.Rad2Deg;
-            return length < 1f;
-        }
-
         // ---- Shared ----
 
-        /// <summary>Evenly spaced columns around a pocket. The width may differ per ring, so ends can be cut straight.</summary>
+        /// <summary>Evenly spaced columns around a pocket.</summary>
         private readonly struct Arc
         {
             public readonly int Columns;
             private readonly float middle;
-            private readonly Func<float, float> halfAngleAt;
+            private readonly float half;
 
-            public Arc(float middle, Func<float, float> halfAngleAt)
+            public Arc(float middle, float half, float maxStep)
             {
                 this.middle = middle;
-                this.halfAngleAt = halfAngleAt;
-                Columns = Mathf.CeilToInt(2f * halfAngleAt(0f) / ArcStep) + 1;
+                this.half = half;
+                Columns = Mathf.CeilToInt(2f * half / maxStep) + 1;
             }
 
-            public float AngleAt(int column, float offset) => AngleAt(column / (Columns - 1f), offset);
+            /// <summary>Degrees between two columns.</summary>
+            public float Step => 2f * half / (Columns - 1f);
+
+            public float AngleAt(int column) => AngleAt(column / (Columns - 1f));
 
             /// <param name="around">0..1 from one end to the other.</param>
-            public float AngleAt(float around, float offset)
-            {
-                float half = halfAngleAt(offset);
-                return middle + Mathf.Lerp(-half, half, around);
-            }
+            public float AngleAt(float around) => middle + Mathf.Lerp(-half, half, around);
         }
 
+        /// <param name="shapeAt">Changes a ring at one column, for surfaces that are not the same all around.</param>
         private static void AddRings(MeshBuilder builder, Pocket pocket, Ring[] rings, Arc arc,
-            Func<Vector3, float, float, Vector2> uvAt)
+            Func<Vector3, float, float, Vector2> uvAt, Func<Ring, int, Ring> shapeAt = null)
         {
             builder.AddGrid(rings.Length, arc.Columns, (row, column) =>
             {
-                Ring ring = rings[row];
-                float angle = arc.AngleAt(column, ring.Offset);
+                Ring ring = shapeAt == null ? rings[row] : shapeAt(rings[row], column);
+                float angle = arc.AngleAt(column);
                 Vector3 position = TableSpace.ToWorld(OnPocket(pocket, angle, ring.Offset), ring.Height);
                 Vector3 normal = TableSpace.ToWorld(Shapes.OnCircle(angle) * ring.Normal.x, ring.Normal.y);
                 return new MeshVertex(position, normal, uvAt(position, column / (arc.Columns - 1f), row / (rings.Length - 1f)));
@@ -241,12 +264,10 @@ namespace Billiards.EditorTools
             return TrimSheet.Uv(Swatch.PocketWall, around, Mathf.InverseLerp(LinerTop, LinerTop - 0.009f, position.y));
         }
 
-        /// <summary>Whole meshes around the pocket and square ones downwards; the bottom is mapped flat.</summary>
+        /// <summary>Whole meshes around the pocket and square ones downwards.</summary>
         private static Vector2 NetUv(Vector3 position, float angle, Pocket pocket)
         {
             const float mesh = 0.021f;
-            Vector2 fromCenter = TableSpace.ToTable(position) - pocket.Center;
-            if (fromCenter.magnitude < pocket.Radius * 0.5f) return fromCenter / mesh;
             return new Vector2(angle / 360f * Mathf.Round(2f * Mathf.PI * pocket.Radius / mesh), position.y / mesh);
         }
 
@@ -257,8 +278,7 @@ namespace Billiards.EditorTools
 
         private static Arc ClothArc(Pocket pocket)
         {
-            float half = HalfBedAngle(pocket);
-            return new Arc(OutwardAngle(pocket) + 180f, _ => half);
+            return new Arc(OutwardAngle(pocket) + 180f, HalfBedAngle(pocket), ArcStep);
         }
 
         private static Vector2 OnPocket(Pocket pocket, float degrees, float offset)

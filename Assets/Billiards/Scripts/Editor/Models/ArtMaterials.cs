@@ -28,6 +28,8 @@ namespace Billiards.EditorTools
         public readonly Material Prints;
         public readonly Material Panelling;
         public readonly Material Floor;
+        public readonly Material Glove;
+        public readonly Material Skin;
         public readonly Material RackedCue;
         public readonly Material SnookerCloth;
         public readonly Material SnookerCushion;
@@ -55,7 +57,7 @@ namespace Billiards.EditorTools
             SideWood = ArtAssets.SaveMaterial("SideWood", woodTexture, material => MakeDullWood(material, Color.white * 0.8f));
             Mahogany = ArtAssets.SaveMaterial("Mahogany", woodTexture, material =>
             {
-                MakePolished(material, black);
+                MakePolished(material, black, 0.99f); // cool reflections would turn the red wood purple
                 material.color = MahoganyTint;
             });
             SideMahogany = ArtAssets.SaveMaterial("SideMahogany", woodTexture, material => MakeDullWood(material, MahoganyTint * 0.8f));
@@ -68,6 +70,19 @@ namespace Billiards.EditorTools
 
             Texture2D net = ArtAssets.SaveTexture("Net", SurfaceTextures.NetSize, SurfaceTextures.PaintNet());
             Net = ArtAssets.SaveMaterial("Net", net, RemoveGloss);
+
+            Glove = ArtAssets.SaveMaterial("Glove", weaveShade, material =>
+            {
+                MakeFabric(material, Palette.Room * 3.4f, weave);
+                material.SetFloat("_Smoothness", 0.38f); // stretch fabric has a soft sheen
+            });
+            Skin = ArtAssets.SaveMaterial("Skin", null, material =>
+            {
+                material.color = Color.Lerp(Color.Lerp(Palette.Ivory, Palette.Wood, 0.38f), Palette.Danger, 0.15f);
+                material.SetFloat("_Smoothness", 0.35f);
+                material.SetFloat("_EnvironmentReflections", 0f);
+                material.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            });
 
             Texture2D cueTexture = ArtAssets.SaveTexture("Cue", CueArt.TextureWidth, CueArt.Paint());
             Cue = ArtAssets.SaveMaterial("Cue", cueTexture, material => MakePolished(material, black, 0.7f));
@@ -93,6 +108,9 @@ namespace Billiards.EditorTools
 
         /// <summary>In the order of the submeshes in RoomParts.</summary>
         public Material[] ForRoom => new[] { DarkWood, Matte, Glow, Wall, Prints, Panelling, Floor };
+
+        /// <summary>In the order of the submeshes in HandArt.</summary>
+        public Material[] ForHand => new[] { Glove, Skin, Matte };
 
         /// <summary>In the order of the overhead submeshes in LampArt.</summary>
         public Material[] ForOverhead => new[] { Matte, Glow };
@@ -124,6 +142,19 @@ namespace Billiards.EditorTools
                 material.EnableKeyword("_DETAIL_MULX2");
                 RemoveGloss(material);
             });
+        }
+
+        /// <summary>The weave of the cloth in miniature, for models mapped in metres.</summary>
+        private static void MakeFabric(Material material, Color tint, Texture2D weave)
+        {
+            const float tile = 0.035f;
+            material.color = tint;
+            material.mainTextureScale = Vector2.one / tile;
+            material.SetTexture("_BumpMap", weave);
+            material.SetFloat("_BumpScale", 0.6f);
+            material.EnableKeyword("_NORMALMAP");
+            material.SetFloat("_EnvironmentReflections", 0f);
+            material.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
         }
 
         private static void MakeDullWood(Material material, Color tint)

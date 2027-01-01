@@ -41,7 +41,7 @@ namespace Billiards.AI
         public ShotSimulator(Situation situation)
         {
             this.situation = situation;
-            simulation = new TableSimulation(situation.Physics);
+            simulation = situation.CopyTable();
         }
 
         /// <summary>The last shot, with the aim corrected if it was a pot.</summary>

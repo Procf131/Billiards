@@ -124,6 +124,12 @@ namespace Billiards.Progress
             return true;
         }
 
+        /// <summary>Takes back help that turned out to be useless. The player gets its price, also if it was won.</summary>
+        public void Refund(int player, Perk perk)
+        {
+            if (active[player].Remove(perk)) points[player] += PriceOf(perk);
+        }
+
         /// <summary>Bought or won, and not used up yet.</summary>
         public bool IsActive(int player, Perk perk)
         {

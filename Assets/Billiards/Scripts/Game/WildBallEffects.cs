@@ -12,6 +12,8 @@ namespace Billiards.Game
     public sealed class WildBallEffects : MonoBehaviour
     {
         private const float AboveCloth = 0.002f;
+        private const float ThinnestWave = 1.5f; // in pixels
+        private const float ThickestWave = 7f;
 
         [SerializeField] private GameController game;
         [SerializeField] private CameraRig cameraRig;
@@ -23,16 +25,18 @@ namespace Billiards.Game
 
         [Header("Explosion")]
         [SerializeField, Min(0.05f)] private float blastSeconds = 0.45f;
-        [SerializeField, Min(0f)] private float flashIntensity = 6f;
+        [SerializeField, Min(0f)] private float flashIntensity = 3f;
         [SerializeField, Min(0f)] private float flashHeight = 0.25f;
 
         private readonly List<GuideRing> rings = new List<GuideRing>();
         private GuideRing wave;
+        private GuideRing waveGlow;
         private Vector2 blastCentre;
         private float blastTime = float.PositiveInfinity;
 
         private void Awake()
         {
+            waveGlow = new GuideRing(transform, "Blast Glow", ringMaterial, cameraRig);
             wave = new GuideRing(transform, "Blast Wave", ringMaterial, cameraRig);
         }
 
@@ -86,15 +90,22 @@ namespace Billiards.Game
             if (progress >= 1f)
             {
                 wave.Hide();
+                waveGlow.Hide();
                 return;
             }
 
             float fade = 1f - progress;
             float reach = SpecialBalls.ReachOf(BallKind.Bomb);
-            Color color = Palette.WildColor(BallKind.Bomb);
-            color.a = fade;
             float radius = Mathf.Lerp(Table.Spec.BallRadius, reach, 1f - fade * fade);
-            wave.DrawBand(TableSpace.ToWorld(blastCentre, AboveCloth), radius, Table.Spec.BallRadius * 1.5f * fade, color);
+            Vector3 centre = TableSpace.ToWorld(blastCentre, AboveCloth);
+
+            // A thin bright line with a wide faint band around it, which looks like a soft edge.
+            Color color = Color.Lerp(Palette.WildColor(BallKind.Bomb), Palette.LampLight, 0.5f);
+            color.a = Mathf.Sqrt(fade); // stays bright for most of the way
+            wave.Draw(centre, radius, Mathf.Lerp(ThinnestWave, ThickestWave, fade), color);
+            color = Palette.WildColor(BallKind.Bomb);
+            color.a = 0.45f * fade;
+            waveGlow.DrawBand(centre, radius, Table.Spec.BallRadius * 2f * fade, color);
             flash.transform.position = TableSpace.ToWorld(blastCentre, flashHeight);
             flash.intensity = flashIntensity * fade * fade;
         }

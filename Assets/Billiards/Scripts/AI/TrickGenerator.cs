@@ -23,8 +23,8 @@ namespace Billiards.AI
         // The blocker has to leave part of the way open, as a share of the ball diameter.
         private const float MinOpenShare = 0.35f;
 
-        // Cue angle and speed of short, medium and long jumps. Steeper goes higher, but not as hard.
-        private static readonly (float Angle, float Speed)[] Jumps = { (45f, 3.1f), (36f, 3.8f), (29f, 4.8f) };
+        // Cue angle and speed of short, medium and long jumps: nearly all the power a raised cue allows.
+        private static readonly (float Angle, float Speed)[] Jumps = { (45f, 3.05f), (38f, 3.3f), (30f, 3.55f) };
 
         // What the slate gives back of the downward push, and what is left of the forward speed.
         private const float JumpRise = 0.6f;

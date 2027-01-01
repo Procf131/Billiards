@@ -40,6 +40,8 @@ namespace Billiards.Game
         /// <summary>GameController.StateChanged is raised as well.</summary>
         public event Action Changed;
 
+        internal event Action FoundNothing;
+
         public TrickStage Stage { get; private set; }
         public IReadOnlyList<SuggestedShot> Offers => offers;
 
@@ -78,7 +80,10 @@ namespace Billiards.Game
         {
             if (Stage != TrickStage.Searching) return;
             searchTime += deltaTime;
-            if (searchTime > SearchSeconds) Enter(TrickStage.NothingFound);
+            if (searchTime <= SearchSeconds) return;
+
+            FoundNothing?.Invoke();
+            Enter(TrickStage.NothingFound);
         }
 
         /// <summary>Next (+1) or previous (-1) card.</summary>

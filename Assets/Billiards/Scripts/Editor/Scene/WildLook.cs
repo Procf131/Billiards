@@ -11,7 +11,8 @@ namespace Billiards.EditorTools
         private const int TextureSize = 128;
         private const float SkinSize = 1.1f;    // in ball radii
         private const float ClothSize = 2.3f;
-        private const float HeightAboveCloth = 0.0016f; // above the contact shadow
+        private const float HeightAboveCloth = 0.0009f;
+        private const int BelowShadow = 2990; // render queue: the contact shadow has to darken the glow
 
         public static WildBallLook AddTo(GameObject ball)
         {
@@ -58,7 +59,7 @@ namespace Billiards.EditorTools
             return GameAssets.LoadOrCreate($"{GameAssets.SettingsFolder}/ClothGlow.mat", () =>
             {
                 Texture2D picture = ArtAssets.SaveTexture("ClothGlow", TextureSize, PaintGlow());
-                return new Material(Shader.Find("Sprites/Default")) { mainTexture = picture };
+                return new Material(Shader.Find("Sprites/Default")) { mainTexture = picture, renderQueue = BelowShadow };
             });
         }
 

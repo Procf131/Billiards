@@ -98,20 +98,20 @@ namespace Billiards.EditorTools
         /// <summary>One child per bridge, named like the enum. Only the first is switched on.</summary>
         private static void BuildBridgeHand(ArtMaterials materials)
         {
-            (Bridge bridge, Material material, Action<MeshBuilder> build)[] models =
+            (Bridge bridge, Material[] materials, Action<MeshBuilder> build)[] models =
             {
-                (Bridge.Open, materials.Matte, builder => HandArt.Build(builder, HandArt.Open)),
-                (Bridge.HighOpen, materials.Matte, builder => HandArt.Build(builder, HandArt.HighOpen)),
-                (Bridge.Closed, materials.Matte, builder => HandArt.Build(builder, HandArt.Closed)),
-                (Bridge.Rail, materials.Matte, builder => HandArt.Build(builder, HandArt.Rail)),
-                (Bridge.Rest, materials.Trim, RestArt.Build)
+                (Bridge.Open, materials.ForHand, builder => HandArt.Build(builder, HandPose.Open)),
+                (Bridge.HighOpen, materials.ForHand, builder => HandArt.Build(builder, HandPose.HighOpen)),
+                (Bridge.Closed, materials.ForHand, builder => HandArt.Build(builder, HandPose.Closed)),
+                (Bridge.Rail, materials.ForHand, builder => HandArt.Build(builder, HandPose.Rail)),
+                (Bridge.Rest, new[] { materials.Trim }, RestArt.Build)
             };
             ArtAssets.SavePrefab("BridgeHand", root =>
             {
-                foreach ((Bridge bridge, Material material, Action<MeshBuilder> build) in models)
+                foreach ((Bridge bridge, Material[] used, Action<MeshBuilder> build) in models)
                 {
                     GameObject child = ArtAssets.GetOrAddChild(root, bridge.ToString());
-                    ArtAssets.SetModel(child, ArtAssets.SaveMesh($"Bridge_{bridge}", build), ShadowCastingMode.On, material);
+                    ArtAssets.SetModel(child, ArtAssets.SaveMesh($"Bridge_{bridge}", build, true), ShadowCastingMode.On, used);
                     child.SetActive(bridge == Bridge.Open);
                 }
             });

@@ -17,18 +17,22 @@ namespace Billiards.AI
     {
         public const int MaxTricks = 3;
 
-        /// <summary>Less room than this would feel like luck. The game snaps the aim, so that part can be tight.</summary>
-        public const float MinAimTolerance = 0.05f;
+        /// <summary>
+        /// With less room than this, making it would feel like luck. Degrees and share of the power bar. The aim can
+        /// be tight, because the game snaps the cue to the line of a trick.
+        /// </summary>
+        public const float MinAimTolerance = 0.12f;
         public const float MinPowerTolerance = 0.03f;
 
-        private const float MinCaromTolerance = 0.12f;
+        // The estimate from geometry is rough, so ideas a good deal below the limit still get a chance.
+        private const float MinEstimate = 0.15f;
 
         private const float MaxCorrection = 3f;
         private const float FirstCorrection = 0.15f;
         private const int MaxAttempts = 8;
 
         // Steps to both sides, small at first because most windows are small.
-        private static readonly float[] AimSteps = { 0.05f, 0.12f, 0.25f, 0.4f, 0.6f };
+        private static readonly float[] AimSteps = { 0.12f, 0.25f, 0.4f, 0.6f };
         private static readonly float[] PowerSteps = { 0.03f, 0.05f, 0.08f, 0.12f };
 
         // If a trick doesn't work out, it is often just too hard or too soft.
@@ -66,7 +70,7 @@ namespace Billiards.AI
             {
                 for (int pocket = 0; pocket < Table.Geometry.Pockets.Length; pocket++)
                 {
-                    ideas.AddRange(generator.For(ball, pocket).Where(IsWorthTrying));
+                    ideas.AddRange(generator.For(ball, pocket).Where(idea => idea.AimTolerance >= MinEstimate));
                     yield return null;
                 }
             }
@@ -92,12 +96,6 @@ namespace Billiards.AI
                 IEnumerator trial = TryIdea(idea);
                 while (trial.MoveNext()) yield return null;
             }
-        }
-
-        /// <summary>Caroms hardly ever work out when the estimate is already tight; the others often do.</summary>
-        private static bool IsWorthTrying(TrickShot idea)
-        {
-            return idea.AimTolerance >= (idea.Kind == TrickKind.Carom ? MinCaromTolerance : MinAimTolerance);
         }
 
         // Spectacular beats safe, but something that hardly ever works isn't worth the time to try it out.
@@ -242,8 +240,8 @@ namespace Billiards.AI
 
         private static int StarsFor(TrickShot trick)
         {
-            bool isForgiving = trick.AimTolerance >= 0.3f && trick.PowerTolerance >= 0.08f;
-            bool isTouchy = trick.AimTolerance < 0.15f || trick.PowerTolerance < 0.05f;
+            bool isForgiving = trick.AimTolerance >= 0.4f && trick.PowerTolerance >= 0.08f;
+            bool isTouchy = trick.AimTolerance < 0.3f || trick.PowerTolerance < 0.05f;
             return isForgiving ? 1 : isTouchy ? 3 : 2;
         }
 

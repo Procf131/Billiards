@@ -21,6 +21,20 @@ namespace Billiards.Tests.Progress
             bank = new PerkBank(realisticCue: true);
         }
 
+        [Test]
+        public void RefundTakesTheHelpBackAndReturnsItsPrice()
+        {
+            for (int shot = 0; shot < 8; shot++) Pot(0);
+            int before = bank.PointsOf(0);
+            Assert.That(bank.Buy(0, Perk.SecondChance));
+
+            bank.Refund(0, Perk.SecondChance);
+            bank.Refund(0, Perk.SecondChance); // only once
+
+            Assert.That(bank.PointsOf(0), Is.EqualTo(before));
+            Assert.That(bank.IsActive(0, Perk.SecondChance), Is.False);
+        }
+
         // --- Points and streaks ---
 
         [Test]

@@ -166,6 +166,10 @@
     height: 34px;
 }
 
+.player--tricks > .player__main > .player__info > .player__heading > .player__name {
+    font-size: 28px;
+}
+
 .player--tricks > .player__main > .player__info > .player__points {
     height: 30px;
     font-size: 30px;
@@ -259,18 +263,17 @@
 .status {
     height: 36px;
     flex-shrink: 0;
-    margin: 0;
-    padding: 0;
-    color: var(--text-on-picture);
-    font-size: 32px;
-    text-shadow: 0 1px 4px var(--shadow);
+    margin: 0 0 4px 0;
+    padding: 0 16px;
+    border-radius: 8px;
+    background-color: var(--panel);
+    color: var(--text-strong);
+    font-size: 30px;
     -unity-font-style: bold;
     -unity-text-align: middle-center;
 }
 
 .status--warning {
-    padding: 0 16px;
-    border-radius: 8px;
     background-color: var(--danger);
     color: var(--on-danger);
 }

@@ -8,8 +8,8 @@ namespace Billiards.EditorTools
         {
             Corner = Swatch.Casting,
             CornerReach = 0.105f,
-            Rim = Swatch.Leather,
-            RimEdge = Swatch.Brass,
+            CornerRise = 0.0012f,
+            Collar = Swatch.Leather,
             FittingsSubmesh = TableArt.TrimSubmesh,
             HasSights = true
         };
@@ -19,18 +19,19 @@ namespace Billiards.EditorTools
         {
             Corner = Swatch.Casting,
             CornerReach = 0.105f,
-            Rim = Swatch.Leather,
-            RimEdge = Swatch.Leather,
+            CornerRise = 0.0012f,
+            Collar = Swatch.Leather,
+            HasRoundCollar = true,
             FittingsSubmesh = TableArt.MatteSubmesh
         };
 
-        /// <summary>Ivory leather around the pockets, white nets, turned legs and no marks on the rails.</summary>
+        /// <summary>Tan leather around the pockets, white nets, turned legs and no marks on the rails.</summary>
         public static readonly TableStyle Snooker = new TableStyle
         {
             Corner = Swatch.PocketPlate,
             CornerReach = 0.085f,
-            Rim = Swatch.PocketPlate,
-            RimEdge = Swatch.PocketPlate,
+            Collar = Swatch.PocketPlate,
+            HasRoundCollar = true,
             FittingsSubmesh = TableArt.MatteSubmesh,
             HasNets = true,
             HasTurnedLegs = true
@@ -43,8 +44,12 @@ namespace Billiards.EditorTools
         /// <summary>How far a corner piece reaches along the rail, from the centre of the pocket.</summary>
         public float CornerReach { get; private set; }
 
-        public Swatch Rim { get; private set; }
-        public Swatch RimEdge { get; private set; }
+        /// <summary>How far a corner piece stands proud of the wood.</summary>
+        public float CornerRise { get; private set; }
+
+        /// <summary>Leather around the pockets, either one round roll or flatter with a brass edge.</summary>
+        public Swatch Collar { get; private set; }
+        public bool HasRoundCollar { get; private set; }
 
         /// <summary>Polished metal or dull leather.</summary>
         public int FittingsSubmesh { get; private set; }

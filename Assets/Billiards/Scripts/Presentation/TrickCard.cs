@@ -1,4 +1,5 @@
 using Billiards.Game;
+using Billiards.Progress;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -85,7 +86,7 @@ namespace Billiards.Presentation
             switch (stage)
             {
                 case TrickStage.Searching: detailsLabel.text = "Looking for tricks on this table..."; break;
-                case TrickStage.NothingFound: detailsLabel.text = "No good trick on this table. Play your own shot."; break;
+                case TrickStage.NothingFound: detailsLabel.text = $"No good trick on this table. You get {PerkBank.PriceOf(Perk.TrickPlay)} points back."; break;
                 default: detailsLabel.text = $"Press {KeyMap.LabelOf(GameAction.Perk2)} to see the tricks again"; break;
             }
         }

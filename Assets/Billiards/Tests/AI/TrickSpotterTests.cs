@@ -12,10 +12,10 @@ namespace Billiards.Tests.AI
     {
         private const int Layouts = 8;
 
-        [TestCase(GameMode.EightBall, 8)]
-        [TestCase(GameMode.NineBall, 5)]
-        [TestCase(GameMode.Snooker, 6)]
-        public void MostTablesHaveATrickAndEveryTrickWorks(GameMode mode, int minTablesWithTrick)
+        [TestCase(GameMode.EightBall, 5)]
+        [TestCase(GameMode.NineBall, 2)]
+        [TestCase(GameMode.Snooker, 1)]
+        public void FindsTricksAndEveryOneOfThemWorks(GameMode mode, int minTablesWithTrick)
         {
             var random = new System.Random(5);
             int tablesWithTrick = 0;

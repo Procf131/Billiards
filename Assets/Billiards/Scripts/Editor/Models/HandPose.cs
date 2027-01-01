@@ -17,6 +17,15 @@ namespace Billiards.EditorTools
         /// <summary>From the wrist to where the sleeve ends. Has to lead out of the picture.</summary>
         public Vector3 Arm = new Vector3(-0.0837f, 0.0739f, -0.2462f);
 
+        /// <summary>How the finished hand is turned. Its joints are given as if it lay palm down.</summary>
+        public Quaternion Turn = Quaternion.identity;
+
+        /// <summary>How high it hangs over the table. 0 for hands that stand on it.</summary>
+        public float Lift;
+
+        /// <summary>Where the turned hand belongs, so that the cue still runs through the same place.</summary>
+        public Vector3 Place => Vector3.up * (CueHeight + Lift) - Turn * (Vector3.up * CueHeight);
+
         /// <summary>From the root of the thumb to its tip.</summary>
         public Vector3[] Thumb;
 
@@ -87,19 +96,37 @@ namespace Billiards.EditorTools
             }
         };
 
-        /// <summary>The high bridge for a steep cue: the hand stands on four fingertips with the palm up in the air.</summary>
+        /// <summary>The high bridge for a steep cue: it stands on four nearly straight fingers, and the cue runs down beside the thumb.</summary>
         public static readonly HandPose Steep = new HandPose
         {
-            CueHeight = 0.09f,
-            Wrist = new Vector3(-0.0513f, 0.1009f, -0.0781f),
-            Arm = new Vector3(-0.38f, 0.17f, -0.24f),
-            Thumb = new[] { new Vector3(-0.0276f, 0.0822f, -0.0618f), new Vector3(0.0068f, 0.0715f, -0.0365f), new Vector3(0.0176f, 0.0807f, -0.0068f), new Vector3(0.015f, 0.0955f, 0.0157f) },
+            CueHeight = 0.101f,
+            Wrist = new Vector3(-0.0738f, 0.1242f, -0.0643f),
+            Arm = new Vector3(-0.35f, 0.21f, -0.24f),
+            Thumb = new[] { new Vector3(-0.0457f, 0.1095f, -0.0511f), new Vector3(-0.0036f, 0.1171f, -0.0409f), new Vector3(0.0269f, 0.1196f, -0.0286f), new Vector3(0.0491f, 0.1177f, -0.0134f) },
             Fingers = new[]
             {
-                new[] { new Vector3(-0.0074f, 0.0742f, 0f), new Vector3(-0.0072f, 0.0517f, 0.0366f), new Vector3(-0.0095f, 0.0273f, 0.0416f), new Vector3(-0.0122f, 0.0073f, 0.0355f) },
-                new[] { new Vector3(-0.0266f, 0.076f, 0.0094f), new Vector3(-0.0342f, 0.0557f, 0.0511f), new Vector3(-0.0393f, 0.0276f, 0.0562f), new Vector3(-0.0419f, 0.0073f, 0.0482f) },
-                new[] { new Vector3(-0.0475f, 0.0771f, 0.0081f), new Vector3(-0.0594f, 0.0537f, 0.0422f), new Vector3(-0.0655f, 0.0277f, 0.0462f), new Vector3(-0.0682f, 0.007f, 0.0395f) },
-                new[] { new Vector3(-0.0677f, 0.0765f, 0.0018f), new Vector3(-0.0765f, 0.0458f, 0.0101f), new Vector3(-0.0816f, 0.0269f, 0.0142f), new Vector3(-0.0864f, 0.0089f, 0.0177f) }
+                new[] { new Vector3(-0.023f, 0.0959f, 0.0088f), new Vector3(-0.0071f, 0.0577f, 0.0206f), new Vector3(0.0002f, 0.0338f, 0.0205f), new Vector3(0.0054f, 0.0137f, 0.0173f) },
+                new[] { new Vector3(-0.0418f, 0.0909f, 0.0178f), new Vector3(-0.0289f, 0.0488f, 0.034f), new Vector3(-0.0233f, 0.0208f, 0.0288f), new Vector3(-0.0228f, 0.0054f, 0.013f) },
+                new[] { new Vector3(-0.0623f, 0.0868f, 0.0162f), new Vector3(-0.0568f, 0.0504f, 0.0383f), new Vector3(-0.0532f, 0.0256f, 0.0484f), new Vector3(-0.0502f, 0.0054f, 0.0567f) },
+                new[] { new Vector3(-0.0818f, 0.0822f, 0.0093f), new Vector3(-0.0836f, 0.0517f, 0.0216f), new Vector3(-0.0836f, 0.0317f, 0.0234f), new Vector3(-0.0829f, 0.0128f, 0.0224f) }
+            }
+        };
+
+        /// <summary>For a cue that comes almost straight down: an open hand with the palm up that hangs over the table.</summary>
+        public static readonly HandPose Air = new HandPose
+        {
+            CueHeight = 0.06f,
+            Wrist = new Vector3(-0.0439f, 0.0587f, -0.1039f),
+            Arm = new Vector3(-0.4f, -0.02f, -0.2f),
+            Turn = Quaternion.LookRotation(new Vector3(0.9397f, 0f, 0.342f), new Vector3(0f, -1f, 0f)),
+            Lift = 0.13f,
+            Thumb = new[] { new Vector3(-0.0237f, 0.0487f, -0.078f), new Vector3(-0.0037f, 0.0439f, -0.0391f), new Vector3(0.0111f, 0.0403f, -0.0099f), new Vector3(0.0252f, 0.0372f, 0.013f) },
+            Fingers = new[]
+            {
+                new[] { new Vector3(-0.0175f, 0.0628f, -0.0143f), new Vector3(-0.0143f, 0.0602f, 0.0285f), new Vector3(-0.0126f, 0.0527f, 0.0522f), new Vector3(-0.0114f, 0.0436f, 0.0711f) },
+                new[] { new Vector3(-0.0383f, 0.0654f, -0.0101f), new Vector3(-0.0369f, 0.062f, 0.0368f), new Vector3(-0.0363f, 0.0529f, 0.0643f), new Vector3(-0.0359f, 0.0431f, 0.084f) },
+                new[] { new Vector3(-0.0585f, 0.0638f, -0.0157f), new Vector3(-0.0609f, 0.0604f, 0.0271f), new Vector3(-0.0624f, 0.0519f, 0.0526f), new Vector3(-0.0637f, 0.042f, 0.0722f) },
+                new[] { new Vector3(-0.0767f, 0.059f, -0.0254f), new Vector3(-0.0819f, 0.0564f, 0.0071f), new Vector3(-0.085f, 0.0501f, 0.0258f), new Vector3(-0.0878f, 0.0415f, 0.0425f) }
             }
         };
     }

@@ -20,7 +20,10 @@ namespace Billiards.Game
         AskToContinue,
 
         /// <summary>Other house rules from now on. Only the host can decide that.</summary>
-        ChangeRules
+        ChangeRules,
+
+        /// <summary>The current player put a ball somewhere else. Sandbox, or the extra MatchSettings.MoveBalls.</summary>
+        MoveBall
     }
 
     /// <summary>
@@ -38,8 +41,11 @@ namespace Billiards.Game
         /// <summary>Everything that racks balls: StartMatch, NextRack, Choose.</summary>
         public int Seed;
 
-        /// <summary>PlaceCueBall.</summary>
+        /// <summary>PlaceCueBall and MoveBall.</summary>
         public Vector2 Position;
+
+        /// <summary>MoveBall.</summary>
+        public int Ball;
 
         /// <summary>BuyPerk and RefundPerk, for the current player.</summary>
         public Perk Perk;

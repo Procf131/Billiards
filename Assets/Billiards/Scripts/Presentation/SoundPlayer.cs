@@ -37,7 +37,8 @@ namespace Billiards.Presentation
         [SerializeField] private SoundTakes ballLand;
         [SerializeField] private SoundTakes ballOffTable;
         [SerializeField] private SoundTakes doubleHit;
-        [SerializeField] private SoundTakes miscue;
+        [Tooltip("In the order of the buttons in Settings.uxml.")]
+        [SerializeField] private SoundTakes[] miscues;
         [SerializeField] private SoundTakes blast;
 
         [Header("Interface")]
@@ -49,12 +50,16 @@ namespace Billiards.Presentation
         [SerializeField] private AudioClip streak;
 
         private SoundVoices voices;
+        private bool tipSlipped;
         private int filledPockets; // bit n: a ball went into pocket n in this rack
         private float hitWindowStart = float.NegativeInfinity;
         private int hitsInWindow;
 
         /// <summary>Which of the hit sounds is in use.</summary>
         public int HitSound { get; set; }
+
+        /// <summary>Which of the miscue sounds is in use.</summary>
+        public int MiscueSound { get; set; }
 
         private HitSounds Hits => hitSounds[HitSound];
 
@@ -95,6 +100,11 @@ namespace Billiards.Presentation
             PlayLayered(Hits.Cushion, 2f, 0.6f, Vector2.zero, 0.45f);
         }
 
+        public void PlayMiscueSample()
+        {
+            voices.PlayOnTable(miscues[MiscueSound].Next(), 0.8f, Vector2.zero);
+        }
+
         public void PlayPerk()
         {
             voices.PlayInterface(perk, 0.7f);
@@ -108,13 +118,15 @@ namespace Billiards.Presentation
         private void OnCueStruck(float power)
         {
             if (game.ShotNumber <= 1) filledPockets = 0; // a new rack
-            PlayLayered(Hits.CueStrike, game.SpeedForPower(power), Mathf.Lerp(0.25f, 1f, power), CueBall);
+            // A tip that slips never hits the ball properly, so the full sound of a strike would be wrong.
+            if (tipSlipped) voices.PlayOnTable(miscues[MiscueSound].Next(), Mathf.Lerp(0.4f, 0.9f, power), CueBall);
+            else PlayLayered(Hits.CueStrike, game.SpeedForPower(power), Mathf.Lerp(0.25f, 1f, power), CueBall);
+            tipSlipped = false;
         }
 
-        // On top of the normal strike: the tip scraping off the ball.
         private void OnMiscued()
         {
-            voices.PlayOnTable(miscue.Next(), 0.8f, CueBall);
+            tipSlipped = true;
         }
 
         private void OnSimulationEvent(SimEvent simEvent)

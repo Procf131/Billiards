@@ -44,14 +44,6 @@ namespace Billiards.Game
             return true;
         }
 
-        /// <summary>The other view for putting down the cue ball. Returns false if the match doesn't allow it.</summary>
-        public bool SwitchForPlacing()
-        {
-            if (Current == CameraView.TopDown) return false;
-            PlayerOptions.PlaceByHand = !PlayerOptions.PlaceByHand;
-            return true;
-        }
-
         public CameraMode ModeFor(TurnStage stage, bool isCueBallStruck)
         {
             if (stage == TurnStage.Menu) return CameraMode.Menu;

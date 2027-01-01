@@ -11,7 +11,7 @@ namespace Billiards.Presentation
     /// </summary>
     public sealed class Prompts : MonoBehaviour
     {
-        private const int MostAtOnce = 3;
+        private const int MostAtOnce = 4;
         private const int ShotsToLearn = 3;
         private const int ShotsWithFasterHint = 6;
 
@@ -37,7 +37,6 @@ namespace Billiards.Presentation
         private VisualElement closeCards;
         private VisualElement faster;
         private VisualElement spin;
-        private Label moveText;
         private Label callLabel;
         private VisualElement callBall;
         private Label callBallLabel;
@@ -58,6 +57,8 @@ namespace Billiards.Presentation
         private bool shotFromSights;
         private bool humanAimed;
 
+        private Label moveLabel;
+
         private bool HasLearned => shots >= ShotsToLearn || (shotFromAbove && shotFromSights);
 
         private void OnEnable()
@@ -66,6 +67,7 @@ namespace Billiards.Presentation
             place = root.Q<VisualElement>("placePrompt");
             call = root.Q<VisualElement>("callPrompt");
             move = root.Q<VisualElement>("movePrompt");
+            moveLabel = root.Q<Label>("moveLabel");
             stance = root.Q<VisualElement>("stancePrompt");
             cancel = root.Q<VisualElement>("cancelPrompt");
             shoot = root.Q<VisualElement>("shootPrompt");
@@ -81,7 +83,6 @@ namespace Billiards.Presentation
             closeCards = root.Q<VisualElement>("closePrompt");
             faster = root.Q<VisualElement>("fasterPrompt");
             spin = root.Q<VisualElement>("spinHint");
-            moveText = root.Q<Label>("moveLabel");
             callLabel = root.Q<Label>("callLabel");
             callBall = root.Q<VisualElement>("callBall");
             callBallLabel = root.Q<Label>("callBallLabel");
@@ -115,16 +116,17 @@ namespace Billiards.Presentation
             shown = 0;
             Show(walk, walking);
             Show(bend, walking);
-            Show(aimThere, walking && human && game.Stage == TurnStage.Aiming);
+            Show(aimThere, walking && human && game.Stage == TurnStage.Aiming && !game.IsCarrying);
             Show(flipCards, cardsOpen && game.Tricks.Offers.Count > 1);
             Show(takeCard, cardsOpen);
             Show(closeCards, cardsOpen);
             Show(faster, game.Stage == TurnStage.Simulating && shots <= ShotsWithFasterHint);
-            Show(place, game.Stage == TurnStage.PlacingCueBall && human);
+            Show(place, human && (game.Stage == TurnStage.PlacingCueBall || game.IsCarrying));
             Show(cancel, charging);
             Show(call, WantsCall() && !cardsOpen);
-            Show(move, choosing && game.CanMoveCueBall);
-            moveText.EnableInClassList("hidden", HasLearned);
+            bool canMoveAny = walking && game.CanMoveBalls;
+            moveLabel.text = canMoveAny ? "Take a ball" : "Take the white";
+            Show(move, (choosing || walking) && !game.IsCarrying && (game.CanMoveCueBall || game.CanMoveBalls));
             Show(stance, RefreshStance(aiming && !cardsOpen));
             Show(wild, RefreshWildBall(choosing));
             Show(shoot, teaching);

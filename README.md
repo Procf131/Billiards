@@ -36,7 +36,7 @@ House rules work with every mode: calling pockets, trick points, wild balls.
 | W A S D, X | Spin, no spin |
 | R, C | Raise and lower the cue. Raised and hit in the middle, the cue ball jumps |
 | B | Next bridge hand (realistic) |
-| Space | Pick the cue ball up again, as long as you have ball in hand |
+| Space | Take the white, as long as you have ball in hand. With the extra "Move balls" and in the sandbox: take the ball you look at. Space or a click puts it down |
 | Ctrl | Walk around the table: W A S D, mouse, C and R to bend down. Click to aim at what you look at |
 | Q E, Z, F, P | Call the pocket, call the ball too, call a safety (8-ball), call a push-out (9-ball) |
 | 1 to 5 | Buy help with trick points |
@@ -119,6 +119,7 @@ Balls, rules and scores never travel, because both computers work them out thems
 | Change what the sandbox can do | `Game/Sandbox.cs` (balls, repeat), `TableEditor.cs` (mouse), `ShotMeter.cs` (numbers), `Presentation/SandboxPanel.cs` |
 | Change walking | `Game/Walker.cs`: eye height, speed, how far you can lean in |
 | Add another set of hit sounds | A folder in `Audio/Recorded`, its name in `SoundSceneBuilder.HitSets`, a button in `Settings.uxml` |
+| Change a miscue, cue or cushion sound | `Audio/Recorded`, one folder per choice. `SoundSceneBuilder.cs` lists them in the order of the buttons in `UI/Settings.uxml` |
 | Add an extra (like wild balls) | A row in `UI/Extras.uxml`, a field in `MatchSettings`, and its place in `MatchOptions.cs`, `RulesPanel.cs`, `MatchSession.ChangeRules` and `Online/Message.cs` |
 | Change the house rules | Rows in `UI/HouseRules.uxml`, shared by the main menu (`MatchOptions.cs`) and the pause menu (`RulesPanel.cs`). `MatchSession.ChangeRules` takes them over between two shots |
 | Add a challenge level | `Rules/ChallengeCatalog.cs`: balls, goal, hint. The menu and the stars follow |

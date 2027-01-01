@@ -24,6 +24,7 @@ namespace Billiards.Game
             this.physics = physics;
             score = new MatchScore(settings.RaceTo, firstBreaker);
             Perks = settings.TrickPoints ? new PerkBank(settings.RealisticCue) : null;
+            CountsForRecords = !settings.MoveBalls;
             Rules = RackSetup.CreateRules(settings, firstBreaker);
             Balls = new TableSimulation(physics);
         }
@@ -57,6 +58,9 @@ namespace Billiards.Game
             return score.RacksWon(player);
         }
 
+        /// <summary>False once players could move the balls in this match.</summary>
+        public bool CountsForRecords { get; private set; }
+
         /// <summary>Has the current player bought this for the coming shot?</summary>
         public bool Has(Perk perk)
         {
@@ -83,6 +87,8 @@ namespace Billiards.Game
             settings.RealisticCue = wanted.RealisticCue;
             settings.TrickPoints = wanted.TrickPoints;
             settings.WildBalls = wanted.WildBalls;
+            settings.MoveBalls = wanted.MoveBalls;
+            if (settings.MoveBalls) CountsForRecords = false; // and it stays like that
             settings.Speed = wanted.Speed;
             Settings = settings;
             physics = newPhysics;

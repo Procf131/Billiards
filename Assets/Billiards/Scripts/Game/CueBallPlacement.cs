@@ -92,14 +92,14 @@ namespace Billiards.Game
         }
 
         /// <summary>
-        /// The same for a player who walks around with the white: it lies where they look, as far as it may. Returns true
+        /// The same for a player who walks around with a ball: it lies where they look, as far as it may. Returns true
         /// when it is put down.
         /// </summary>
-        public bool TickByHand(TableSimulation simulation, BallInHand area, Vector2 lookedAt, bool pointerBlocked)
+        public bool TickByHand(TableSimulation simulation, int ball, BallInHand area, Vector2 lookedAt, bool pointerBlocked)
         {
             Vector2 spot = Table.Spec.ClampToArea(lookedAt, area, EdgeInset);
-            bool isFree = simulation.IsFree(spot, BallSet.Cue);
-            simulation.PlaceBall(BallSet.Cue, spot);
+            bool isFree = simulation.IsFree(spot, ball);
+            simulation.PlaceBall(ball, spot);
             ShowRing(spot, isFree);
             return isFree && Mouse.current != null && IsPutDown(Mouse.current, pointerBlocked);
         }

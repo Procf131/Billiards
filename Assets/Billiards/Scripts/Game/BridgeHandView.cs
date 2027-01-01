@@ -31,6 +31,8 @@ namespace Billiards.Game
         [SerializeField] private GameObject[] poses;
         [Tooltip("The high bridge for a steep cue.")]
         [SerializeField] private GameObject steepPose;
+        [Tooltip("Held freely over the table, for a cue that comes almost straight down.")]
+        [SerializeField] private GameObject airPose;
         [Tooltip("Dark spots where the fingertips touch. Without them the hand seems to float.")]
         [SerializeField] private Transform[] tipShadows;
 
@@ -82,13 +84,14 @@ namespace Billiards.Game
             transform.SetPositionAndRotation(TableSpace.ToWorld(spot, axis - place.Gap) - up, rotation);
             transform.localScale = new Vector3(PlayerOptions.LeftHanded ? -1f : 1f, 1f, 1f);
 
-            GameObject pose = !isRest && place.IsSteep ? steepPose : poses[(int)game.Stance.Bridge];
+            GameObject pose = isRest ? poses[(int)Bridge.Rest] : place.IsInAir ? airPose : place.IsSteep ? steepPose : poses[(int)game.Stance.Bridge];
             Show(pose);
             if (isRest) return;
             pose.GetComponent<Renderer>().enabled = !PlayerOptions.BareHand;
             pose.transform.Find(BareName).gameObject.SetActive(PlayerOptions.BareHand);
             PlaceShadows(place);
-            pose.transform.Find(ArmName).localRotation = Quaternion.Euler(-place.Tilt, 0f, 0f); // the wrist bends, the arm stays low
+            // The wrist bends, the arm stays low.
+            pose.transform.Find(ArmName).localRotation = Quaternion.Inverse(pose.transform.localRotation) * Quaternion.Euler(-place.Tilt, 0f, 0f);
         }
 
         private void PlaceShadows(in HandPlace place)
@@ -113,6 +116,7 @@ namespace Billiards.Game
         {
             foreach (GameObject candidate in poses) candidate.SetActive(candidate == pose);
             steepPose.SetActive(steepPose == pose);
+            airPose.SetActive(airPose == pose);
             if (pose != null) return;
             foreach (Transform shadow in tipShadows) shadow.gameObject.SetActive(false);
         }

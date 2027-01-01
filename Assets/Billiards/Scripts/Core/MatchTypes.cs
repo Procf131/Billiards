@@ -104,6 +104,9 @@ namespace Billiards.Core
         /// <summary>Six balls of every rack can do something special (BallKind). Not in challenges.</summary>
         public bool WildBalls;
 
+        /// <summary>Before their own shot, players may put any ball somewhere else. Pure fun, so it doesn't count for the records.</summary>
+        public bool MoveBalls;
+
         public GameSpeed Speed;
 
         /// <summary>Pool only: 9 feet instead of 7. Challenges have their own table.</summary>

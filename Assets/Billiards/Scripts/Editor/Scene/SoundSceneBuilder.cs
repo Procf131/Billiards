@@ -20,10 +20,13 @@ namespace Billiards.EditorTools
         /// <summary>Folders with their own hits, in the order of the buttons in Settings.uxml. The last one is the ordinary folder.</summary>
         private static readonly string[] HitSets = { "Soft/", "Crisp/", "" };
 
+        /// <summary>In the order of the buttons in Settings.uxml.</summary>
+        private static readonly string[] Miscues = { "Miscue/clack", "Miscue/snap", "Miscue/scrape" };
+
         private static readonly (string field, string file)[] Takes =
         {
             ("pocketEmpty", "pocket_empty"), ("pocketFull", "pocket_full"), ("ballLand", "ball_land"),
-            ("ballOffTable", "ball_off_table"), ("doubleHit", "double_hit"), ("miscue", "miscue"),
+            ("ballOffTable", "ball_off_table"), ("doubleHit", "double_hit"),
             ("blast", "blast")
         };
 
@@ -72,6 +75,8 @@ namespace Billiards.EditorTools
                     }
                 }
             }
+            Wiring.SetSize(player, "miscues", Miscues.Length);
+            for (int i = 0; i < Miscues.Length; i++) Wiring.SetArray(player, $"miscues.Array.data[{i}].clips", AllTakes(Miscues[i]));
             foreach ((string field, string file) in Takes) Wiring.SetArray(player, $"{field}.clips", AllTakes(file));
             foreach ((string field, string file) in Single) Wiring.Set(player, field, Clip(file));
             return player;

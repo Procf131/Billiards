@@ -40,9 +40,15 @@ namespace Billiards.Simulation
         public static HandShape Of(Bridge bridge) => All[(int)bridge];
 
         /// <summary>The high bridge for a steep cue.</summary>
-        public static HandShape Steep => All[All.Length - 1];
+        public static HandShape Steep => All[All.Length - 2];
 
-        /// <summary>In the order of Bridge, without the rest. The steep one comes last.</summary>
+        /// <summary>The hand that touches nothing, for a cue that comes almost straight down.</summary>
+        public static HandShape Air => All[All.Length - 1];
+
+        /// <summary>It tips up around its first fingertip, and in the air around the spot below the cue.</summary>
+        public float Pivot => Tips.Length > 0 ? Tips[0].z : 0f;
+
+        /// <summary>In the order of Bridge, without the rest. Those for a steep cue come last.</summary>
         private static readonly HandShape[] All =
         {
             new HandShape
@@ -151,28 +157,54 @@ namespace Billiards.Simulation
             },
             new HandShape
             {
-                CueHeight = 0.09f,
-                Tips = new[] { new Vector3(-0.0122f, 0.0073f, 0.0355f), new Vector3(-0.0419f, 0.0073f, 0.0482f), new Vector3(-0.0682f, 0.007f, 0.0395f), new Vector3(-0.0864f, 0.0089f, 0.0177f) },
-                Wrist = new Vector3(-0.0513f, 0.1009f, -0.0781f), Arm = new Vector3(-0.38f, 0.17f, -0.24f),
+                CueHeight = 0.101f,
+                Tips = new[] { new Vector3(0.0054f, 0.0137f, 0.0173f), new Vector3(-0.0228f, 0.0054f, 0.013f), new Vector3(-0.0502f, 0.0054f, 0.0567f), new Vector3(-0.0829f, 0.0128f, 0.0224f) },
+                Wrist = new Vector3(-0.0738f, 0.1242f, -0.0643f), Arm = new Vector3(-0.35f, 0.21f, -0.24f),
                 Rods = new[]
                 {
-                    new Rod(new Vector3(-0.0074f, 0.0742f, 0f), new Vector3(-0.0072f, 0.0517f, 0.0366f), 0.0083f),
-                    new Rod(new Vector3(-0.0072f, 0.0517f, 0.0366f), new Vector3(-0.0095f, 0.0273f, 0.0416f), 0.0083f),
-                    new Rod(new Vector3(-0.0095f, 0.0273f, 0.0416f), new Vector3(-0.0122f, 0.0073f, 0.0355f), 0.0083f),
-                    new Rod(new Vector3(-0.0266f, 0.076f, 0.0094f), new Vector3(-0.0342f, 0.0557f, 0.0511f), 0.0083f),
-                    new Rod(new Vector3(-0.0342f, 0.0557f, 0.0511f), new Vector3(-0.0393f, 0.0276f, 0.0562f), 0.0083f),
-                    new Rod(new Vector3(-0.0393f, 0.0276f, 0.0562f), new Vector3(-0.0419f, 0.0073f, 0.0482f), 0.0083f),
-                    new Rod(new Vector3(-0.0475f, 0.0771f, 0.0081f), new Vector3(-0.0594f, 0.0537f, 0.0422f), 0.008f),
-                    new Rod(new Vector3(-0.0594f, 0.0537f, 0.0422f), new Vector3(-0.0655f, 0.0277f, 0.0462f), 0.008f),
-                    new Rod(new Vector3(-0.0655f, 0.0277f, 0.0462f), new Vector3(-0.0682f, 0.007f, 0.0395f), 0.008f),
-                    new Rod(new Vector3(-0.0677f, 0.0765f, 0.0018f), new Vector3(-0.0765f, 0.0458f, 0.0101f), 0.0072f),
-                    new Rod(new Vector3(-0.0765f, 0.0458f, 0.0101f), new Vector3(-0.0816f, 0.0269f, 0.0142f), 0.0072f),
-                    new Rod(new Vector3(-0.0816f, 0.0269f, 0.0142f), new Vector3(-0.0864f, 0.0089f, 0.0177f), 0.0072f),
-                    new Rod(new Vector3(-0.0276f, 0.0822f, -0.0618f), new Vector3(0.0068f, 0.0715f, -0.0365f), 0.0095f),
-                    new Rod(new Vector3(0.0068f, 0.0715f, -0.0365f), new Vector3(0.0176f, 0.0807f, -0.0068f), 0.0095f),
-                    new Rod(new Vector3(0.0176f, 0.0807f, -0.0068f), new Vector3(0.015f, 0.0955f, 0.0157f), 0.0095f),
-                    new Rod(new Vector3(-0.0513f, 0.1009f, -0.0781f), new Vector3(-0.0074f, 0.0742f, 0f), 0.0165f),
-                    new Rod(new Vector3(-0.0513f, 0.1009f, -0.0781f), new Vector3(-0.0677f, 0.0765f, 0.0018f), 0.0165f)
+                    new Rod(new Vector3(-0.023f, 0.0959f, 0.0088f), new Vector3(-0.0071f, 0.0577f, 0.0206f), 0.0083f),
+                    new Rod(new Vector3(-0.0071f, 0.0577f, 0.0206f), new Vector3(0.0002f, 0.0338f, 0.0205f), 0.0083f),
+                    new Rod(new Vector3(0.0002f, 0.0338f, 0.0205f), new Vector3(0.0054f, 0.0137f, 0.0173f), 0.0083f),
+                    new Rod(new Vector3(-0.0418f, 0.0909f, 0.0178f), new Vector3(-0.0289f, 0.0488f, 0.034f), 0.0083f),
+                    new Rod(new Vector3(-0.0289f, 0.0488f, 0.034f), new Vector3(-0.0233f, 0.0208f, 0.0288f), 0.0083f),
+                    new Rod(new Vector3(-0.0233f, 0.0208f, 0.0288f), new Vector3(-0.0228f, 0.0054f, 0.013f), 0.0083f),
+                    new Rod(new Vector3(-0.0623f, 0.0868f, 0.0162f), new Vector3(-0.0568f, 0.0504f, 0.0383f), 0.008f),
+                    new Rod(new Vector3(-0.0568f, 0.0504f, 0.0383f), new Vector3(-0.0532f, 0.0256f, 0.0484f), 0.008f),
+                    new Rod(new Vector3(-0.0532f, 0.0256f, 0.0484f), new Vector3(-0.0502f, 0.0054f, 0.0567f), 0.008f),
+                    new Rod(new Vector3(-0.0818f, 0.0822f, 0.0093f), new Vector3(-0.0836f, 0.0517f, 0.0216f), 0.0072f),
+                    new Rod(new Vector3(-0.0836f, 0.0517f, 0.0216f), new Vector3(-0.0836f, 0.0317f, 0.0234f), 0.0072f),
+                    new Rod(new Vector3(-0.0836f, 0.0317f, 0.0234f), new Vector3(-0.0829f, 0.0128f, 0.0224f), 0.0072f),
+                    new Rod(new Vector3(-0.0457f, 0.1095f, -0.0511f), new Vector3(-0.0036f, 0.1171f, -0.0409f), 0.0095f),
+                    new Rod(new Vector3(-0.0036f, 0.1171f, -0.0409f), new Vector3(0.0269f, 0.1196f, -0.0286f), 0.0095f),
+                    new Rod(new Vector3(0.0269f, 0.1196f, -0.0286f), new Vector3(0.0491f, 0.1177f, -0.0134f), 0.0095f),
+                    new Rod(new Vector3(-0.0738f, 0.1242f, -0.0643f), new Vector3(-0.023f, 0.0959f, 0.0088f), 0.0165f),
+                    new Rod(new Vector3(-0.0738f, 0.1242f, -0.0643f), new Vector3(-0.0818f, 0.0822f, 0.0093f), 0.0165f)
+                }
+            },
+            new HandShape
+            {
+                CueHeight = 0.19f,
+                Tips = new Vector3[0],
+                Wrist = new Vector3(-0.0826f, 0.1913f, -0.0768f), Arm = new Vector3(-0.4f, -0.02f, -0.2f),
+                Rods = new[]
+                {
+                    new Rod(new Vector3(-0.0075f, 0.1872f, -0.0213f), new Vector3(0.0316f, 0.1898f, -0.0037f), 0.0083f),
+                    new Rod(new Vector3(0.0316f, 0.1898f, -0.0037f), new Vector3(0.0534f, 0.1973f, 0.006f), 0.0083f),
+                    new Rod(new Vector3(0.0534f, 0.1973f, 0.006f), new Vector3(0.0707f, 0.2064f, 0.0136f), 0.0083f),
+                    new Rod(new Vector3(0.0036f, 0.1846f, -0.0395f), new Vector3(0.0472f, 0.188f, -0.0221f), 0.0083f),
+                    new Rod(new Vector3(0.0472f, 0.188f, -0.0221f), new Vector3(0.0728f, 0.1971f, -0.0121f), 0.0083f),
+                    new Rod(new Vector3(0.0728f, 0.1971f, -0.0121f), new Vector3(0.0912f, 0.2069f, -0.005f), 0.0083f),
+                    new Rod(new Vector3(0.0052f, 0.1862f, -0.0603f), new Vector3(0.0462f, 0.1896f, -0.0479f), 0.008f),
+                    new Rod(new Vector3(0.0462f, 0.1896f, -0.0479f), new Vector3(0.0708f, 0.1981f, -0.0407f), 0.008f),
+                    new Rod(new Vector3(0.0708f, 0.1981f, -0.0407f), new Vector3(0.0897f, 0.208f, -0.0352f), 0.008f),
+                    new Rod(new Vector3(0.0024f, 0.191f, -0.0808f), new Vector3(0.0347f, 0.1936f, -0.0745f), 0.0072f),
+                    new Rod(new Vector3(0.0347f, 0.1936f, -0.0745f), new Vector3(0.0533f, 0.1999f, -0.071f), 0.0072f),
+                    new Rod(new Vector3(0.0533f, 0.1999f, -0.071f), new Vector3(0.07f, 0.2085f, -0.068f), 0.0072f),
+                    new Rod(new Vector3(-0.0652f, 0.2013f, -0.049f), new Vector3(-0.0355f, 0.2061f, -0.0169f), 0.0095f),
+                    new Rod(new Vector3(-0.0355f, 0.2061f, -0.0169f), new Vector3(-0.0131f, 0.2097f, 0.0071f), 0.0095f),
+                    new Rod(new Vector3(-0.0131f, 0.2097f, 0.0071f), new Vector3(0.0036f, 0.2128f, 0.0281f), 0.0095f),
+                    new Rod(new Vector3(-0.0826f, 0.1913f, -0.0768f), new Vector3(-0.0075f, 0.1872f, -0.0213f), 0.0165f),
+                    new Rod(new Vector3(-0.0826f, 0.1913f, -0.0768f), new Vector3(0.0024f, 0.191f, -0.0808f), 0.0165f)
                 }
             }
         };

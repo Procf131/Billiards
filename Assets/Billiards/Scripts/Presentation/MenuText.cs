@@ -77,6 +77,7 @@ namespace Billiards.Presentation
             var parts = new List<string>();
             if (settings.TrickPoints) parts.Add("trick points");
             if (settings.WildBalls) parts.Add("wild balls");
+            if (settings.MoveBalls) parts.Add("move balls");
             return parts.Count == 0 ? "none" : string.Join(", ", parts);
         }
 

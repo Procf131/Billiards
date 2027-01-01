@@ -118,7 +118,7 @@ namespace Billiards.Presentation
                     Text("Walk", "One key to leave the cue, the same key to come back. Your aim stays as it was.", GameAction.Walk),
                     Text("Move", "Mouse to look, these keys to walk. The settings have your height.", GameAction.Follow, GameAction.SpinLeft, GameAction.Draw, GameAction.SpinRight),
                     Text("Bend down", "You lean forward over the table, to look along the cloth. Or turn the mouse wheel.", GameAction.LowerCue, GameAction.RaiseCue),
-                    Text("White in your hand", "Walk, look at a spot and click to put it down. This key changes between that and the view from above.", GameAction.SwitchView),
+                    Text("White in your hand", "After a foul, before the break and always in the sandbox. Walk, look at a spot and click to put it down. You stay standing and can take it again with the first key until you shoot. The second key shows the table from above instead.", GameAction.MoveCueBall, GameAction.SwitchView),
                     Text("Aim from there", "Look at the spot you want to hit and click: the cue points at it, and you are back behind the white.")
                 }
             },
@@ -149,6 +149,17 @@ namespace Billiards.Presentation
                 Id = "WildBalls", Title = "Wild balls", IsNeeded = match => match.WildBalls,
                 Intro = "Six balls of every rack glow and can do something special. Three kinds per rack, two of each, the same for both players. The rules stay the same.",
                 Entries = Array.ConvertAll(WildText.Kinds, kind => new GuideEntry { Name = kind.ToString(), Text = WildText.ExplanationOf(kind), Kind = kind })
+            },
+            new GuideTopic
+            {
+                Id = "MoveBalls", Title = "Move balls", IsNeeded = match => match.MoveBalls || match.Mode == GameMode.Sandbox,
+                Intro = "Before your shot you can put any ball somewhere else.",
+                Entries = new[]
+                {
+                    Text("While walking", "Look at a ball and take it. Look at a free spot and press again to put it down. Without a ball in sight you take the white.", GameAction.MoveCueBall),
+                    Text("From above", "Drag a ball with the left mouse button."),
+                    Text("Records", "Matches with this extra don't count for them.")
+                }
             }
         };
 

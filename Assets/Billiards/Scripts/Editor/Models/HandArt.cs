@@ -75,6 +75,9 @@ namespace Billiards.EditorTools
         {
             var bounds = new Bounds();
             bounds.SetMinMax(new Vector3(-0.15f, -0.01f, -0.17f), new Vector3(0.045f, 0.1f, 0.095f) + Vector3.up * Mathf.Max(0f, pose.Wrist.y - 0.06f));
+            Vector3 room = Vector3.one * (4f * FingerRadius); // around a tip, or the model ends before the finger does
+            bounds.Encapsulate(new Bounds(pose.Thumb[pose.Thumb.Length - 1], room));
+            foreach (Vector3[] finger in pose.Fingers) bounds.Encapsulate(new Bounds(finger[finger.Length - 1], room));
             if (!isBare)
             {
                 builder.UseSubmesh(GloveSubmesh);
@@ -244,7 +247,8 @@ namespace Billiards.EditorTools
                 float height = Mathf.Lerp(0.0007f, -0.0003f, rim * rim * rim * rim);
                 // The finger gets thicker behind its tip.
                 float thickness = radius * (1f + 0.07f * (1f - lengthwise));
-                Vector3 position = tip + along * (lengthwise * halfLength - 0.001f) + normal * (thickness + height);
+                // It ends where the finger begins to round off. Further out it would stand in the air.
+                Vector3 position = tip + along * ((lengthwise - 1f) * halfLength + 0.0004f) + normal * (thickness + height);
                 return new MeshVertex(position, normal + along * (lengthwise * 0.15f), TrimSheet.Uv(Swatch.Nail, 0.5f, (lengthwise + 1f) * 0.5f));
             });
         }
@@ -260,8 +264,8 @@ namespace Billiards.EditorTools
             AddTube(front, axis, Swatch.GloveCuff, new[]
             {
                 new Vector3(-0.014f, 0f, 0f), new Vector3(-0.011f, 0.014f, 0.011f), new Vector3(-0.005f, 0.0225f, 0.018f), // round inside the wrist
-                new Vector3(0f, 0.0255f, 0.0205f), new Vector3(0.002f, 0.0282f, 0.0228f),
-                new Vector3(bandLength, 0.0285f, 0.0235f), new Vector3(bandLength + 0.001f, 0.026f, 0.021f)
+                new Vector3(0f, 0.0262f, 0.0222f), new Vector3(0.002f, 0.0288f, 0.0244f),
+                new Vector3(bandLength, 0.0288f, 0.0244f), new Vector3(bandLength + 0.001f, 0.026f, 0.021f)
             });
             AddTube(front, axis, Swatch.Sleeve, new[]
             {

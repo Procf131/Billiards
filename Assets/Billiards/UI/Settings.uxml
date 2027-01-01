@@ -126,6 +126,14 @@
                                 <ui:Button text="Deep" class="option" />
                             </ui:VisualElement>
                         </ui:VisualElement>
+                        <ui:VisualElement class="option-group">
+                            <ui:Label text="Miscue sound (click to hear it)" class="option-group__label" />
+                            <ui:VisualElement name="miscueSoundOptions" class="options">
+                                <ui:Button text="Clack" class="option" />
+                                <ui:Button text="Snap" class="option" />
+                                <ui:Button text="Scrape" class="option" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
 

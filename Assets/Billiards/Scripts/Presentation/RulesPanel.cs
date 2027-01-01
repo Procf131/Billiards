@@ -22,6 +22,7 @@ namespace Billiards.Presentation
         private OptionRow trickPoints;
         private OptionRow wildBalls;
         private OptionRow views;
+        private OptionRow moveBalls;
         private OptionRow aimAid;
         private OptionRow cueing;
         private OptionRow speed;
@@ -42,11 +43,12 @@ namespace Billiards.Presentation
             calls = Row("callOptions");
             trickPoints = Row("trickOptions");
             wildBalls = Row("wildOptions");
+            moveBalls = Row("moveOptions");
             views = Row("viewOptions");
             aimAid = Row("aimAidOptions");
             cueing = Row("cueingOptions");
             speed = Row("speedOptions");
-            all = new[] { calls, trickPoints, wildBalls, views, aimAid, cueing, speed };
+            all = new[] { calls, trickPoints, wildBalls, moveBalls, views, aimAid, cueing, speed };
             foreach (OptionRow row in all) row.Changed += Apply;
 
             backButton.clicked += Close;
@@ -78,6 +80,7 @@ namespace Billiards.Presentation
             calls.Select((int)settings.Calls);
             trickPoints.Select(settings.TrickPoints ? On : 0);
             wildBalls.Select(settings.WildBalls ? On : 0);
+            moveBalls.Select(settings.MoveBalls || game.IsSandbox ? On : 0);
             views.Select((int)settings.Views);
             aimAid.Select((int)settings.AimAid);
             cueing.Select(settings.RealisticCue ? On : 0);
@@ -89,6 +92,7 @@ namespace Billiards.Presentation
             panel.Q<VisualElement>("customGroup").SetEnabled(ownRules);
             panel.Q<VisualElement>("trickGroup").SetEnabled(!game.IsSandbox);
             panel.Q<VisualElement>("wildGroup").SetEnabled(!game.IsSandbox);
+            panel.Q<VisualElement>("moveGroup").SetEnabled(!game.IsSandbox);
             panel.Q<VisualElement>("viewOptions").parent.SetEnabled(!game.IsSandbox);
             explanation.text = "";
             dialog.Open(backButton, opener);
@@ -100,6 +104,7 @@ namespace Billiards.Presentation
             settings.Calls = (CallRule)calls.Selected;
             settings.TrickPoints = trickPoints.Selected == On;
             settings.WildBalls = wildBalls.Selected == On;
+            settings.MoveBalls = moveBalls.Selected == On;
             settings.Views = (ViewRule)views.Selected;
             settings.AimAid = (AimAid)aimAid.Selected;
             settings.RealisticCue = cueing.Selected == On;

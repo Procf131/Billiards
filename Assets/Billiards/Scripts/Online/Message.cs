@@ -24,7 +24,7 @@ namespace Billiards.Online
     internal static class Message
     {
         /// <summary>Raise it with every change to a message, to the rules or to the physics.</summary>
-        public const int Version = 5;
+        public const int Version = 6;
 
         private const int MaxListLength = 64;
 
@@ -101,6 +101,10 @@ namespace Billiards.Online
                     case DecisionKind.PlaceCueBall:
                         Write(writer, decision.Position);
                         break;
+                    case DecisionKind.MoveBall:
+                        writer.Write((byte)decision.Ball);
+                        Write(writer, decision.Position);
+                        break;
                     case DecisionKind.BuyPerk:
                     case DecisionKind.RefundPerk:
                         writer.Write((byte)decision.Perk);
@@ -139,6 +143,11 @@ namespace Billiards.Online
                 case DecisionKind.PlaceCueBall:
                     decision.Position = ReadVector(reader);
                     break;
+                case DecisionKind.MoveBall:
+                    decision.Ball = reader.ReadByte();
+                    if (decision.Ball >= BallSet.Count) throw new InvalidDataException("No ball " + decision.Ball);
+                    decision.Position = ReadVector(reader);
+                    break;
                 case DecisionKind.BuyPerk:
                 case DecisionKind.RefundPerk:
                     decision.Perk = ReadEnum<Perk>(reader);
@@ -168,6 +177,7 @@ namespace Billiards.Online
             writer.Write(settings.RealisticCue);
             writer.Write(settings.TrickPoints);
             writer.Write(settings.WildBalls);
+            writer.Write(settings.MoveBalls);
             writer.Write((byte)settings.Speed);
             writer.Write(settings.RaceTo);
             writer.Write(settings.BigTable);
@@ -189,6 +199,7 @@ namespace Billiards.Online
                 RealisticCue = reader.ReadBoolean(),
                 TrickPoints = reader.ReadBoolean(),
                 WildBalls = reader.ReadBoolean(),
+                MoveBalls = reader.ReadBoolean(),
                 Speed = ReadEnum<GameSpeed>(reader),
                 RaceTo = reader.ReadInt32(),
                 BigTable = reader.ReadBoolean(),

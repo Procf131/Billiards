@@ -15,6 +15,9 @@ namespace Billiards.EditorTools
         /// <summary>The hand in the prefab that the high bridge uses for a steep cue.</summary>
         public const string SteepHand = "Steep";
 
+        /// <summary>The one for a cue that comes almost straight down.</summary>
+        public const string AirHand = "Air";
+
         [MenuItem("Billiards/Rebuild Art")]
         public static void BuildAll()
         {
@@ -102,16 +105,17 @@ namespace Billiards.EditorTools
             return mesh;
         }
 
-        /// <summary>One child per bridge, named like the enum, and one more for a steep cue. Only the first is switched on.</summary>
+        /// <summary>One child per bridge, named like the enum, and two more for a steep cue. Only the first is switched on.</summary>
         private static void BuildBridgeHand(ArtMaterials materials)
         {
             (string name, HandPose pose)[] hands =
             {
                 (nameof(Bridge.Open), HandPose.Open), (nameof(Bridge.HighOpen), HandPose.HighOpen), (nameof(Bridge.Closed), HandPose.Closed),
-                (nameof(Bridge.Rail), HandPose.Rail), (SteepHand, HandPose.Steep)
+                (nameof(Bridge.Rail), HandPose.Rail), (SteepHand, HandPose.Steep), (AirHand, HandPose.Air)
             };
             Mesh arm = ArtAssets.SaveMesh("BridgeArm", builder => HandArt.BuildArm(builder, HandPose.Open), true);
             Mesh steepArm = ArtAssets.SaveMesh("BridgeArm_Steep", builder => HandArt.BuildArm(builder, HandPose.Steep), true);
+            Mesh airArm = ArtAssets.SaveMesh("BridgeArm_Air", builder => HandArt.BuildArm(builder, HandPose.Air), true);
             ArtAssets.SavePrefab("BridgeHand", root =>
             {
                 foreach ((string name, HandPose pose) in hands)
@@ -125,7 +129,8 @@ namespace Billiards.EditorTools
 
                     GameObject armPart = ArtAssets.GetOrAddChild(hand, BridgeHandView.ArmName);
                     armPart.transform.localPosition = pose.Wrist;
-                    ArtAssets.SetModel(armPart, pose == HandPose.Steep ? steepArm : arm, ShadowCastingMode.On, materials.Matte);
+                    hand.transform.SetLocalPositionAndRotation(pose.Place, pose.Turn);
+                    ArtAssets.SetModel(armPart, pose == HandPose.Steep ? steepArm : pose == HandPose.Air ? airArm : arm, ShadowCastingMode.On, materials.Matte);
                 }
 
                 GameObject rest = ArtAssets.GetOrAddChild(root, nameof(Bridge.Rest));

@@ -139,7 +139,7 @@ namespace Billiards.EditorTools
             Wiring.Set(effects, "flash", flash);
         }
 
-        private const float FingertipRadius = 0.0085f;
+        private const float FingertipRadius = 0.0068f;
 
         private static void BuildHand(GameController game, CueView cue)
         {
@@ -149,6 +149,7 @@ namespace Billiards.EditorTools
             Wiring.Set(view, "game", game);
             Wiring.Set(view, "cue", cue);
             Wiring.Set(view, "steepPose", hand.transform.Find(ArtBuilder.SteepHand).gameObject);
+            Wiring.Set(view, "airPose", hand.transform.Find(ArtBuilder.AirHand).gameObject);
             Wiring.SetArray(view, "tipShadows", Enumerable.Range(0, 4).Select(_ => ContactShadow.Create(hand.transform, FingertipRadius).transform).ToArray());
             Wiring.SetArray(view, "poses", System.Enum.GetNames(typeof(Bridge)).Select(pose => hand.transform.Find(pose).gameObject).ToArray());
         }

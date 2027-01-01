@@ -10,6 +10,7 @@ namespace Billiards.Presentation
     {
         private const string SaveKey = "SoundLevel";
         private const string HitSoundKey = "HitSound";
+        private const string MiscueSoundKey = "MiscueSound";
 
         // Off, Low, Full: in the order of the buttons in Settings.uxml.
         private static readonly float[] Volumes = { 0f, 0.35f, 1f };
@@ -23,6 +24,7 @@ namespace Billiards.Presentation
 
         private OptionRow levels;
         private OptionRow hitSounds;
+        private OptionRow miscueSounds;
         private int lastAudible = Full;
 
         private void OnEnable()
@@ -34,6 +36,10 @@ namespace Billiards.Presentation
             hitSounds = new OptionRow(document.rootVisualElement.Q<VisualElement>("hitSoundOptions"), HitSoundKey);
             hitSounds.Changed += ApplyHitSound;
             player.HitSound = hitSounds.Selected;
+
+            miscueSounds = new OptionRow(document.rootVisualElement.Q<VisualElement>("miscueSoundOptions"), MiscueSoundKey);
+            miscueSounds.Changed += ApplyMiscueSound;
+            player.MiscueSound = miscueSounds.Selected;
         }
 
         private void OnDisable()
@@ -42,6 +48,8 @@ namespace Billiards.Presentation
             levels.Unbind();
             hitSounds.Changed -= ApplyHitSound;
             hitSounds.Unbind();
+            miscueSounds.Changed -= ApplyMiscueSound;
+            miscueSounds.Unbind();
         }
 
         private void Update()
@@ -63,6 +71,12 @@ namespace Billiards.Presentation
         {
             player.HitSound = hitSounds.Selected;
             player.PlaySample();
+        }
+
+        private void ApplyMiscueSound()
+        {
+            player.MiscueSound = miscueSounds.Selected;
+            player.PlayMiscueSample();
         }
 
         // The listener hears everything, so one number covers every sound in the game.

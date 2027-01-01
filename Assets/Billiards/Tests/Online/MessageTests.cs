@@ -25,12 +25,28 @@ namespace Billiards.Tests.Online
         }
 
         [Test]
+        public void AMovedBallArrivesExactly()
+        {
+            var spot = new Vector2(0.123456789f, -0.345678912f);
+            Decision arrived = Send(new Decision { Kind = DecisionKind.MoveBall, Ball = 15, Position = spot });
+            Assert.That(arrived.Ball, Is.EqualTo(15));
+            Assert.That(arrived.Position.x, Is.EqualTo(spot.x));
+            Assert.That(arrived.Position.y, Is.EqualTo(spot.y));
+        }
+
+        [Test]
+        public void ABallThatDoesNotExistIsRefused()
+        {
+            Assert.That(() => Send(new Decision { Kind = DecisionKind.MoveBall, Ball = BallSet.Count }), Throws.InstanceOf<InvalidDataException>());
+        }
+
+        [Test]
         public void TheSettingsArriveButNotWhoPlays()
         {
             var settings = new MatchSettings
             {
                 Mode = GameMode.Snooker, Calls = CallRule.EightOnly, Views = ViewRule.SightsOnly, AimAid = AimAid.Cushions, RealisticCue = true,
-                TrickPoints = true, WildBalls = true, Speed = GameSpeed.Blitz, RaceTo = 3, BigTable = true, IsCustom = true, ComputerPlaysPlayer2 = true
+                TrickPoints = true, WildBalls = true, MoveBalls = true, Speed = GameSpeed.Blitz, RaceTo = 3, BigTable = true, IsCustom = true, ComputerPlaysPlayer2 = true
             };
             Decision arrived = Send(new Decision { Kind = DecisionKind.StartMatch, Settings = settings, FirstBreaker = 1, Seed = 1234567 });
             settings.ComputerPlaysPlayer2 = false;

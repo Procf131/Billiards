@@ -5,17 +5,19 @@ Roughly in the order that makes sense: each step uses what the one before it bui
 ## Next round: from playing v0.10 (recording of 1 January 2027, 21:11, 20 minutes, in English)
 **Hands: shape from the reel "Best Bridges For These Situations" by Cal B (Instagram DhdllZSBuci),** measured with a hand tracker (MediaPipe). The
 same tracker judges ours: it finds the joints of the open, high and rail hand about 12-14 mm from where they are. It does **not** recognise the
-closed one (nor the real one in the reel) and the steep one, so those two need a human eye.
+closed one (nor the real one in the reel), so that one needs a human eye. Steep cues: measured on the jump and masse videos by Dr. Dave (hand on
+spread, nearly straight fingers) and by Florian Kohler (open hand in the air, palm up).
 - [x] 1:13, 3:19, 7:00 Fingers point **forward along the cue**, nearly straight, one or two finger widths apart. Ours fan out to the left by up to
       54 degrees and curl, so it looks like a spider. (`dirs` and `reach` in `Tools/hand_poses.py`)
 - [x] 15:26 Closed: the index finger lies **tight around the cue** and touches the thumb. Ours leaves a big ring of air.
 - [x] 0:40, 9:28 Fingernails are on top and visible. Ours are turned to the side.
 - [x] The back of the hand is long, flat and broad, with the wrist in the picture. High is the same hand with the knuckles raised.
-- [ ] 13:05, 13:35 Steep cue: the thumb is a stub and the cue doesn't lie on it. Above about 45 degrees the hand needs another hold.
+- [x] 13:05, 13:35 Steep cue: the thumb is a stub and the cue doesn't lie on it. Above about 45 degrees the hand needs another hold.
 - [x] 11:07 The open hand should not cost so much power.
 
 **Sound**
 - [x] 10:41, 13:58, 14:26 A ball that **lands** still sounds like a drum: 75-90% bass, like the cushions before. (`ball_land`, still generated)
+- [x] Miscues sound like a drum or a tennis racket. Three new ones to choose from, with the tone of four real miscues (1.8-3.3 kHz, no bass).
 - [ ] 9:02 More hit sounds to choose from. Liked: cue on ball, ball on ball (17:57). Cushions are fine (18:27).
 
 **Walking**
@@ -25,6 +27,10 @@ closed one (nor the real one in the reel) and the steep one, so those two need a
 - [ ] 6:09 In first person no top view, except as an option for placing the white. Looking from above with Tab is still possible.
 - [x] 7:43, 16:03, 17:22 Ball in hand in first person: no jump to the top view. The white is in your hand, you walk, look at a spot and put it down.
 - [ ] 5:44, 14:55 See the other player walk and shoot, and watch through their eyes. Needs a character, so this is the next big step.
+
+**Extras**
+- [x] Put the white down without going to the cue, and take it again. Move any ball, as an extra for matches with friends.
+- [ ] Ideas: take a ball while the other player is at the table (needs the order of decisions to be safe online).
 
 **When there is a version to keep**
 - [ ] A guide for rebuilding the game alone: in which order, what each part teaches, and how code, models and online play are made.

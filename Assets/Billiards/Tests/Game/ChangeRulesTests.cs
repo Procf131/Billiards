@@ -28,6 +28,20 @@ namespace Billiards.Tests.Game
         }
 
         [Test]
+        public void AMatchInWhichBallsCouldBeMovedNeverCountsAgain()
+        {
+            Assert.That(session.CountsForRecords, Is.True);
+            MatchSettings wanted = session.Settings;
+            wanted.MoveBalls = true;
+            session.ChangeRules(wanted, PhysicsParams.Default);
+            wanted.MoveBalls = false;
+            session.ChangeRules(wanted, PhysicsParams.Default);
+
+            Assert.That(session.Settings.MoveBalls, Is.False);
+            Assert.That(session.CountsForRecords, Is.False);
+        }
+
+        [Test]
         public void GameTableAndRaceStay()
         {
             MatchSettings wanted = session.Settings;

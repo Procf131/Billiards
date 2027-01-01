@@ -136,18 +136,6 @@ namespace Billiards.EditorTools
             return Synth.Finish(buffer, 0.75f);
         }
 
-        /// <summary>The tip slips off: a thin scrape right after the contact.</summary>
-        public static float[] Miscue(Random random)
-        {
-            float[] buffer = Synth.NewBuffer(0.14f);
-            float pitch = Between(random, 0.9f, 1.1f);
-            BallClick.AddSingle(buffer, 0f, 0.0008f, 0.6f);
-            Synth.AddSweep(buffer, 0.003f, 2500f * pitch, 1500f * pitch, 0.13f, 0.018f);
-            Synth.AddNoise(buffer, 0.002f, 5200f, 1f, 0.014f, random.Next());
-            RoomEcho.Add(buffer, random);
-            return Synth.Finish(buffer, 0.7f);
-        }
-
         // --- Interface ---
 
         public static float[] UiClick()

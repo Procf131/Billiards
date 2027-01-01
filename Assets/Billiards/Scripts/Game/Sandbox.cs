@@ -63,12 +63,6 @@ namespace Billiards.Game
             Meter.Reset();
         }
 
-        internal void Move(int ballId, Vector2 position)
-        {
-            table.PlaceBall(ballId, position);
-            Changed?.Invoke();
-        }
-
         internal void Remember(PlayedShot shot)
         {
             beforeShot.CopyFrom(table);

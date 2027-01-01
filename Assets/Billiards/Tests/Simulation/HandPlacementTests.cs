@@ -50,6 +50,28 @@ namespace Billiards.Tests.Simulation
             Assert.That(Mathf.Abs(steep.Gap), Is.LessThan(0.02f), "the cue lies on the hand");
         }
 
+        // The owner's complaint: for a really steep cue there was no hand at all.
+        [Test]
+        public void AtEveryAngleAHandHoldsTheCue()
+        {
+            for (float angle = 3f; angle <= 80f; angle += 1f)
+            {
+                HandPlace place = Find(angle, Bridge.HighOpen);
+                Assert.That(place.IsFree, Is.True, $"{angle:F0} degrees");
+                Assert.That(Mathf.Abs(place.Gap), Is.LessThan(0.025f), $"{angle:F0} degrees");
+            }
+        }
+
+        [Test]
+        public void ForACueThatComesAlmostStraightDownTheHandIsHeldInTheAir()
+        {
+            HandPlace place = Find(75f, Bridge.HighOpen);
+            Assert.That(place.IsInAir, Is.True);
+            Assert.That(place.Tips, Is.Empty);
+            Assert.That(place.CueHeight, Is.InRange(0.15f, 0.25f), "as high over the ball as in the videos");
+            Assert.That(Find(50f, Bridge.HighOpen).IsInAir, Is.False, "here the fingertips still stand on the cloth");
+        }
+
         // The owner's complaint: near a cushion the hand hung in the air or sank into the wood.
         [Test]
         public void NearACushion_TheFingertipsStandOnTheWoodOrOnTheCloth()

@@ -27,6 +27,9 @@ namespace Billiards.Simulation
         /// <summary>The high bridge has a second pose for a steep cue.</summary>
         public bool IsSteep => Shape == HandShape.Steep;
 
+        /// <summary>It hangs over the table and touches nothing.</summary>
+        public bool IsInAir => Shape == HandShape.Air;
+
         /// <summary>How high above the surface the hand carries the cue before it tips up, in metres.</summary>
         public float CueHeight => Shape.CueHeight;
 
@@ -44,7 +47,7 @@ namespace Billiards.Simulation
     /// Finds a place for a bridge hand behind the cue ball. All fingertips have to stand on the same surface, no part
     /// of the hand may be inside a ball or the rail, and the cue has to lie on the hand. For that the hand can move
     /// back and forth. The high bridge also has a steeper pose and can tip up a little around its fingertips, which lets
-    /// it arch over a ball.
+    /// it arch over a ball. Where the cue comes down too steeply for that, players hold their hand in the air.
     /// </summary>
     public static class HandPlacement
     {
@@ -55,6 +58,11 @@ namespace Billiards.Simulation
         private const float GapWeight = 12f; // a cue that floats over the hand looks worse than an unusual distance
         private const float TiltWeight = 0.004f; // rather closer to the ball than up on the fingertips
         private const float Comfortable = 0.2f;
+        private const float ClosestSteep = 0.03f; // on its fingertips it can stand right behind the ball
+        private const float FinestStep = 0.004f; // change of the cue's height from one place to the next
+        private const float AirAngle = 75f; // of the cue the hand in the air is made for, in degrees
+        private const float AlwaysAir = 66f;
+        private const float SometimesAir = 45f; // from here on, if it can't stand
         private const float EvenGround = 0.004f; // metres the fingertips may differ in height
         private const float WidestHand = 0.3f;
         private const float LongestHand = 0.8f;
@@ -67,19 +75,22 @@ namespace Billiards.Simulation
             var spot = new Spot(table, aim, rightHanded);
             var best = new HandPlace { Distance = Comfortable, Gap = float.PositiveInfinity };
             float lowestCost = float.PositiveInfinity;
-            Search(HandShape.Of(bridge), bridge == Bridge.HighOpen ? MaxTilt : 0f);
-            if (bridge == Bridge.HighOpen) Search(HandShape.Steep, MaxTilt);
-            return best;
+            Search(HandShape.Of(bridge), bridge == Bridge.HighOpen ? MaxTilt : 0f, Comfortable, Step, Closest);
+            if (bridge != Bridge.HighOpen) return best;
 
-            void Search(HandShape shape, float maxTilt)
+            float angle = Mathf.Atan(slope) * Mathf.Rad2Deg;
+            float rightHeight = (HandShape.Steep.CueHeight - heightAtBall) / Mathf.Max(slope, 0.01f);
+            if (angle < AlwaysAir) Search(HandShape.Steep, MaxTilt, Mathf.Min(Comfortable, rightHeight), Mathf.Min(Step, FinestStep / Mathf.Max(slope, 0.01f)), ClosestSteep);
+            return angle >= AlwaysAir || angle >= SometimesAir && !best.IsGood ? InAir(heightAtBall, slope, angle) : best;
+
+            void Search(HandShape shape, float maxTilt, float start, float step, float closest)
             {
-                // From the best distance outwards, so that the search can stop as soon as it can only get worse.
+                // From the start outwards, which finds the best place early and makes the rest quick.
                 for (int i = 0; i <= 2 * Steps; i++)
                 {
-                    float offset = (i + 1) / 2 * Step;
-                    if (offset >= lowestCost) break;
-                    float distance = Comfortable + (i % 2 == 0 ? offset : -offset);
-                    if (distance < Closest) continue;
+                    float offset = (i + 1) / 2 * step;
+                    float distance = start + (i % 2 == 0 ? offset : -offset);
+                    if (distance < closest || Mathf.Abs(distance - Comfortable) >= lowestCost) continue;
 
                     float axis = heightAtBall + distance * slope;
                     float tilt = maxTilt > 0f ? TiltFor(spot, shape, distance, axis, maxTilt) : 0f;
@@ -94,6 +105,15 @@ namespace Billiards.Simulation
                     best = new HandPlace { Shape = shape, Distance = distance, Tilt = tilt, Surface = surface, Gap = gap };
                 }
             }
+        }
+
+        /// <summary>It turns with the cue and is always high enough to have nothing in its way.</summary>
+        private static HandPlace InAir(float heightAtBall, float slope, float angle)
+        {
+            HandShape shape = HandShape.Air;
+            float tilt = angle - AirAngle;
+            float height = Tipped(shape, new Vector3(0f, shape.CueHeight, 0f), tilt).y;
+            return new HandPlace { Shape = shape, Distance = (height - heightAtBall) / slope, Tilt = tilt };
         }
 
         /// <summary>The tilt that brings this hand up to the cue, as far as it can.</summary>
@@ -117,7 +137,7 @@ namespace Billiards.Simulation
         /// <summary>Where a point of the hand is after it was tipped up around its fingertips.</summary>
         internal static Vector3 Tipped(HandShape shape, Vector3 point, float tilt)
         {
-            float pivot = shape.Tips[0].z;
+            float pivot = shape.Pivot;
             float sin = Mathf.Sin(tilt * Mathf.Deg2Rad);
             float cos = Mathf.Cos(tilt * Mathf.Deg2Rad);
             float fromTips = point.z - pivot;

@@ -41,6 +41,9 @@ namespace Billiards.Game
             Position = TableSpace.ToWorld(position, Height), Yaw = yaw, Pitch = pitch, FieldOfView = FieldOfView
         };
 
+        /// <summary>Direction on the table the player looks in.</summary>
+        public Vector2 Facing => Ahead;
+
         private Vector2 Ahead => new Vector2(Mathf.Sin(yaw * Mathf.Deg2Rad), Mathf.Cos(yaw * Mathf.Deg2Rad));
 
         /// <summary>Takes a step back from the shot, in line with it, and looks along it.</summary>

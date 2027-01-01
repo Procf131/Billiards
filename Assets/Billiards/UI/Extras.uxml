@@ -15,4 +15,11 @@
             <ui:Button text="On" tooltip="Six balls of every rack can do something special. Both players get the same kinds." class="option" />
         </ui:VisualElement>
     </ui:VisualElement>
+    <ui:VisualElement name="moveGroup" class="option-group">
+        <ui:Label text="Move balls" class="option-group__label" />
+        <ui:VisualElement name="moveOptions" class="options">
+            <ui:Button text="Off" tooltip="Only a foul puts the white in your hand." class="option" />
+            <ui:Button text="On" tooltip="Before your shot you can pick up any ball and put it somewhere else. Doesn't count for the records." class="option" />
+        </ui:VisualElement>
+    </ui:VisualElement>
 </ui:UXML>

@@ -339,7 +339,7 @@
                     <ui:Label text="Resume" class="action__label" picking-mode="Ignore" />
                     <ui:Label text="Esc" class="key key--on-accent" picking-mode="Ignore" />
                 </ui:Button>
-                <ui:Button name="pauseRulesButton" text="House rules" class="action" />
+                <ui:Button name="pauseRulesButton" text="Extras and house rules" class="action" />
                 <ui:Button name="pauseSettingsButton" text="Settings" class="action" />
                 <ui:Button name="pauseGuideButton" text="How to play" class="action" />
                 <ui:Button name="restartButton" text="Restart match" class="action" />

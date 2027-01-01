@@ -371,8 +371,11 @@ namespace Billiards.Game
             if (Stage == TurnStage.RackOver) Decide(new Decision { Kind = DecisionKind.NextRack, Seed = NextSeed() });
         }
 
-        /// <summary>The players made up their own rules for this match, and this computer deals the racks.</summary>
-        public bool CanChangeRules => Stage != TurnStage.Menu && !IsGuest && (Settings.IsCustom || IsSandbox);
+        /// <summary>Extras can change in every match, by the computer that deals the racks. Challenges are always the same.</summary>
+        public bool CanChangeRules => Stage != TurnStage.Menu && !IsGuest && Settings.Mode != GameMode.Challenge;
+
+        /// <summary>House rules only where the players made up their own.</summary>
+        public bool CanChangeHouseRules => CanChangeRules && (Settings.IsCustom || IsSandbox);
 
         /// <summary>Takes over all house rules from these settings, as soon as no ball is running.</summary>
         public void ChangeRules(MatchSettings settings)

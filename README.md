@@ -119,6 +119,7 @@ Balls, rules and scores never travel, because both computers work them out thems
 | Change what the sandbox can do | `Game/Sandbox.cs` (balls, repeat), `TableEditor.cs` (mouse), `ShotMeter.cs` (numbers), `Presentation/SandboxPanel.cs` |
 | Change walking | `Game/Walker.cs`: eye height, speed, how far you can lean in |
 | Add another set of hit sounds | A folder in `Audio/Recorded`, its name in `SoundSceneBuilder.HitSets`, a button in `Settings.uxml` |
+| Add an extra (like wild balls) | A row in `UI/Extras.uxml`, a field in `MatchSettings`, and its place in `MatchOptions.cs`, `RulesPanel.cs`, `MatchSession.ChangeRules` and `Online/Message.cs` |
 | Change the house rules | Rows in `UI/HouseRules.uxml`, shared by the main menu (`MatchOptions.cs`) and the pause menu (`RulesPanel.cs`). `MatchSession.ChangeRules` takes them over between two shots |
 | Add a challenge level | `Rules/ChallengeCatalog.cs`: balls, goal, hint. The menu and the stars follow |
 | Add a special ball | Name in `Core/BallKind.cs`, effect in `Simulation/SpecialBalls.cs`, glow in `Palette.WildColor`, text in `WildText.cs`, and the list in `Rules/WildRack.cs` |

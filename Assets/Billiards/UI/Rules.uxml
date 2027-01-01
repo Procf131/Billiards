@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:Template name="HouseRules" src="HouseRules.uxml" />
+    <ui:Template name="Extras" src="Extras.uxml" />
     <ui:VisualElement name="rulesPanel" class="dialog dialog--right">
         <ui:VisualElement class="panel wide-card">
-            <ui:Label text="House rules" class="card__title" />
+            <ui:Label text="Extras and house rules" class="card__title" />
             <ui:Label name="rulesNote" class="card__text" />
+            <ui:Instance template="Extras" />
             <ui:Instance template="HouseRules" />
             <ui:VisualElement class="option-group">
                 <ui:Label text="Speed" class="option-group__label" />

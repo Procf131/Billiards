@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 
 namespace Billiards.Presentation
 {
-    /// <summary>The house rules of a running match, opened from the pause menu. Every click counts at once.</summary>
+    /// <summary>Extras and house rules of a running match, opened from the pause menu. Every click counts at once.</summary>
     public sealed class RulesPanel : MonoBehaviour
     {
         private const int On = 1;
@@ -37,7 +37,7 @@ namespace Billiards.Presentation
             dialog = new Dialog(panel);
             explanation = panel.Q<Label>("rulesExplanation");
             backButton = panel.Q<Button>("rulesBackButton");
-            panel.Q<Label>("rulesNote").text = "They count for both players from the next shot on. New wild balls come with the next rack.";
+            panel.Q<Label>("rulesNote").text = "They count for both players from the next shot on. New wild balls come with the next rack. House rules can only change in Custom.";
 
             calls = Row("callOptions");
             trickPoints = Row("trickOptions");
@@ -84,7 +84,9 @@ namespace Billiards.Presentation
             speed.Select((int)settings.Speed);
 
             // The sandbox has no rules to call by and no points, and it needs the top view to move balls.
-            panel.Q<VisualElement>("callGroup").SetEnabled(settings.Mode == GameMode.EightBall);
+            bool ownRules = game.CanChangeHouseRules; // the other modes stand for fixed ones
+            panel.Q<VisualElement>("callGroup").SetEnabled(ownRules && settings.Mode == GameMode.EightBall);
+            panel.Q<VisualElement>("customGroup").SetEnabled(ownRules);
             panel.Q<VisualElement>("trickGroup").SetEnabled(!game.IsSandbox);
             panel.Q<VisualElement>("wildGroup").SetEnabled(!game.IsSandbox);
             panel.Q<VisualElement>("viewOptions").parent.SetEnabled(!game.IsSandbox);

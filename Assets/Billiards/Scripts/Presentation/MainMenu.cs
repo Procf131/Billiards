@@ -22,6 +22,7 @@ namespace Billiards.Presentation
 
         private VisualElement menuCard;
         private VisualElement houseRulesCard;
+        private VisualElement extrasCard;
         private VisualElement callGroup;
         private VisualElement customGroup;
         private VisualElement opponentRow;
@@ -33,10 +34,14 @@ namespace Billiards.Presentation
         private Label menuExplanation;
         private Label houseRulesExplanation;
         private Label houseRulesSummary;
+        private Label extrasExplanation;
+        private Label extrasSummary;
 
         private Button startButton;
         private Button houseRulesButton;
         private Button houseRulesBackButton;
+        private Button extrasButton;
+        private Button extrasBackButton;
         private Button settingsButton;
         private Button guideButton;
         private Button recordsButton;
@@ -51,7 +56,7 @@ namespace Billiards.Presentation
             options = new MatchOptions(menu);
             Subscribe();
 
-            ShowHouseRules(false);
+            ShowCard(menuCard);
             RefreshOptions();
             Explain(options.StyleExplanation);
         }
@@ -80,6 +85,9 @@ namespace Billiards.Presentation
 
             houseRulesCard = menu.Q<VisualElement>("houseRulesCard");
             houseRulesExplanation = menu.Q<Label>("houseRulesExplanation");
+            extrasCard = menu.Q<VisualElement>("extrasCard");
+            extrasExplanation = menu.Q<Label>("extrasExplanation");
+            extrasSummary = menu.Q<Label>("extrasSummary");
             callGroup = menu.Q<VisualElement>("callGroup");
             customGroup = menu.Q<VisualElement>("customGroup");
             opponentRow = menu.Q<VisualElement>("opponentRow");
@@ -97,6 +105,8 @@ namespace Billiards.Presentation
             startButton = menu.Q<Button>("startButton");
             houseRulesButton = menu.Q<Button>("houseRulesButton");
             houseRulesBackButton = menu.Q<Button>("houseRulesBackButton");
+            extrasButton = menu.Q<Button>("extrasButton");
+            extrasBackButton = menu.Q<Button>("extrasBackButton");
             settingsButton = menu.Q<Button>("menuSettingsButton");
             guideButton = menu.Q<Button>("menuGuideButton");
             recordsButton = menu.Q<Button>("recordsButton");
@@ -109,13 +119,16 @@ namespace Billiards.Presentation
             options.Changed += RefreshOptions;
             startButton.clicked += StartMatch;
             houseRulesButton.clicked += OpenHouseRules;
-            houseRulesBackButton.clicked += CloseHouseRules;
+            houseRulesBackButton.clicked += CloseCard;
+            extrasButton.clicked += OpenExtras;
+            extrasBackButton.clicked += CloseCard;
             settingsButton.clicked += OpenSettings;
             guideButton.clicked += OpenGuide;
             recordsButton.clicked += OpenRecords;
             quitButton.clicked += ApplicationExit.Quit;
 
-            houseRulesCard.RegisterCallback<NavigationCancelEvent>(OnHouseRulesCancel);
+            houseRulesCard.RegisterCallback<NavigationCancelEvent>(OnCancel);
+            extrasCard.RegisterCallback<NavigationCancelEvent>(OnCancel);
             menu.RegisterCallback<FocusInEvent>(OnFocusIn);
             menu.RegisterCallback<PointerOverEvent>(OnPointerOver);
         }
@@ -126,13 +139,16 @@ namespace Billiards.Presentation
             options.Changed -= RefreshOptions;
             startButton.clicked -= StartMatch;
             houseRulesButton.clicked -= OpenHouseRules;
-            houseRulesBackButton.clicked -= CloseHouseRules;
+            houseRulesBackButton.clicked -= CloseCard;
+            extrasButton.clicked -= OpenExtras;
+            extrasBackButton.clicked -= CloseCard;
             settingsButton.clicked -= OpenSettings;
             guideButton.clicked -= OpenGuide;
             recordsButton.clicked -= OpenRecords;
             quitButton.clicked -= ApplicationExit.Quit;
 
-            houseRulesCard.UnregisterCallback<NavigationCancelEvent>(OnHouseRulesCancel);
+            houseRulesCard.UnregisterCallback<NavigationCancelEvent>(OnCancel);
+            extrasCard.UnregisterCallback<NavigationCancelEvent>(OnCancel);
             menu.UnregisterCallback<FocusInEvent>(OnFocusIn);
             menu.UnregisterCallback<PointerOverEvent>(OnPointerOver);
         }
@@ -152,6 +168,8 @@ namespace Billiards.Presentation
             callGroup.SetEnabled(settingsSoFar.Mode == GameMode.EightBall);
             customGroup.EnableInClassList("hidden", options.Style != PlayStyle.Custom);
             houseRulesSummary.text = MenuText.HouseRules(settingsSoFar);
+            extrasButton.SetEnabled(!options.IsAlone);
+            extrasSummary.text = options.IsAlone ? "" : MenuText.Extras(settingsSoFar);
             game.ShowInMenu(settingsSoFar);
         }
 
@@ -180,22 +198,28 @@ namespace Billiards.Presentation
 
         private void OpenHouseRules()
         {
-            ShowHouseRules(true);
+            ShowCard(houseRulesCard);
             dialog.MoveFocusTo(houseRulesBackButton);
         }
 
-        private void CloseHouseRules()
+        private void OpenExtras()
         {
-            ShowHouseRules(false);
+            ShowCard(extrasCard);
+            dialog.MoveFocusTo(extrasBackButton);
+        }
+
+        private void CloseCard()
+        {
+            ShowCard(menuCard);
             dialog.MoveFocusTo(startButton);
         }
 
-        private void ShowHouseRules(bool isVisible)
+        private void ShowCard(VisualElement card)
         {
-            menuCard.EnableInClassList("hidden", isVisible);
-            houseRulesCard.EnableInClassList("hidden", !isVisible);
-            guides.EnableInClassList("hidden", !isVisible);
-            if (!isVisible) return;
+            menuCard.EnableInClassList("hidden", card != menuCard);
+            houseRulesCard.EnableInClassList("hidden", card != houseRulesCard);
+            extrasCard.EnableInClassList("hidden", card != extrasCard);
+            guides.EnableInClassList("hidden", card != extrasCard);
 
             MatchSettings settingsSoFar = options.ToSettings();
             ShowGuide(settingsSoFar.WildBalls ? wildGuide : settingsSoFar.TrickPoints ? trickGuide : null);
@@ -216,9 +240,9 @@ namespace Billiards.Presentation
         }
 
         // Escape, sent by UI Toolkit to the focused button.
-        private void OnHouseRulesCancel(NavigationCancelEvent evt)
+        private void OnCancel(NavigationCancelEvent evt)
         {
-            CloseHouseRules();
+            CloseCard();
         }
 
         private void OnFocusIn(FocusInEvent evt)
@@ -238,6 +262,7 @@ namespace Billiards.Presentation
 
             menuExplanation.text = text;
             houseRulesExplanation.text = text;
+            extrasExplanation.text = text == options.StyleExplanation ? "" : text; // an extra has nothing to do with the mode
         }
     }
 }

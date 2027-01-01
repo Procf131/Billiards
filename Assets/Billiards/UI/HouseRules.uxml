@@ -9,20 +9,6 @@
             <ui:Button text="Every shot" tooltip="Name the pocket before every shot. Without a call you cannot shoot." class="option" />
         </ui:VisualElement>
     </ui:VisualElement>
-    <ui:VisualElement name="trickGroup" class="option-group">
-        <ui:Label text="Trick points" class="option-group__label" />
-        <ui:VisualElement name="trickOptions" class="options">
-            <ui:Button text="Off" tooltip="A normal match." class="option" />
-            <ui:Button text="On" tooltip="Difficult shots earn points. Spend them on help with your next shot." class="option" />
-        </ui:VisualElement>
-    </ui:VisualElement>
-    <ui:VisualElement name="wildGroup" class="option-group">
-        <ui:Label text="Wild balls" class="option-group__label" />
-        <ui:VisualElement name="wildOptions" class="options">
-            <ui:Button text="Off" tooltip="Fifteen honest balls." class="option" />
-            <ui:Button text="On" tooltip="Six balls of every rack can do something special. Both players get the same kinds." class="option" />
-        </ui:VisualElement>
-    </ui:VisualElement>
     <ui:VisualElement name="customGroup">
         <ui:VisualElement class="option-group">
             <ui:Label text="Views" class="option-group__label" />

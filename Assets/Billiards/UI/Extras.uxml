@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- Fun on top of the normal game, for every mode: one row per extra. Shared by the main menu and the pause menu. -->
+    <ui:VisualElement name="trickGroup" class="option-group">
+        <ui:Label text="Trick points" class="option-group__label" />
+        <ui:VisualElement name="trickOptions" class="options">
+            <ui:Button text="Off" tooltip="A normal match." class="option" />
+            <ui:Button text="On" tooltip="Difficult shots earn points. Spend them on help with your next shot." class="option" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="wildGroup" class="option-group">
+        <ui:Label text="Wild balls" class="option-group__label" />
+        <ui:VisualElement name="wildOptions" class="options">
+            <ui:Button text="Off" tooltip="Fifteen honest balls." class="option" />
+            <ui:Button text="On" tooltip="Six balls of every rack can do something special. Both players get the same kinds." class="option" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

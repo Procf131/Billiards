@@ -12,6 +12,7 @@ namespace Billiards.Game
     {
         // Locking moves the cursor to the middle of the window, which can arrive as one huge mouse movement.
         private const int FramesIgnoredAfterLock = 2;
+        private const float MetresPerPixel = 0.0009f;
 
         [SerializeField] private CameraRig cameraRig;
 
@@ -156,6 +157,16 @@ namespace Billiards.Game
             charging = false;
             pull = 0f;
             steering.LoseMouse();
+        }
+
+        /// <summary>How far the mouse pushes something across the table in the low view, in metres.</summary>
+        public Vector2 PushOnTable(Vector2 forward)
+        {
+            Mouse mouse = Mouse.current;
+            if (mouse == null || Time.frameCount <= lockFrame + FramesIgnoredAfterLock) return Vector2.zero;
+
+            Vector2 moved = mouse.delta.ReadValue() * (MetresPerPixel * PlayerOptions.Sensitivity);
+            return new Vector2(forward.y, -forward.x) * moved.x + forward * moved.y;
         }
 
         public void SetCursorLocked(bool locked)

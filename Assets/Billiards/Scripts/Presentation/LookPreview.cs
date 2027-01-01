@@ -23,7 +23,7 @@ namespace Billiards.Presentation
             VisualElement spin = page.Q<VisualElement>("previewSpin");
             spin.Clear();
             var ball = new SpinBall { pickingMode = PickingMode.Ignore };
-            ball.Show(new Vector2(0.4f, 0.5f), false, Stance.Free, null);
+            ball.Show(new Vector2(0.4f, 0.5f), false, false, Stance.Free, null);
             spin.Add(ball);
         }
     }

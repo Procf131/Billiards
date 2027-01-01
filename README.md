@@ -14,7 +14,7 @@ Open `Assets/Billiards/Scenes/Billiards.unity` and press Play. To make a build: 
 | Classic | Both views, short aim lines, every shot goes exactly where you aim |
 | Top-down | Everything from above |
 | Guided | Long lines show the complete paths |
-| Realistic | Down the cue, no lines. Bridge hand, real spin, miscues |
+| Realistic | Down the cue, no lines. Bridge hand, real spin, and a miscue if you hit too far off centre |
 | Custom | Set views, lines and cueing yourself |
 
 House rules work with every mode: calling pockets, trick points, wild balls.
@@ -33,6 +33,7 @@ House rules work with every mode: calling pockets, trick points, wild balls.
 | Q E, F, P | Change the called pocket, call a safety (8-ball), call a push-out (9-ball) |
 | 1 to 5 | Buy help with trick points |
 | G, M, Esc | Aim lines, mute, pause |
+| T | Restart a challenge at any time |
 
 All keys except Esc can be changed in Settings.
 
@@ -43,7 +44,7 @@ Each folder in `Assets/Billiards/Scripts` is its own assembly, so a wrong depend
 ```
 Core  <-  Simulation  <-  Game  <-  Presentation (HUD, sound)
       <-  Rules       <-        <-  AI (computer opponent)
-      <-  Progress    <-
+      <-  Progress    <-        <-  Online (used by Presentation)
 ```
 
 | Assembly | Job | Read first |
@@ -54,6 +55,7 @@ Core  <-  Simulation  <-  Game  <-  Presentation (HUD, sound)
 | Progress | Points for tricks, what they buy, saved records and stars | `PerkBank` |
 | Game | Turn flow, input, cameras, ball and cue visuals | `GameController`, then `MatchSession` and `Shooter` |
 | Presentation | UI Toolkit HUD and sound. Only listens to `GameController` | `MatchHud`, `SoundPlayer` |
+| Online | Keeps two games on two computers the same, see below | `OnlineMatch` |
 | AI | Plans shots on a private copy of the table, then plays through the same calls as a human. Also finds the trick cards | `ShotPlanner`, `ComputerPlayer` |
 | Editor | Generates art and sounds, builds the scene and the player | `SceneBuilder`, `ArtBuilder` |
 
@@ -71,9 +73,22 @@ differ only in that.
 shot 20 cm per step, more than three ball widths. The simulation runs in fixed 1 ms steps and finds the exact moment of each
 contact. The aim line and the computer opponent use the same code, so they agree with the real shot.
 
-**Where online play plugs in:** everything that decides how a shot runs is in `PlayedShot`, and the same shot on the same table
-gives the same result. So only decisions have to travel: place the cue ball, `PlayedShot`, choices after a foul, bought help,
-and the seed of each rack.
+## Online play
+Two games stay the same by carrying out the same **decisions** in the same order. `Game/Decision.cs` lists them: start a match, place
+the cue ball, shoot, choose, buy help, next rack. Every one goes through `GameController.Decide`, which raises `Decided`.
+Balls, rules and scores never travel, because both computers work them out themselves.
+
+| File in `Online/` | Job |
+|---|---|
+| `OnlineMatch` | Sends what is decided here, carries out what arrives once this game is ready for it, shows the other player's aim |
+| `Message` | Decisions and aim as bytes. Raise `Message.Version` with every change to messages, rules or physics |
+| `IMatchLink`, `TcpLink` | The connection. `TcpLink` is a direct one on port 7787. Another way to connect is one new class |
+
+- **Who decides what:** the host is player 1 and deals the racks. Everything else is decided by the player whose turn it is.
+- **Different machines:** a calculation can differ in the last digit, so the shooter's table counts. After every shot the other game
+  takes over its result (`ShotOutcome`) and warns in the log if it was more than 1 mm off.
+- **No protection against cheating:** the games trust each other. Fine among friends, not for ranked play.
+- **Testing alone:** start a second window with `Billiards.exe -join 127.0.0.1 -bot`; the computer plays for the guest.
 
 ## Change things
 
@@ -82,6 +97,7 @@ and the seed of each rack.
 | Tune friction, bounce, shot power | `Assets/Billiards/Settings/Physics.asset` |
 | Tune cameras, aim lines, input feel | Inspector of `Main Camera` and `Game` in the scene |
 | Make the computer better or worse | `Computer Player` object: aim error 0.3 is hard, 0.6 is the default, 1.0 is easy |
+| Change the aim lines or the marks on the cushions | `Game/ShortGuide.cs`, `PathGuide.cs`, `CushionGuide.cs`. `Shooter.ShownAid` decides who sees which |
 | Add a challenge level | `Rules/ChallengeCatalog.cs`: balls, goal, hint. The menu and the stars follow |
 | Add a special ball | Name in `Core/BallKind.cs`, effect in `Simulation/SpecialBalls.cs`, glow in `Palette.WildColor`, text in `WildText.cs`, and the list in `Rules/WildRack.cs` |
 | Use a real recording for a sound | Put `ball_hit_hard_1.wav` and so on into `Audio/Recorded`, then **Billiards > Rebuild Scene** |

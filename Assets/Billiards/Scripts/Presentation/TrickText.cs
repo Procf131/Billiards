@@ -44,7 +44,7 @@ namespace Billiards.Presentation
         {
             switch (perk)
             {
-                case Perk.LongLines: return "Shows the complete paths of the balls for one shot.";
+                case Perk.LongLines: return "Shows the complete paths for one shot. Without aim lines: where to aim on the cushions.";
                 case Perk.TrickPlay: return "Finds tricks on this table. Pick one, follow the line, let go in the green.";
                 case Perk.MagnetPocket: return "For one shot the called pocket pulls balls in.";
                 case Perk.SecondChance: return "If your next shot misses or fouls, it is taken back and you shoot again.";

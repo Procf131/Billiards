@@ -12,6 +12,7 @@ namespace Billiards.Presentation
     {
         private const string SavePrefix = "Menu.";
         private const int ComputerOption = 1;
+        private const int OnlineOption = 2;
         private const int OnOption = 1;
         private const int RealisticOption = 1;
         private static readonly int[] RaceLengths = { 1, 3, 5 };
@@ -48,6 +49,9 @@ namespace Billiards.Presentation
         }
 
         public event Action Changed;
+
+        /// <summary>The opponent sits at another computer.</summary>
+        public bool IsOnline => opponent.Selected == OnlineOption;
 
         public PlayStyle Style => (PlayStyle)style.Selected;
 

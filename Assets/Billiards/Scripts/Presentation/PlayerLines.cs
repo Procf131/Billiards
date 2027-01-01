@@ -1,5 +1,19 @@
+using Billiards.Game;
+
 namespace Billiards.Presentation
 {
+    /// <summary>Who the two players are, seen from this computer.</summary>
+    public enum Seats
+    {
+        /// <summary>Two people taking turns here.</summary>
+        Shared,
+        VersusComputer,
+
+        /// <summary>Online, and the person here is player 1 or player 2.</summary>
+        OnlineFirst,
+        OnlineSecond
+    }
+
     /// <summary>
     /// Everything the HUD can say about one player. Whole sentences instead of a name glued to a verb,
     /// because "You have" and "Computer has" need different words. All of them are built once, so
@@ -47,6 +61,7 @@ namespace Billiards.Presentation
             LeadsTonight = "Computer leads tonight"
         };
 
+        private static readonly PlayerLines Friend = Named("Your friend");
         private static readonly PlayerLines PlayerOne = Named("Player 1");
         private static readonly PlayerLines PlayerTwo = Named("Player 2");
 
@@ -67,10 +82,21 @@ namespace Billiards.Presentation
         public string WinsMatch { get; private set; }
         public string LeadsTonight { get; private set; }
 
-        public static PlayerLines Of(int player, bool versusComputer)
+        public static PlayerLines Of(int player, Seats seats)
         {
-            if (versusComputer) return player == 0 ? You : Computer;
-            return player == 0 ? PlayerOne : PlayerTwo;
+            switch (seats)
+            {
+                case Seats.VersusComputer: return player == 0 ? You : Computer;
+                case Seats.OnlineFirst: return player == 0 ? You : Friend;
+                case Seats.OnlineSecond: return player == 0 ? Friend : You;
+                default: return player == 0 ? PlayerOne : PlayerTwo;
+            }
+        }
+
+        public static Seats SeatsOf(GameController game)
+        {
+            if (game.RemotePlayer >= 0) return game.RemotePlayer == 0 ? Seats.OnlineSecond : Seats.OnlineFirst;
+            return game.Settings.ComputerPlaysPlayer2 ? Seats.VersusComputer : Seats.Shared;
         }
 
         private static PlayerLines Named(string name)

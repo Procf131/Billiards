@@ -3,6 +3,7 @@ using System.Linq;
 using Billiards.AI;
 using Billiards.Core;
 using Billiards.Game;
+using Billiards.Online;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -81,6 +82,8 @@ namespace Billiards.EditorTools
             var aimGuide = Child<AimGuide>(root, "Aim Guide");
             Wiring.Set(aimGuide, "cameraRig", cameraRig);
             Wiring.Set(aimGuide, "lineMaterial", lines);
+            Wiring.Set(aimGuide, "markMaterial", GameAssets.LoadOrCreate($"{GameAssets.SettingsFolder}/CushionMark.mat",
+                () => new Material(Shader.Find("Billiards/Cushion Mark"))));
 
             var callMarker = Child<CallMarker>(root, "Call Marker");
             Wiring.Set(callMarker, "cameraRig", cameraRig);
@@ -103,6 +106,10 @@ namespace Billiards.EditorTools
 
             Wiring.Set(Child<ComputerPlayer>(root, "Computer Player"), "controller", game);
             BuildHand(game, cue.transform);
+
+            var online = Child<OnlineMatch>(root, "Online Match");
+            Wiring.Set(online, "game", game);
+            Wiring.Set(online.gameObject.AddComponent<LaunchOptions>(), "online", online);
 
             BuildWildEffects(game, cameraRig, root, lines);
 

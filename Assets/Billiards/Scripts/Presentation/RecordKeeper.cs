@@ -112,7 +112,8 @@ namespace Billiards.Presentation
 
         private int EntryOf(int player)
         {
-            return player == 1 && game.Settings.ComputerPlaysPlayer2 ? ComputerEntry : player;
+            if (player == 1 && game.Settings.ComputerPlaysPlayer2) return ComputerEntry;
+            return game.RemotePlayer == 0 ? 1 - player : player; // online, the first entry is always the person here
         }
 
         private static PlayerRecords Load()

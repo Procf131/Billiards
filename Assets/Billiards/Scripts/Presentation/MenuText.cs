@@ -29,6 +29,17 @@ namespace Billiards.Presentation
             return NameOf(settings.AimAid);
         }
 
+        public static string GameName(GameMode mode)
+        {
+            switch (mode)
+            {
+                case GameMode.NineBall: return "9-ball";
+                case GameMode.Snooker: return "snooker";
+                case GameMode.Challenge: return "challenges";
+                default: return "8-ball";
+            }
+        }
+
         public static string HouseRules(MatchSettings settings)
         {
             var parts = new List<string>();
@@ -55,6 +66,7 @@ namespace Billiards.Presentation
             {
                 case AimAid.Off: return "No lines";
                 case AimAid.Short: return "Short";
+                case AimAid.Cushions: return "Cushions";
                 default: return "Long";
             }
         }

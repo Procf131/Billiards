@@ -45,7 +45,7 @@ namespace Billiards.Presentation
         {
             bool canShop = game.Stage == TurnStage.Aiming || game.Stage == TurnStage.PlacingCueBall;
             int player = game.Match.CurrentPlayer;
-            bool isVisible = game.Perks != null && canShop && !game.IsComputerTurn
+            bool isVisible = game.Perks != null && canShop && !game.IsWatching
                 && !game.Perks.IsActive(player, Perk.TrickPlay); // then the trick card is in this place
             row.EnableInClassList("hidden", !isVisible);
             if (!isVisible) return;

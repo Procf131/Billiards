@@ -11,7 +11,7 @@ namespace Billiards.Simulation
     {
         // --- Numbers to tune ---
 
-        /// <summary>What each bridge is good at. Tip limits above 1 allow a miscue.</summary>
+        /// <summary>What each bridge is good at. Beyond its tip limits, and beyond 1 with any hand, the tip slips.</summary>
         private static Limits LimitsOf(Bridge bridge)
         {
             switch (bridge)

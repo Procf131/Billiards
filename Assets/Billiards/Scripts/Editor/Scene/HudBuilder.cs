@@ -1,5 +1,6 @@
 using System.Linq;
 using Billiards.Game;
+using Billiards.Online;
 using Billiards.Presentation;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -70,6 +71,10 @@ namespace Billiards.EditorTools
             Wiring.Set(menu, "settings", settings);
             Wiring.Set(menu, "records", records);
             Wiring.Set(menu, "challenges", BuildChallenges(hud, document, game, sounds));
+
+            var online = Add<OnlinePanel>(hud, document);
+            Wiring.Set(online, "online", Object.FindFirstObjectByType<OnlineMatch>());
+            Wiring.Set(menu, "online", online);
             return toast;
         }
 

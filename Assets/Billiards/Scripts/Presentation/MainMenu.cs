@@ -13,6 +13,7 @@ namespace Billiards.Presentation
         [SerializeField] private SettingsPanel settings;
         [SerializeField] private RecordsPanel records;
         [SerializeField] private ChallengeMenu challenges;
+        [SerializeField] private OnlinePanel online;
 
         private VisualElement menu;
         private Dialog dialog;
@@ -141,7 +142,7 @@ namespace Billiards.Presentation
             MatchSettings settingsSoFar = options.ToSettings();
             bool isChallenge = settingsSoFar.Mode == GameMode.Challenge;
             opponentRow.SetEnabled(!isChallenge);
-            startButton.text = isChallenge ? "Choose a challenge" : "Start";
+            startButton.text = isChallenge ? "Choose a challenge" : options.IsOnline ? "Play online" : "Start";
             callGroup.SetEnabled(settingsSoFar.Mode == GameMode.EightBall);
             customGroup.EnableInClassList("hidden", options.Style != PlayStyle.Custom);
             houseRulesSummary.text = MenuText.HouseRules(settingsSoFar);
@@ -151,6 +152,7 @@ namespace Billiards.Presentation
         {
             MatchSettings settingsNow = options.ToSettings();
             if (settingsNow.Mode == GameMode.Challenge) challenges.Open(settingsNow, startButton);
+            else if (options.IsOnline) online.Open(settingsNow, startButton);
             else game.StartMatch(settingsNow);
         }
 

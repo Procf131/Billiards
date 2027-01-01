@@ -17,6 +17,7 @@ namespace Billiards.Presentation
 
         private OptionRow hand;
         private OptionRow showHand;
+        private OptionRow miscueZone;
         private OptionRow sensitivity;
         private OptionRow shotCamera;
         private OptionRow distance;
@@ -30,12 +31,14 @@ namespace Billiards.Presentation
             cameraExplanation = root.Q<Label>("cameraExplanation");
             hand = Row(root, "handOptions", PlayerOptions.LeftHanded ? LeftOption : 0);
             showHand = Row(root, "showHandOptions", PlayerOptions.ShowHand ? 0 : HideOption);
+            miscueZone = Row(root, "miscueZoneOptions", PlayerOptions.ShowMiscueZone ? 0 : HideOption);
             sensitivity = Row(root, "sensitivityOptions", NearestIndex(Sensitivities, PlayerOptions.Sensitivity));
             shotCamera = Row(root, "shotCameraOptions", (int)PlayerOptions.ShotCamera);
             distance = Row(root, "distanceOptions", NearestIndex(Distances, PlayerOptions.ShotCameraDistance));
 
             hand.Changed += ApplyHand;
             showHand.Changed += ApplyShowHand;
+            miscueZone.Changed += ApplyMiscueZone;
             sensitivity.Changed += ApplySensitivity;
             shotCamera.Changed += ApplyShotCamera;
             distance.Changed += ApplyDistance;
@@ -46,11 +49,13 @@ namespace Billiards.Presentation
         {
             hand.Changed -= ApplyHand;
             showHand.Changed -= ApplyShowHand;
+            miscueZone.Changed -= ApplyMiscueZone;
             sensitivity.Changed -= ApplySensitivity;
             shotCamera.Changed -= ApplyShotCamera;
             distance.Changed -= ApplyDistance;
             hand.Unbind();
             showHand.Unbind();
+            miscueZone.Unbind();
             sensitivity.Unbind();
             shotCamera.Unbind();
             distance.Unbind();
@@ -79,6 +84,11 @@ namespace Billiards.Presentation
         private void ApplyShowHand()
         {
             PlayerOptions.ShowHand = showHand.Selected != HideOption;
+        }
+
+        private void ApplyMiscueZone()
+        {
+            PlayerOptions.ShowMiscueZone = miscueZone.Selected != HideOption;
         }
 
         private void ApplySensitivity()

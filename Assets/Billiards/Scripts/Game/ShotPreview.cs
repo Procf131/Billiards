@@ -27,6 +27,15 @@ namespace Billiards.Game
         public BallPath CueBall { get; } = new BallPath();
         public BallPath ObjectBall { get; } = new BallPath();
 
+        /// <summary>
+        /// Cushions the cue ball plays before it hits a ball. The first spot is where the cue has to point; the
+        /// ball itself touches a little beside it, because it is round and may swerve.
+        /// </summary>
+        public CushionSpots CueCushions { get; } = new CushionSpots();
+
+        /// <summary>Where the first ball that is hit touches cushions.</summary>
+        public CushionSpots ObjectCushions { get; } = new CushionSpots();
+
         /// <summary>First ball that is hit, or -1.</summary>
         public int ObjectBallId { get; private set; } = -1;
 
@@ -68,6 +77,8 @@ namespace Billiards.Game
         {
             CueBall.Clear();
             ObjectBall.Clear();
+            CueCushions.Clear();
+            ObjectCushions.Clear();
         }
 
         private void Restart(TableSimulation table, CueStrike shot)
@@ -91,6 +102,7 @@ namespace Billiards.Game
             {
                 bool isFirstHit = ObjectBallId < 0 && simEvent.Type == SimEventType.BallHitBall && simEvent.BallId == BallSet.Cue;
                 if (isFirstHit) StartObjectBall(simEvent);
+                else if (simEvent.Type == SimEventType.BallHitCushion) NoteCushion(simEvent);
             }
 
             CueBall.Add(copy.GetBall(BallSet.Cue).Position);
@@ -104,6 +116,28 @@ namespace Billiards.Game
             ContactPosition = hit.Position * 2f - objectBall; // the contact lies halfway between the centres
             CueBall.Add(ContactPosition);
             ObjectBall.Add(objectBall);
+        }
+
+        private void NoteCushion(SimEvent hit)
+        {
+            bool isOnTheWay = hit.BallId == BallSet.Cue && ObjectBallId < 0;
+            if (isOnTheWay) CueCushions.Add(hit.Position, CueCushions.Count == 0 ? SpotAhead() : hit.Position);
+            else if (hit.BallId == ObjectBallId) ObjectCushions.Add(hit.Position, hit.Position);
+        }
+
+        // Where a straight line from the cue meets the edge of the playing area.
+        private Vector2 SpotAhead()
+        {
+            Vector2 from = startPositions[BallSet.Cue];
+            Vector2 along = strike.Direction;
+            float toEnd = DistanceToEdge(from.x, along.x, Table.Spec.HalfLength);
+            float toSide = DistanceToEdge(from.y, along.y, Table.Spec.HalfWidth);
+            return from + along * Mathf.Min(toEnd, toSide);
+        }
+
+        private static float DistanceToEdge(float from, float along, float edge)
+        {
+            return Mathf.Approximately(along, 0f) ? float.MaxValue : (Mathf.Sign(along) * edge - from) / along;
         }
 
         private bool AnyShownBallMoves()

@@ -31,6 +31,7 @@ namespace Billiards.Presentation
                 case GameAction.Safety: return "Call a safety";
                 case GameAction.PushOut: return "Call a push-out";
                 case GameAction.Mute: return "Sound on or off";
+                case GameAction.Restart: return "Restart the challenge";
                 default: return action.ToString();
             }
         }

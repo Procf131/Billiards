@@ -74,8 +74,8 @@ namespace Billiards.Presentation
         private void RefreshViews()
         {
             // The button says where the key leads, not where the player already is.
-            viewLabel.text = game.View == CameraView.TopDown ? "Sights view" : "Top view";
-            viewButton.EnableInClassList("hidden", game.Settings.Views != ViewRule.Both);
+            viewLabel.text = game.ShownView == CameraView.TopDown ? "Sights view" : "Top view";
+            viewButton.EnableInClassList("hidden", !game.CanSwitchView);
             peekHint.EnableInClassList("hidden", game.Settings.Views != ViewRule.SightsOnly);
 
             aimLinesButton.EnableInClassList("hidden", game.Settings.AimAid == AimAid.Off);
@@ -86,7 +86,7 @@ namespace Billiards.Presentation
         {
             MatchSnapshot match = game.Match;
             ShotCall call = game.Call;
-            bool humanAims = game.Stage == TurnStage.Aiming && !game.IsComputerTurn;
+            bool humanAims = game.Stage == TurnStage.Aiming && !game.IsWatching;
             bool callsShots = match.Mode == GameMode.EightBall && game.Settings.Calls != CallRule.Off;
 
             ShowToggle(safetyButton, callsShots, call.Safety, humanAims && match.Phase != MatchPhase.Break);
@@ -102,7 +102,7 @@ namespace Billiards.Presentation
 
         private void ToggleView()
         {
-            game.View = game.View == CameraView.TopDown ? CameraView.Sights : CameraView.TopDown;
+            game.SwitchView();
         }
 
         private void ToggleAimLines()

@@ -3,10 +3,11 @@
 Roughly in the order that makes sense: each step uses what the one before it built.
 
 ## 1. Online play with a friend
-- [ ] The simulation gives the same result for the same shot, so only the players' decisions have to travel: place the cue ball,
-      strike, call, choose, buy a perk, next rack. Nothing else needs to be synchronised.
-- [ ] Needs: a lobby with a join code, sending those decisions, a check after every shot that both tables agree, and what happens
-      when somebody drops out. Unity Relay and Lobby are free at this size but need the project linked to a Unity account.
+- [x] Host and join with an address: same network, a virtual private network, or an open port (7787).
+- [ ] **Join codes instead of addresses**, so that it works from any network. Needs the project linked to a Unity account and the package
+      `com.unity.services.multiplayer`. In the code it is one new `IMatchLink`.
+- [ ] Coming back into a match after the connection broke. Today it ends.
+- [ ] Names and a short text chat.
 
 ## 2. Trick shot challenges
 - [x] 15 levels with a goal and three stars, alone. `Tests/AI/ChallengeTests.cs` replays a solution of each one, so a physics change
@@ -26,7 +27,12 @@ Roughly in the order that makes sense: each step uses what the one before it bui
       the trick scorer that already exists. Between tables pick one of three: a special ball, a cue, a house rule. Lose once and
       the night is over. 20-30 minutes per run, no grinding between runs.
 
-## 5. Later
+## 5. Sandbox
+- [ ] Pick a table and a zone, place balls anywhere, and shoot however you like: no rules, no turns, every help free.
+      `TableSimulation.PlaceBall` and the free placing of the white are already there. This is also most of the level editor above.
+- [ ] Decide first what a zone is: a different room, or a marked area of the table to practise in.
+
+## 6. Later
 - [ ] **Everybody shoots at once**: each player has a cue ball and nobody waits. Fun with friends, but needs its own rules.
 - [ ] **Differently shaped tables**: L, hexagon, round, with obstacles. Needs an outline made of a list of corners instead of six
       mirrored cushions.

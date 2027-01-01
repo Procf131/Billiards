@@ -46,7 +46,7 @@ namespace Billiards.Presentation
         private void Refresh()
         {
             TrickPlay tricks = game.Tricks;
-            bool isAiming = game.Stage == TurnStage.Aiming && !game.IsComputerTurn;
+            bool isAiming = game.Stage == TurnStage.Aiming && !game.IsWatching;
             bool isPutAway = tricks.Stage == TrickStage.None && tricks.Offers.Count > 0;
             bool isVisible = isAiming && (tricks.Stage != TrickStage.None || isPutAway);
 

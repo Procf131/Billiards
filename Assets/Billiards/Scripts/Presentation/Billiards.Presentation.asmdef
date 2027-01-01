@@ -5,6 +5,7 @@
         "Billiards.Core",
         "Billiards.Rules",
         "Billiards.Game",
+        "Billiards.Online",
         "Unity.InputSystem",
         "Billiards.Progress"
     ],

@@ -21,7 +21,7 @@ namespace Billiards.Presentation
         private Label explanationLabel;
         private TurnResult lastResult;
 
-        private bool IsAsking => game.Stage == TurnStage.Choosing && !game.IsComputerTurn;
+        private bool IsAsking => game.Stage == TurnStage.Choosing && !game.IsWatching;
 
         private void OnEnable()
         {
@@ -69,7 +69,7 @@ namespace Billiards.Presentation
 
             MatchSnapshot match = game.Match;
             (titleLabel.text, explanationLabel.text) =
-                ChoiceText.Reason(match, lastResult, game.Settings.ComputerPlaysPlayer2);
+                ChoiceText.Reason(match, lastResult, PlayerLines.SeatsOf(game));
 
             options.Clear();
             if (!IsAsking) return; // the computer makes up its own mind

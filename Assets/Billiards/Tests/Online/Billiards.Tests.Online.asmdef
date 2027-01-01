@@ -1,0 +1,23 @@
+{
+    "name": "Billiards.Tests.Online",
+    "rootNamespace": "Billiards.Tests.Online",
+    "references": [
+        "Billiards.Core",
+        "Billiards.Progress",
+        "Billiards.Game",
+        "Billiards.Online",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": true,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
+}

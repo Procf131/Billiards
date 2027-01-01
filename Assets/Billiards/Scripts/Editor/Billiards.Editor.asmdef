@@ -4,6 +4,7 @@
     "references": [
         "Billiards.Core",
         "Billiards.Game",
+        "Billiards.Online",
         "Billiards.Presentation",
         "Billiards.AI",
         "Unity.RenderPipelines.Core.Runtime",

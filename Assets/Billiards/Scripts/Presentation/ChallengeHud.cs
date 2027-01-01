@@ -8,8 +8,8 @@ using UnityEngine.UIElements;
 namespace Billiards.Presentation
 {
     /// <summary>
-    /// A challenge while it is played: the task on the left, the shots that are left on the right. After a failed
-    /// attempt one key starts it again; only a solved one gets a panel.
+    /// A challenge while it is played: the task on the left, the shots that are left on the right. One key
+    /// starts it again at any time; only a solved one gets a panel.
     /// </summary>
     public sealed class ChallengeHud : MonoBehaviour
     {
@@ -29,6 +29,7 @@ namespace Billiards.Presentation
         private Label shotsLabel;
         private Label wayLabel;
 
+        private Button restartButton;
         private VisualElement retryBar;
         private Button retryButton;
         private Button leaveButton;
@@ -51,6 +52,7 @@ namespace Billiards.Presentation
             BindPanels(root);
             BindResult(root);
             game.StateChanged += Refresh;
+            restartButton.clicked += TryAgain;
             retryButton.clicked += TryAgain;
             leaveButton.clicked += ShowLevels;
             nextButton.clicked += PlayNext;
@@ -61,6 +63,7 @@ namespace Billiards.Presentation
         private void OnDisable()
         {
             game.StateChanged -= Refresh;
+            restartButton.clicked -= TryAgain;
             retryButton.clicked -= TryAgain;
             leaveButton.clicked -= ShowLevels;
             nextButton.clicked -= PlayNext;
@@ -76,6 +79,7 @@ namespace Billiards.Presentation
             hintLabel = root.Q<Label>("challengeHintLabel");
             shotsLabel = root.Q<Label>("shotsLeftLabel");
             wayLabel = root.Q<Label>("challengeWayLabel");
+            restartButton = root.Q<Button>("challengeRestartButton");
             retryBar = root.Q<VisualElement>("retryBar");
             retryButton = root.Q<Button>("retryButton");
             leaveButton = root.Q<Button>("retryLevelsButton");
@@ -101,7 +105,14 @@ namespace Billiards.Presentation
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
-            if (keyboard == null || !IsOver || IsSolved) return;
+            if (keyboard == null || !IsChallenge || game.Paused) return;
+
+            if (keyboard[KeyMap.KeyOf(GameAction.Restart)].wasPressedThisFrame)
+            {
+                TryAgain();
+                return;
+            }
+            if (!IsOver || IsSolved) return;
 
             bool wantsRetry = keyboard.spaceKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame;
             if (wantsRetry) TryAgain();
@@ -112,6 +123,7 @@ namespace Billiards.Presentation
         {
             goalPanel.EnableInClassList("hidden", !IsChallenge);
             shotsPanel.EnableInClassList("hidden", !IsChallenge);
+            restartButton.EnableInClassList("hidden", !IsChallenge || IsOver);
             retryBar.EnableInClassList("hidden", !IsOver || IsSolved);
             if (IsChallenge) ShowGoal(ChallengeCatalog.Levels[Level]);
 

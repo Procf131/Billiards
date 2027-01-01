@@ -6,6 +6,7 @@ namespace Billiards.Presentation
     public static class StanceText
     {
         public const string TipMightSlip = "Far off centre, the tip might slip";
+        public const string TipWillSlip = "Too far off centre, the tip will slip";
 
         /// <summary>The most important problem, or an empty string.</summary>
         public static string Describe(StanceProblem problems, int ballInTheWay, GameMode mode)

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="onlinePanel" class="dialog dialog--right">
+        <ui:VisualElement class="panel wide-card online">
+            <ui:Label text="Play online" class="card__title" />
+            <ui:Label name="onlineStatusLabel" class="card__text online__status" />
+            <ui:VisualElement name="hostGroup" class="online__way">
+                <ui:Label text="Host" class="online__heading" />
+                <ui:Label name="hostLabel" class="card__text" />
+                <ui:Button name="hostButton" class="action action--primary action--narrow" />
+            </ui:VisualElement>
+            <ui:VisualElement name="joinGroup" class="online__way">
+                <ui:Label text="Join" class="online__heading" />
+                <ui:Label text="Type the address your friend sees on their screen. The host's rules count." class="card__text" />
+                <ui:VisualElement class="online__row">
+                    <ui:TextField name="addressField" max-length="64" class="text-entry" />
+                    <ui:Button name="joinButton" class="action action--narrow" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="card__footer card__footer--end">
+                <ui:Button name="onlineBackButton" class="action action--narrow">
+                    <ui:Label text="Back" class="action__label" picking-mode="Ignore" />
+                    <ui:Label text="Esc" class="key online__esc" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

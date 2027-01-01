@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace Billiards.Core
 {
@@ -56,7 +57,10 @@ namespace Billiards.Core
         /// <summary>Hardest shot possible from here, 0..1 of full power.</summary>
         public float MaxPower;
 
-        /// <summary>How far off centre the tip can get, in units of CueStrike.TipOffset.</summary>
+        /// <summary>
+        /// How far off centre this hand can place the tip well, in units of CueStrike.TipOffset. With realistic
+        /// cueing the tip may go further, but there it slips. See GripTowards.
+        /// </summary>
         public float MaxFollow;
         public float MaxDraw;
         public float MaxSide;
@@ -66,6 +70,20 @@ namespace Billiards.Core
         public bool IsAvailable(Bridge bridge)
         {
             return (AvailableBridges & (1 << (int)bridge)) != 0;
+        }
+
+        /// <summary>
+        /// How far off centre the tip holds in the direction of this one: half ellipses up and down, and never
+        /// further than 1, where every tip slips.
+        /// </summary>
+        public float GripTowards(Vector2 tip)
+        {
+            float length = tip.magnitude;
+            if (length == 0f) return 1f;
+
+            float maxUp = tip.y >= 0f ? MaxFollow : MaxDraw;
+            float share = new Vector2(tip.x / MaxSide, tip.y / maxUp).magnitude;
+            return Mathf.Min(1f, length / share);
         }
 
         /// <summary>No limits at all, for when nothing about the stance matters.</summary>

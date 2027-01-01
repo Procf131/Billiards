@@ -28,6 +28,7 @@ namespace Billiards.Game
         private const string LeftHandedKey = "Option.LeftHanded";
         private const string SensitivityKey = "Option.Sensitivity";
         private const string ShowHandKey = "Option.ShowHand";
+        private const string ShowMiscueZoneKey = "Option.ShowMiscueZone";
         private const string SightsZoomKey = "Option.SightsZoom";
         private const string ShotCameraKey = "Option.ShotCamera";
         private const string ShotCameraDistanceKey = "Option.ShotCameraDistance";
@@ -41,6 +42,7 @@ namespace Billiards.Game
 
         private static bool leftHanded = PlayerPrefs.GetInt(LeftHandedKey, 0) == 1;
         private static bool showHand = PlayerPrefs.GetInt(ShowHandKey, 1) == 1;
+        private static bool showMiscueZone = PlayerPrefs.GetInt(ShowMiscueZoneKey, 1) == 1;
         private static float sensitivity = PlayerPrefs.GetFloat(SensitivityKey, 1f);
         private static float sightsZoom = PlayerPrefs.GetFloat(SightsZoomKey, 1f);
         private static ShotCamera shotCamera = (ShotCamera)PlayerPrefs.GetInt(ShotCameraKey, (int)ShotCamera.Close);
@@ -67,6 +69,20 @@ namespace Billiards.Game
             {
                 showHand = value;
                 PlayerPrefs.SetInt(ShowHandKey, value ? 1 : 0);
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>
+        /// Realistic cueing: marks in red where the tip slips, and warns about it. Off: the player has to feel it.
+        /// </summary>
+        public static bool ShowMiscueZone
+        {
+            get => showMiscueZone;
+            set
+            {
+                showMiscueZone = value;
+                PlayerPrefs.SetInt(ShowMiscueZoneKey, value ? 1 : 0);
                 Changed?.Invoke();
             }
         }

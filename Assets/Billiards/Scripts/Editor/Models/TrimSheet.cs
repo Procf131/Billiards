@@ -23,7 +23,9 @@ namespace Billiards.EditorTools
         WallLampGlow,
         GloveTrim,
         GloveSeam,
-        GloveCuff
+        GloveCuff,
+        Nail,
+        Sleeve
     }
 
     /// <summary>
@@ -72,6 +74,10 @@ namespace Billiards.EditorTools
             PaintBand(pixels, Swatch.GloveTrim, Palette.Cloth, Palette.Cloth, 0.2f);
             PaintBand(pixels, Swatch.GloveSeam, Shade(Palette.Room, 4.5f), Shade(Palette.Room, 4.5f), 0f);
             PaintBand(pixels, Swatch.GloveCuff, Shade(Palette.Room, 1.8f), Shade(Palette.Room, 1.8f), 0f);
+            var nail = new Color(0.86f, 0.66f, 0.56f);
+            PaintBand(pixels, Swatch.Nail, nail, Shade(nail, 1.12f), 0.55f);
+            var sleeve = new Color(0.085f, 0.1f, 0.15f);
+            PaintBand(pixels, Swatch.Sleeve, sleeve, sleeve, 0f);
             return pixels;
         }
 

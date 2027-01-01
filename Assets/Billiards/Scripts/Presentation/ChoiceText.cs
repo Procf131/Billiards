@@ -6,17 +6,17 @@ namespace Billiards.Presentation
     public static class ChoiceText
     {
         /// <summary>Why the current player has to choose something before the next shot.</summary>
-        public static (string title, string explanation) Reason(MatchSnapshot match, TurnResult last, bool versusComputer)
+        public static (string title, string explanation) Reason(MatchSnapshot match, TurnResult last, Seats seats)
         {
             if (match.Mode == GameMode.Snooker)
             {
-                string points = $"{PlayerLines.Of(1 - last.Shooter, versusComputer).GetsPoints} {last.PenaltyPoints} points.";
+                string points = $"{PlayerLines.Of(1 - last.Shooter, seats).GetsPoints} {last.PenaltyPoints} points.";
                 string freeBall = match.FreeBall ? " Free ball: you may hit any ball." : "";
                 return (HudText.DescribeFoul(last.Foul), $"{points}{freeBall} Who plays the next shot?");
             }
             if (last.WasPushOut)
             {
-                return (PlayerLines.Of(last.Shooter, versusComputer).PushedOut, "Who plays from here?");
+                return (PlayerLines.Of(last.Shooter, seats).PushedOut, "Who plays from here?");
             }
             if (last.WasWeakBreak) return ("Weak break", "Fewer than three balls crossed the line.");
             if (last.Foul == Foul.IllegalBreak)

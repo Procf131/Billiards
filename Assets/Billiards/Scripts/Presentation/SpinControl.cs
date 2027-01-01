@@ -43,10 +43,10 @@ namespace Billiards.Presentation
             if (game.Stage == TurnStage.Menu) return;
 
             bool settingUp = game.Stage == TurnStage.PlacingCueBall || game.Stage == TurnStage.Aiming;
-            dial.IsLocked = !settingUp || game.IsComputerTurn;
+            dial.IsLocked = !settingUp || game.IsWatching;
             ball.EnableInClassList("spin-ball--locked", dial.IsLocked);
             ball.EnableInClassList("spin-ball--large", !dial.IsLocked && (dial.IsInUse || ChangedLately()));
-            ball.Show(game.Spin, game.Settings.RealisticCue, game.Stance, game.Suggestion?.Strike.TipOffset);
+            ball.Show(game.Spin, game.Settings.RealisticCue, PlayerOptions.ShowMiscueZone, game.Stance, game.Suggestion?.Strike.TipOffset);
         }
 
         private bool ChangedLately()

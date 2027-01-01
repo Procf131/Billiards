@@ -36,6 +36,9 @@
     /* Text without a panel lies directly on the picture, so it is light in every theme. */
     --text-on-picture: #FFEBCB;
     --shadow: rgba(14, 12, 11, 0.9);
+    --shade: rgba(9, 10, 13, 0.9);
+
+    --key: rgba(242, 232, 213, 0.12);
 }
 
 .theme-burgundy {
@@ -60,6 +63,22 @@
 
     --danger: #B3261E;
     --on-danger: #FBF4E6;
+
+    --key: rgba(58, 33, 24, 0.3);
+}
+
+/* During a match the text lies on the picture and not on cream paper. */
+.theme-burgundy .on-picture {
+    --text: #F4E7D3;
+    --text-strong: #FFF6E6;
+    --accent: #E9A58F;
+    --accent-line: rgba(233, 165, 143, 0.4);
+    --button: rgba(242, 232, 213, 0.022);
+    --button-hover: rgba(242, 232, 213, 0.07);
+    --line: rgba(242, 232, 213, 0.1);
+    --track: rgba(242, 232, 213, 0.1);
+    --key: rgba(242, 232, 213, 0.12);
+    --danger: #D9503F;
 }
 
 .theme-night {

@@ -1,0 +1,11 @@
+{
+    "name": "Billiards.Online",
+    "rootNamespace": "Billiards.Online",
+    "references": [
+        "Billiards.Core",
+        "Billiards.Progress",
+        "Billiards.Game"
+    ],
+    "includePlatforms": [],
+    "autoReferenced": true
+}

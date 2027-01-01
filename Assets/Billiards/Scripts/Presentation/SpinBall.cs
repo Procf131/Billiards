@@ -5,8 +5,8 @@ using UnityEngine.UIElements;
 namespace Billiards.Presentation
 {
     /// <summary>
-    /// The cue ball seen from the cue, with a red dot where the tip will hit. With realistic cueing it also
-    /// shows, darkened, where this bridge hand cannot get, and in red where the tip would slip.
+    /// The cue ball seen from the cue, with a red dot where the tip will hit. With realistic cueing it can also
+    /// show in red where the tip would slip with this bridge hand.
     /// </summary>
     public sealed class SpinBall : VisualElement
     {
@@ -17,6 +17,7 @@ namespace Billiards.Presentation
         private const int OutlineSteps = 48;
 
         private bool isRealistic;
+        private bool showsSlipZone;
         private Stance stance = Stance.Free;
         private Vector2 tip;
         private Vector2? suggestion;
@@ -31,15 +32,16 @@ namespace Billiards.Presentation
         private float UnitLength => Radius * (isRealistic ? RealisticReach : SimpleReach);
 
         /// <summary>Safe to call every frame: repaints only when something changed.</summary>
-        public void Show(Vector2 newTip, bool realistic, Stance newStance, Vector2? newSuggestion)
+        public void Show(Vector2 newTip, bool realistic, bool showSlipZone, Stance newStance, Vector2? newSuggestion)
         {
             bool sameLimits = newStance.MaxSide == stance.MaxSide
                 && newStance.MaxFollow == stance.MaxFollow
                 && newStance.MaxDraw == stance.MaxDraw;
-            if (newTip == tip && realistic == isRealistic && sameLimits && newSuggestion == suggestion) return;
+            if (newTip == tip && realistic == isRealistic && showSlipZone == showsSlipZone && sameLimits && newSuggestion == suggestion) return;
 
             tip = newTip;
             isRealistic = realistic;
+            showsSlipZone = showSlipZone;
             stance = newStance;
             suggestion = newSuggestion;
             MarkDirtyRepaint();
@@ -59,7 +61,7 @@ namespace Billiards.Presentation
             Vector2 center = contentRect.center;
 
             BallPainter.FillCircle(painter, center, Radius, Palette.Ivory);
-            if (isRealistic) DrawLimits(painter, center);
+            if (isRealistic && showsSlipZone) DrawSlipZone(painter, center);
             DrawCross(painter, center);
             if (suggestion.HasValue) DrawSuggestion(painter, PointOf(suggestion.Value));
             BallPainter.FillCircle(painter, PointOf(tip), Radius * 0.12f, Palette.Danger);
@@ -70,26 +72,18 @@ namespace Billiards.Presentation
             return contentRect.center + new Vector2(tipOffset.x, -tipOffset.y) * UnitLength;
         }
 
-        private void DrawLimits(Painter2D painter, Vector2 center)
+        // The ball with a hole in it.
+        private void DrawSlipZone(Painter2D painter, Vector2 center)
         {
-            // Everything outside the safe circle slips sooner or later.
-            FillOutside(painter, center, Vector2.one, 1f, BallPainter.WithAlpha(Palette.Danger, 0.6f));
-            var reach = new Vector2(stance.MaxSide, stance.MaxFollow);
-            FillOutside(painter, center, reach, stance.MaxDraw, BallPainter.WithAlpha(Palette.Ink, 0.75f));
-        }
-
-        // The ball with a hole in it. The hole may reach further up than down, so it is two half ellipses.
-        private void FillOutside(Painter2D painter, Vector2 center, Vector2 reach, float down, Color color)
-        {
-            painter.fillColor = color;
+            painter.fillColor = BallPainter.WithAlpha(Palette.Danger, 0.6f);
             painter.BeginPath();
             painter.Arc(center, Radius, Angle.Degrees(0f), Angle.Degrees(360f));
             painter.ClosePath();
             for (int i = 0; i <= OutlineSteps; i++)
             {
                 float angle = 2f * Mathf.PI * i / OutlineSteps;
-                float height = Mathf.Sin(angle);
-                Vector2 point = PointOf(new Vector2(Mathf.Cos(angle) * reach.x, height * (height > 0f ? reach.y : down)));
+                var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                Vector2 point = PointOf(direction * stance.GripTowards(direction));
                 if (i == 0) painter.MoveTo(point);
                 else painter.LineTo(point);
             }

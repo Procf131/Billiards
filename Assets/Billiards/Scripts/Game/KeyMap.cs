@@ -31,7 +31,8 @@ namespace Billiards.Game
         Perk3,
         Perk4,
         Perk5,
-        Mute
+        Mute,
+        Restart
     }
 
     /// <summary>Which key triggers which action. Changes are kept between sessions. Escape is fixed: it always means back.</summary>
@@ -64,7 +65,8 @@ namespace Billiards.Game
             { GameAction.Perk3, Key.Digit3 },
             { GameAction.Perk4, Key.Digit4 },
             { GameAction.Perk5, Key.Digit5 },
-            { GameAction.Mute, Key.M }
+            { GameAction.Mute, Key.M },
+            { GameAction.Restart, Key.T }
         };
 
         private static readonly Dictionary<GameAction, Key> Keys = Load();

@@ -18,11 +18,11 @@ namespace Billiards.Presentation
         private static readonly string[] CalledPockets = System.Array.ConvertAll(PocketNames, name => "Called: " + name);
 
         /// <summary>Returns ready-made strings only: this runs every frame while spin keys are held.</summary>
-        public static string Status(TurnStage stage, MatchSnapshot match, bool versusComputer)
+        public static string Status(TurnStage stage, MatchSnapshot match, Seats seats)
         {
             if (match.Mode == GameMode.Challenge) return ChallengeStatus(stage, match);
 
-            PlayerLines player = PlayerLines.Of(match.CurrentPlayer, versusComputer);
+            PlayerLines player = PlayerLines.Of(match.CurrentPlayer, seats);
             switch (stage)
             {
                 case TurnStage.Choosing: return player.Deciding;
@@ -59,9 +59,9 @@ namespace Billiards.Presentation
         /// What the last shot changed, or an empty string if there is nothing worth announcing. Who is next
         /// and whether they have ball in hand is the job of Status, right above it on the screen.
         /// </summary>
-        public static string Announcement(TurnResult result, MatchSnapshot afterShot, bool versusComputer)
+        public static string Announcement(TurnResult result, MatchSnapshot afterShot, Seats seats)
         {
-            PlayerLines shooter = PlayerLines.Of(result.Shooter, versusComputer);
+            PlayerLines shooter = PlayerLines.Of(result.Shooter, seats);
             var parts = new List<string>();
 
             if (result.Foul != Foul.None)
@@ -70,7 +70,7 @@ namespace Billiards.Presentation
                 if (IsOnTwoFouls(afterShot, result.Shooter)) parts.Add(shooter.IsOnTwoFouls);
                 if (result.PenaltyPoints > 0)
                 {
-                    PlayerLines opponent = PlayerLines.Of(1 - result.Shooter, versusComputer);
+                    PlayerLines opponent = PlayerLines.Of(1 - result.Shooter, seats);
                     parts.Add($"{opponent.GetsPoints} {result.PenaltyPoints} points.");
                 }
                 if (afterShot.FreeBall) parts.Add("Free ball!");
@@ -93,20 +93,20 @@ namespace Billiards.Presentation
         }
 
         /// <summary>"Player 1 leads tonight 3 : 1": matches since the program was started.</summary>
-        public static string Tally(int wonByFirst, int wonBySecond, bool versusComputer)
+        public static string Tally(int wonByFirst, int wonBySecond, Seats seats)
         {
             if (wonByFirst == wonBySecond) return $"Tonight it is {wonByFirst} : {wonBySecond}";
 
             int leader = wonByFirst > wonBySecond ? 0 : 1;
             int more = System.Math.Max(wonByFirst, wonBySecond);
             int fewer = System.Math.Min(wonByFirst, wonBySecond);
-            return $"{PlayerLines.Of(leader, versusComputer).LeadsTonight} {more} : {fewer}";
+            return $"{PlayerLines.Of(leader, seats).LeadsTonight} {more} : {fewer}";
         }
 
-        public static string RackEndReason(MatchSnapshot match, bool versusComputer)
+        public static string RackEndReason(MatchSnapshot match, Seats seats)
         {
-            string winner = PlayerLines.Of(match.Winner, versusComputer).Name;
-            string loser = PlayerLines.Of(1 - match.Winner, versusComputer).Name;
+            string winner = PlayerLines.Of(match.Winner, seats).Name;
+            string loser = PlayerLines.Of(1 - match.Winner, seats).Name;
             switch (match.End)
             {
                 case RackEnd.EightBallPotted: return winner + " cleared the group and sank the eight ball.";

@@ -66,6 +66,9 @@ namespace Billiards.Game
         /// <summary>Behind the cue ball, or on the way there.</summary>
         public bool IsLow => mode == CameraMode.Sights;
 
+        /// <summary>For pictures that always face the viewer.</summary>
+        public Quaternion Rotation => view.transform.rotation;
+
         /// <summary>1 when looking straight down, 0 in all lower views, in between only while blending.</summary>
         public float FromAbove => Mathf.InverseLerp(0.9f, 1f, -Forward.y);
 

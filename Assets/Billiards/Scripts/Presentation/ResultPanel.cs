@@ -64,26 +64,25 @@ namespace Billiards.Presentation
         private void ShowResult(bool matchOver)
         {
             MatchSnapshot match = game.Match;
-            bool versusComputer = game.Settings.ComputerPlaysPlayer2;
-            PlayerLines winner = PlayerLines.Of(match.Winner, versusComputer);
+            Seats seats = PlayerLines.SeatsOf(game);
+            PlayerLines winner = PlayerLines.Of(match.Winner, seats);
 
             bool isSnooker = match.Mode == GameMode.Snooker;
             string winsRack = isSnooker ? winner.WinsFrame : winner.WinsRack;
 
             winnerLabel.text = matchOver ? winner.WinsMatch : winsRack;
-            reasonLabel.text = HudText.RackEndReason(match, versusComputer);
-            firstNameLabel.text = PlayerLines.Of(0, versusComputer).Name;
+            reasonLabel.text = HudText.RackEndReason(match, seats);
+            firstNameLabel.text = PlayerLines.Of(0, seats).Name;
             scoreLabel.text = $"{game.RacksWon(0)} : {game.RacksWon(1)}";
-            secondNameLabel.text = PlayerLines.Of(1, versusComputer).Name;
+            secondNameLabel.text = PlayerLines.Of(1, seats).Name;
             continueButton.text = matchOver ? "Play again" : isSnooker ? "Next frame" : "Next rack";
-            tallyLabel.text = HudText.Tally(keeper.MatchesTonight(0), keeper.MatchesTonight(1), versusComputer);
+            tallyLabel.text = HudText.Tally(keeper.MatchesTonight(0), keeper.MatchesTonight(1), seats);
             tallyLabel.EnableInClassList("hidden", !matchOver);
         }
 
         private void Continue()
         {
-            if (game.Stage == TurnStage.MatchOver) game.StartMatch(game.Settings);
-            else game.StartNextRack();
+            game.Continue();
         }
     }
 }

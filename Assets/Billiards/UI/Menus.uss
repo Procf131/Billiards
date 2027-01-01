@@ -34,7 +34,7 @@
 .dialog--side {
     align-items: flex-start;
     justify-content: flex-start;
-    padding: 32px;
+    padding: 0;
     background-color: rgba(0, 0, 0, 0);
 }
 
@@ -72,9 +72,18 @@
 }
 
 .side-card {
-    width: 560px;
+    width: 800px;
     flex-grow: 1;
-    padding: 32px;
+    padding: 40px 160px 40px 56px; /* the shade behind it runs out on the right */
+}
+
+.side-card__back {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    color: var(--panel);
 }
 
 .side-card__body {
@@ -216,7 +225,7 @@
 /* ---------- title ---------- */
 
 .wordmark {
-    height: 112px;
+    height: 132px;
     color: var(--text-strong);
 }
 
@@ -245,21 +254,19 @@
 }
 
 .option-group__label {
-    margin: 0 0 8px 0;
+    margin: 0;
     padding: 0;
     color: var(--text);
-    font-size: 24px;
-    opacity: 0.75;
+    font-size: 22px;
+    opacity: 0.7;
 }
 
 .options {
     flex-direction: row;
-    margin: 0 -4px;
 }
 
 .options--wrapped {
     flex-wrap: wrap;
-    margin-bottom: -8px;
 }
 
 .option-pair {
@@ -288,64 +295,65 @@
     white-space: normal;
 }
 
-.option,
+/* Words with a line under the chosen one. Only what starts something looks like a button. */
+.option {
+    height: 42px;
+    margin: 0 22px 0 0;
+    padding: 0;
+    border-width: 0;
+    border-bottom-width: 3px;
+    border-radius: 0;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--text);
+    font-size: 24px;
+    transition-property: background-color, border-color;
+    transition-duration: 0.12s;
+    -unity-text-align: middle-left;
+}
+
 .action {
     height: 56px;
-    margin: 0;
+    margin: 8px 0 0 0;
     padding: 0;
     border-width: 2px;
-    border-radius: 8px;
+    border-radius: 4px;
     border-color: rgba(0, 0, 0, 0);
     background-color: var(--button);
     color: var(--text);
     font-size: 24px;
     transition-property: background-color, border-color;
     transition-duration: 0.12s;
-}
-
-.option {
-    flex-grow: 1;
-    flex-basis: 0;
-    margin: 0 4px;
-}
-
-.option--small {
-    font-size: 22px;
-}
-
-.option--third {
-    width: 160px;
-    flex-grow: 0;
-    flex-basis: auto;
-    margin-bottom: 8px;
-}
-
-.action {
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    margin-top: 8px;
 }
 
-.option:hover,
+.side-card .option-group {
+    margin-top: 24px;
+}
+
+.option:hover {
+    color: var(--text-strong);
+    border-color: var(--line);
+}
+
 .action:hover {
     background-color: var(--button-hover);
 }
 
-.option:active,
 .action:active {
     background-color: var(--button-active);
 }
 
 .option--on {
     border-color: var(--accent);
-    background-color: var(--accent-soft);
-    color: var(--text-strong);
-    -unity-font-style: bold;
+    color: var(--accent);
 }
 
 .option--on:hover {
-    background-color: var(--accent-soft-hover);
+    border-color: var(--accent);
+    color: var(--accent);
 }
 
 .action__label {
@@ -412,6 +420,42 @@
     -unity-font-style: bold;
 }
 
+/* On the open side of the main menu the small actions are words, too. */
+.side-card .action {
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.side-card .action:hover {
+    color: var(--text-strong);
+    background-color: var(--button-hover);
+}
+
+.side-card .action-row > .action {
+    flex-grow: 0;
+    flex-basis: auto;
+    margin: 8px 26px 0 0;
+    border-width: 0;
+}
+
+.side-card .action--summary {
+    margin-top: 8px;
+    padding: 0;
+    border-width: 0;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-radius: 0;
+    border-color: var(--line);
+}
+
+.side-card .action--primary {
+    background-color: var(--accent);
+}
+
+.side-card .action--primary:hover {
+    color: var(--on-accent);
+    background-color: var(--accent-hover);
+}
+
 /* Keyboard focus. Comes after every button look above so it wins. */
 .option:focus,
 .option--on:focus,
@@ -450,16 +494,17 @@
 
 .key-row {
     width: 512px;
-    height: 44px;
+    height: 41px; /* 13 rows and the note below them fill the page */
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    margin: 0 0 4px 0;
-    padding: 0 4px 0 16px;
-    border-width: 2px;
-    border-radius: 8px;
-    border-color: rgba(0, 0, 0, 0);
-    background-color: var(--button);
+    margin: 0;
+    padding: 0 4px;
+    border-width: 0;
+    border-bottom-width: 1px;
+    border-radius: 0;
+    border-color: var(--line);
+    background-color: rgba(0, 0, 0, 0);
     transition-property: background-color, border-color;
     transition-duration: 0.12s;
 }
@@ -494,7 +539,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 0 24px;
-    border-radius: 8px;
+    border-radius: 4px;
     background-color: var(--preview);
 }
 
@@ -526,7 +571,7 @@
     margin: 0 8px 16px 8px;
     padding: 12px 8px;
     border-width: 2px;
-    border-radius: 8px;
+    border-radius: 4px;
     border-color: rgba(0, 0, 0, 0);
     background-color: var(--button);
     transition-property: background-color, border-color;
@@ -625,4 +670,65 @@
 /* Keeps its place in the layout. */
 .invisible {
     visibility: hidden;
+}
+
+/* ---------- online ---------- */
+
+.online {
+    width: 880px;
+}
+
+.online__status {
+    color: var(--danger);
+    -unity-font-style: bold;
+}
+
+.online__way {
+    margin-bottom: 24px;
+    padding-top: 16px;
+    border-top-width: 1px;
+    border-color: var(--line);
+}
+
+.online__way:disabled {
+    opacity: 0.35;
+}
+
+.online__heading {
+    margin: 0 0 4px 0;
+    padding: 0;
+    color: var(--text-strong);
+    font-size: 32px;
+    -unity-font-style: bold;
+}
+
+.online__row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.online__esc {
+    margin-left: 16px;
+}
+
+.text-entry {
+    flex-grow: 1;
+    height: 56px;
+    margin: 8px 16px 0 0;
+}
+
+.text-entry > .unity-base-text-field__input {
+    padding: 0 16px;
+    border-width: 0;
+    border-bottom-width: 3px;
+    border-radius: 0;
+    border-color: var(--line);
+    background-color: var(--button-hover);
+    color: var(--text-strong);
+    font-size: 28px;
+    -unity-text-align: middle-left;
+}
+
+.text-entry:focus > .unity-base-text-field__input {
+    border-color: var(--accent);
 }

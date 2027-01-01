@@ -63,7 +63,7 @@ namespace Billiards.Presentation
             snookerRow.SetVisible(isSnooker);
             if (isSnooker) snookerRow.Show(match);
 
-            statusLabel.text = HudText.Status(game.Stage, match, settings.ComputerPlaysPlayer2);
+            statusLabel.text = HudText.Status(game.Stage, match, PlayerLines.SeatsOf(game));
             statusLabel.EnableInClassList("status--warning", IsLastWarning(match));
             statusLabel.EnableInClassList("hidden", statusLabel.text.Length == 0);
         }
@@ -77,7 +77,7 @@ namespace Billiards.Presentation
         private void ShowPlayer(int player, MatchSnapshot match, MatchSettings settings)
         {
             bool rackRunning = game.Stage != TurnStage.RackOver && game.Stage != TurnStage.MatchOver;
-            string playerName = PlayerLines.Of(player, settings.ComputerPlaysPlayer2).Name;
+            string playerName = PlayerLines.Of(player, PlayerLines.SeatsOf(game)).Name;
 
             PlayerPanel panel = players[player];
             bool isActive = rackRunning && match.CurrentPlayer == player;

@@ -11,6 +11,7 @@ namespace Billiards.Game
     /// <summary>
     /// Runs the match: decides which stage the turn is in and ticks the other components in a fixed order.
     /// None of them has its own Update. This is the only class the HUD, the sound and the computer talk to.
+    /// Everything that changes the match goes through a Decision, so that a game on another computer can follow.
     /// MatchSession holds the match itself, Shooter everything about aiming.
     /// Wakes up first, because the others subscribe to it in OnEnable.
     /// </summary>
@@ -42,6 +43,7 @@ namespace Billiards.Game
         private ShotRunner shotRunner;
         private bool paused;
         private bool isLooking;
+        private bool isShotOver;
 
         public event Action StateChanged;
         public event Action<TurnResult> TurnResolved;
@@ -66,6 +68,12 @@ namespace Billiards.Game
         /// <summary>The last shot was taken back. Raised instead of TurnResolved.</summary>
         public event Action SecondChanceUsed;
 
+        /// <summary>
+        /// Raised for everything that is decided here, just before it happens. Another game stays the same if it
+        /// gets these in the same order through Receive.
+        /// </summary>
+        public event Action<Decision> Decided;
+
         // --- State of the match ---
 
         public TurnStage Stage { get; private set; }
@@ -80,12 +88,30 @@ namespace Billiards.Game
         /// <summary>The computer has to choose, place or shoot.</summary>
         public bool IsComputerTurn => Settings.ComputerPlaysPlayer2 && IsShooterActing && Match.CurrentPlayer == ComputerPlayer;
 
+        /// <summary>The player who sits at another computer, or -1. Their decisions come in through Receive.</summary>
+        public int RemotePlayer { get; set; } = -1;
+
+        /// <summary>The other computer is the host: it deals the racks.</summary>
+        public bool IsGuest { get; set; }
+
+        /// <summary>The player at the other computer has to choose, place or shoot.</summary>
+        public bool IsRemoteTurn => RemotePlayer >= 0 && IsShooterActing && Match.CurrentPlayer == RemotePlayer;
+
+        /// <summary>Somebody has to act, but nobody at this computer.</summary>
+        public bool IsWatching => IsComputerTurn || IsRemoteTurn;
+
+        /// <summary>How far the last remote shot ended from where this computer had it, in metres.</summary>
+        public float LastCorrection { get; private set; }
+
         /// <summary>How fast the balls run right now: 1 = real time, less in slow motion.</summary>
         public float TimeFactor => Stage == TurnStage.Simulating ? shotRunner.TimeFactor : 1f;
 
         // --- The stroke being prepared ---
 
         public ShotCall Call => shooter.Call;
+
+        /// <summary>All of it, for somebody who watches from another computer.</summary>
+        public AimState Aim => shooter.Aim;
 
         /// <summary>Unit direction the cue points in.</summary>
         public Vector2 AimDirection => shooter.Direction;
@@ -136,7 +162,7 @@ namespace Billiards.Game
         }
 
         /// <summary>The cue ball may still be moved before this shot (break, or ball in hand).</summary>
-        public bool CanMoveCueBall => Stage == TurnStage.Aiming && Match.BallInHand != BallInHand.None && !IsComputerTurn;
+        public bool CanMoveCueBall => Stage == TurnStage.Aiming && Match.BallInHand != BallInHand.None && !IsWatching;
 
         // --- Settings during the match ---
 
@@ -165,6 +191,17 @@ namespace Billiards.Game
             }
         }
 
+        /// <summary>What the player sees right now. Putting down the cue ball has a view of its own.</summary>
+        public CameraView ShownView => Stage == TurnStage.PlacingCueBall ? viewControl.ForPlacing : View;
+
+        public bool CanSwitchView => Stage == TurnStage.PlacingCueBall ? Settings.Views != ViewRule.TopDownOnly : Settings.Views == ViewRule.Both;
+
+        public void SwitchView()
+        {
+            if (Stage != TurnStage.PlacingCueBall) View = viewControl.Other;
+            else if (viewControl.SwitchForPlacing()) NotifyStateChanged();
+        }
+
         /// <summary>Freezes simulation, animation and input.</summary>
         public bool Paused
         {
@@ -187,7 +224,7 @@ namespace Billiards.Game
             shooter.BeginTurn(session);
             shooter.Changed += NotifyStateChanged;
             shooter.Refused += reason => ShotRefused?.Invoke(reason);
-            Tricks.FoundNothing += () => Perks.Refund(Match.CurrentPlayer, Perk.TrickPlay);
+            Tricks.FoundNothing += () => Decide(new Decision { Kind = DecisionKind.RefundPerk, Perk = Perk.TrickPlay });
 
             shotRunner = new ShotRunner(cueView, ballViews, cameraRig);
             shotRunner.SimulationEvent += simEvent => SimulationEvent?.Invoke(simEvent);
@@ -238,48 +275,128 @@ namespace Billiards.Game
 
             // The menu picture is composed for the pool table, whatever was played before.
             session = new MatchSession(MatchSettings.Default, Physics, 0);
-            RackUp();
+            session.RackBalls(NextSeed());
+            DressBalls();
             shooter.BeginTurn(session);
             EnterStage(TurnStage.Menu);
         }
 
         public void StartMatch(MatchSettings settings)
         {
-            Paused = false;
-            viewControl.Rule = settings.Views;
-            cameraRig.Pace = ShotClock.CameraPace(settings.Speed);
             int firstBreaker = useFixedSeed ? 0 : UnityEngine.Random.Range(0, 2);
-            session = new MatchSession(settings, physics.ParametersFor(settings.RealisticCue), firstBreaker);
-            RackUp();
-            BeginTurn();
+            Decide(new Decision { Kind = DecisionKind.StartMatch, Settings = settings, FirstBreaker = firstBreaker, Seed = NextSeed() });
         }
 
         /// <summary>Only valid in RackOver. The players take turns breaking.</summary>
         public void StartNextRack()
         {
-            if (Stage != TurnStage.RackOver) return;
-            session.StartNextRack(NextSeed());
-            DressBalls();
-            BeginTurn();
+            if (Stage == TurnStage.RackOver) Decide(new Decision { Kind = DecisionKind.NextRack, Seed = NextSeed() });
+        }
+
+        /// <summary>After a rack the next one, after a match another one.</summary>
+        public void Continue()
+        {
+            if (IsGuest) Decided?.Invoke(new Decision { Kind = DecisionKind.AskToContinue });
+            else if (Stage == TurnStage.MatchOver) StartMatch(Settings);
+            else StartNextRack();
         }
 
         /// <summary>Only valid in Choosing, with one of the offered choices.</summary>
         public void Choose(TurnChoice choice)
         {
             if (Stage != TurnStage.Choosing || Array.IndexOf(Match.Choices, choice) < 0) return;
-            session.Choose(choice, NextSeed());
+            Decide(new Decision { Kind = DecisionKind.Choose, Choice = choice, Seed = NextSeed() });
+        }
+
+        // --- Decisions ---
+
+        private void Decide(Decision decision)
+        {
+            Decided?.Invoke(decision); // first, because carrying it out can lead to the next one
+            CarryOut(decision);
+        }
+
+        /// <summary>False as long as this game has not caught up with the one the decision comes from.</summary>
+        public bool CanReceive(Decision decision)
+        {
+            switch (decision.Kind)
+            {
+                case DecisionKind.NextRack: return Stage == TurnStage.RackOver;
+                case DecisionKind.PlaceCueBall: return Stage == TurnStage.PlacingCueBall;
+                case DecisionKind.LiftCueBall:
+                case DecisionKind.Shoot: return Stage == TurnStage.Aiming;
+                case DecisionKind.BuyPerk:
+                case DecisionKind.RefundPerk: return Stage == TurnStage.Aiming || Stage == TurnStage.PlacingCueBall;
+                case DecisionKind.FinishShot: return Stage == TurnStage.Simulating && isShotOver;
+                case DecisionKind.Choose: return Stage == TurnStage.Choosing;
+                default: return true;
+            }
+        }
+
+        /// <summary>Carries out what was decided at another computer.</summary>
+        public void Receive(Decision decision)
+        {
+            CarryOut(decision);
+        }
+
+        private void CarryOut(Decision decision)
+        {
+            switch (decision.Kind)
+            {
+                case DecisionKind.StartMatch:
+                    BeginMatch(decision);
+                    break;
+                case DecisionKind.NextRack:
+                    session.StartNextRack(decision.Seed);
+                    DressBalls();
+                    BeginTurn();
+                    break;
+                case DecisionKind.Choose:
+                    session.Choose(decision.Choice, decision.Seed);
+                    BeginTurn();
+                    break;
+                case DecisionKind.PlaceCueBall:
+                    session.Balls.PlaceBall(BallSet.Cue, decision.Position);
+                    EnterStage(TurnStage.Aiming);
+                    break;
+                case DecisionKind.LiftCueBall:
+                    EnterStage(TurnStage.PlacingCueBall);
+                    break;
+                case DecisionKind.BuyPerk:
+                    Perks.Buy(Match.CurrentPlayer, decision.Perk);
+                    if (decision.Perk == Perk.TrickPlay && Stage == TurnStage.Aiming) SearchTricks();
+                    NotifyStateChanged();
+                    break;
+                case DecisionKind.RefundPerk:
+                    Perks.Refund(Match.CurrentPlayer, decision.Perk);
+                    NotifyStateChanged();
+                    break;
+                case DecisionKind.Shoot:
+                    Play(decision.Shot);
+                    break;
+                case DecisionKind.FinishShot:
+                    FinishShot(decision.Outcome);
+                    break;
+                case DecisionKind.AskToContinue:
+                    if (Stage == TurnStage.RackOver || Stage == TurnStage.MatchOver) Continue();
+                    break;
+            }
+        }
+
+        private void BeginMatch(Decision start)
+        {
+            Paused = false;
+            viewControl.Rule = start.Settings.Views;
+            cameraRig.Pace = ShotClock.CameraPace(start.Settings.Speed);
+            session = new MatchSession(start.Settings, physics.ParametersFor(start.Settings.RealisticCue), start.FirstBreaker);
+            session.RackBalls(start.Seed);
+            DressBalls();
             BeginTurn();
         }
 
         public int RacksWon(int player)
         {
             return session.RacksWon(player);
-        }
-
-        private void RackUp()
-        {
-            session.RackBalls(NextSeed());
-            DressBalls();
         }
 
         private void DressBalls()
@@ -302,17 +419,18 @@ namespace Billiards.Game
         // Hides everything first; the update of each stage shows what it needs.
         private void EnterStage(TurnStage stage)
         {
+            bool wasAiming = Stage == TurnStage.Aiming;
             Stage = stage;
             shooter.Stop();
             cueBallPlacement.Hide();
 
-            if (stage == TurnStage.Choosing) shooter.FaceTheShot();
+            if (stage == TurnStage.Choosing || (stage == TurnStage.PlacingCueBall && !wasAiming)) shooter.FaceTheShot();
             if (stage == TurnStage.PlacingCueBall) cueBallPlacement.Begin();
             if (stage == TurnStage.PlacingCueBall) Tricks.Stop(); // they were found for the old position
             if (stage == TurnStage.Aiming)
             {
                 shooter.BeginAiming();
-                if (session.Has(Perk.TrickPlay) && TrickSpotter != null) Tricks.Search(TrickSpotter);
+                if (session.Has(Perk.TrickPlay)) SearchTricks();
             }
             NotifyStateChanged();
         }
@@ -334,9 +452,20 @@ namespace Billiards.Game
                 case TurnStage.Simulating:
                     bool isHurried = shotInput.IsHurrying(PointerBlocked);
                     bool isGreatMoment = Tricks.IsAboutToDrop(session.Balls);
-                    if (shotRunner.Tick(Settings.Speed, isHurried, isGreatMoment, deltaTime)) EndShot();
+                    isShotOver = shotRunner.Tick(Settings.Speed, isHurried, isGreatMoment, deltaTime);
+
+                    // The end of a remote shot comes from the computer it was played at.
+                    if (isShotOver && Match.CurrentPlayer != RemotePlayer) EndShot();
                     break;
             }
+        }
+
+        /// <summary>Shows what the player at the other computer is doing right now.</summary>
+        public void Mirror(AimState aim)
+        {
+            if (!IsRemoteTurn) return;
+            if (Stage == TurnStage.PlacingCueBall) session.Balls.PlaceBall(BallSet.Cue, aim.CueBall);
+            if (Stage == TurnStage.Aiming) shooter.Mirror(aim);
         }
 
         // --- Placing the cue ball ---
@@ -344,7 +473,7 @@ namespace Billiards.Game
         /// <summary>Picks the cue ball up again. Works in both views.</summary>
         public void MoveCueBall()
         {
-            if (CanMoveCueBall) EnterStage(TurnStage.PlacingCueBall);
+            if (CanMoveCueBall) Decide(new Decision { Kind = DecisionKind.LiftCueBall });
         }
 
         /// <summary>False if the spot is illegal or no ball is in hand.</summary>
@@ -352,15 +481,25 @@ namespace Billiards.Game
         {
             if (Stage != TurnStage.PlacingCueBall) return false;
             if (!cueBallPlacement.TryPlace(session.Balls, Match.BallInHand, position)) return false;
-            EnterStage(TurnStage.Aiming);
+            PutCueBallDown();
             return true;
+        }
+
+        private void PutCueBallDown()
+        {
+            Decide(new Decision { Kind = DecisionKind.PlaceCueBall, Position = CueBallPosition });
         }
 
         private void UpdatePlacing(float deltaTime)
         {
-            if (IsComputerTurn) return;
-            bool isDone = cueBallPlacement.Tick(session.Balls, Match.BallInHand, PointerBlocked, deltaTime);
-            if (isDone) EnterStage(TurnStage.Aiming);
+            if (IsWatching) return;
+            bool isLow = viewControl.ForPlacing == CameraView.Sights && !KeyBindings.IsHeld(GameAction.Peek);
+            isLooking = isLow && shotInput.TickLook(false, deltaTime);
+            Vector2 push = isLow && !isLooking ? shotInput.PushOnTable(shooter.LookDirection) : Vector2.zero;
+            bool isDone = isLow
+                ? cueBallPlacement.TickLow(session.Balls, Match.BallInHand, push, PointerBlocked)
+                : cueBallPlacement.Tick(session.Balls, Match.BallInHand, PointerBlocked, deltaTime);
+            if (isDone) PutCueBallDown();
         }
 
         private bool WantsToMoveCueBall()
@@ -376,7 +515,7 @@ namespace Billiards.Game
 
         private void UpdateAiming(float deltaTime)
         {
-            if (!IsComputerTurn)
+            if (!IsWatching)
             {
                 if (WantsToMoveCueBall())
                 {
@@ -388,7 +527,7 @@ namespace Billiards.Game
                 if (viewControl.IsOnlyLooking) shooter.CancelShot();
                 else if (shooter.Read(View, PointerBlocked, deltaTime))
                 {
-                    Play(shooter.ToShot());
+                    Shoot();
                     return;
                 }
             }
@@ -415,12 +554,18 @@ namespace Billiards.Game
         {
             if (Stage != TurnStage.Aiming || direction == Vector2.zero || power01 <= 0f || !shooter.MayShoot()) return false;
             shooter.Preview(direction, power01);
-            Play(shooter.ToShot());
+            Shoot();
             return true;
+        }
+
+        private void Shoot()
+        {
+            Decide(new Decision { Kind = DecisionKind.Shoot, Shot = shooter.ToShot() });
         }
 
         private void Play(PlayedShot shot)
         {
+            isShotOver = false;
             session.BeginShot(shot.Call);
             EnterStage(TurnStage.Simulating); // hides the cue, so the runner has to come after it
             shotRunner.Begin(session.Balls, shot);
@@ -435,7 +580,14 @@ namespace Billiards.Game
 
         private void EndShot()
         {
-            ShotReport report = shotRunner.Finish();
+            Decide(new Decision { Kind = DecisionKind.FinishShot, Outcome = ShotOutcome.Of(shotRunner.Finish(), session.Balls) });
+        }
+
+        private void FinishShot(ShotOutcome outcome)
+        {
+            if (Match.CurrentPlayer == RemotePlayer) LastCorrection = outcome.ApplyTo(session.Balls);
+
+            ShotReport report = outcome.Report;
             ShotVerdict verdict = session.EndShot(report);
             if (verdict.IsUndone)
             {
@@ -460,11 +612,16 @@ namespace Billiards.Game
         {
             if (Stage != TurnStage.Aiming && Stage != TurnStage.PlacingCueBall) return false;
             if (perk == Perk.TrickPlay && TrickSpotter == null) return false;
-            if (Perks == null || !Perks.Buy(Match.CurrentPlayer, perk)) return false;
+            if (IsRemoteTurn || Perks == null || !Perks.CanBuy(Match.CurrentPlayer, perk)) return false;
 
-            if (perk == Perk.TrickPlay && Stage == TurnStage.Aiming) Tricks.Search(TrickSpotter);
-            NotifyStateChanged();
+            Decide(new Decision { Kind = DecisionKind.BuyPerk, Perk = perk });
             return true;
+        }
+
+        // Only where the player sits. The other computer just sees what comes of it.
+        private void SearchTricks()
+        {
+            if (TrickSpotter != null && !IsRemoteTurn) Tricks.Search(TrickSpotter);
         }
 
         // One key per perk, in the order of the enum. The key of a trick that is already bought brings the cards back.
@@ -484,15 +641,15 @@ namespace Billiards.Game
         private void ReadViewKeys()
         {
             if (Stage == TurnStage.Menu) return;
-            if (KeyBindings.WasPressed(GameAction.SwitchView)) View = viewControl.Other;
+            if (KeyBindings.WasPressed(GameAction.SwitchView)) SwitchView();
             if (KeyBindings.WasPressed(GameAction.AimLines)) AimLinesVisible = !AimLinesVisible;
         }
 
         private bool ShouldLockCursor()
         {
-            if (View != CameraView.Sights || paused) return false;
+            if (ShownView != CameraView.Sights || paused) return false;
             if (Stage == TurnStage.Choosing) return isLooking; // otherwise the mouse is needed for the buttons
-            return Stage == TurnStage.Aiming && !PointerBlocked && !IsComputerTurn;
+            return (Stage == TurnStage.Aiming || Stage == TurnStage.PlacingCueBall) && !PointerBlocked && !IsWatching;
         }
 
         // --- For the computer opponent ---

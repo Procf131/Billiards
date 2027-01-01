@@ -33,7 +33,10 @@ namespace Billiards.Core
         Short,
 
         /// <summary>Complete paths of both balls. Much easier.</summary>
-        Long
+        Long,
+
+        /// <summary>No lines, only marks where the balls meet the cushions.</summary>
+        Cushions
     }
 
     /// <summary>From where the players may shoot. Looking around and placing the cue ball is always possible.</summary>

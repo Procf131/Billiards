@@ -74,7 +74,7 @@ namespace Billiards.Game
             {
                 if (!match.Settings.RealisticCue || match.Has(Perk.SteadyHand)) return 0f;
                 float wander = Mathf.Max(0.001f, CueSway.WanderOf(stroke.Stance.Steadiness));
-                return Mathf.InverseLerp(1f - wander, 1f + wander, stroke.Tip.magnitude);
+                return Mathf.InverseLerp(stroke.SlipLimit - wander, stroke.SlipLimit + wander, stroke.Tip.magnitude);
             }
         }
 
@@ -115,12 +115,14 @@ namespace Billiards.Game
         private int Player => match.Snapshot.CurrentPlayer;
         private Vector2 CueBall => match.Balls.GetBall(BallSet.Cue).Position;
 
+        private bool UsesLines => LinesVisible && match.Settings.AimAid != AimAid.Off;
+
         private AimAid ShownAid
         {
             get
             {
-                if (!LinesVisible) return AimAid.Off;
-                return match.Has(Perk.LongLines) ? AimAid.Long : match.Settings.AimAid;
+                if (match.Has(Perk.LongLines)) return UsesLines ? AimAid.Long : AimAid.Cushions; // bought help always shows
+                return UsesLines ? match.Settings.AimAid : AimAid.Off;
             }
         }
 
@@ -248,6 +250,32 @@ namespace Billiards.Game
             stroke.Power = power01;
         }
 
+        /// <summary>What the player is doing, for somebody who watches from another computer.</summary>
+        public AimState Aim => new AimState
+        {
+            CueBall = CueBall,
+            Direction = stroke.Direction,
+            Tip = stroke.Tip,
+            Power = stroke.Power,
+            RaisedBy = stroke.RaisedBy,
+            Bridge = stroke.Bridge,
+            Call = Call
+        };
+
+        /// <summary>Shows what a player at another computer is doing.</summary>
+        public void Mirror(AimState aim)
+        {
+            stroke.Bridge = aim.Bridge;
+            stroke.RaisedBy = aim.RaisedBy;
+            AimAt(aim.Direction);
+            LookDirection = stroke.Direction;
+            stroke.Tip = aim.Tip;
+            stroke.Power = aim.Power;
+
+            bool isSameCall = aim.Call.PocketIndex == Call.PocketIndex && aim.Call.Safety == Call.Safety && aim.Call.PushOut == Call.PushOut;
+            if (!isSameCall) SetCall(aim.Call);
+        }
+
         public void SetCall(ShotCall call)
         {
             pocketCall.Set(call);
@@ -279,7 +307,7 @@ namespace Billiards.Game
                 stroke.Bridge = bridge;
                 JudgeStance();
                 stroke.Tip = trick.Strike.TipOffset;
-                if (stroke.Tip == trick.Strike.TipOffset) return; // this hand gets the tip there
+                if (stroke.Tip == trick.Strike.TipOffset && stroke.TipHolds) return; // the right hand for it
             }
         }
 
@@ -306,12 +334,14 @@ namespace Billiards.Game
 
         public void Show()
         {
-            cueView.Aim(CueBall, stroke.ToStrike(0f), stroke.Elevation, stroke.Power);
+            CueStrike shown = stroke.ToStrike(0f);
+            shown.TipOffset = stroke.Tip + stroke.TipWander; // where the tip really is, also if it is going to slip
+            cueView.Aim(CueBall, shown, stroke.Elevation, stroke.Power);
             cueView.SetVisibility(cameraRig.CueVisibility(stroke.Elevation));
 
             float power = stroke.Power > 0f ? stroke.Power : Mathf.Min(PreviewPower, stroke.Stance.MaxPower);
             aimGuide.Show(match.Balls, stroke.ToStrike(speedForPower(power)), ShownAid, isLegalTarget);
-            if (tricks.Current.HasValue) aimGuide.ShowSuggestion(match.Balls, tricks.Current.Value.Strike);
+            if (tricks.Current.HasValue) aimGuide.ShowSuggestion(match.Balls, tricks.Current.Value, UsesLines && match.Settings.AimAid != AimAid.Cushions);
 
             CueStrike strike = stroke.ToStrike(speedForPower(power));
             RisksDoubleHit = CueImpact.RisksDoubleHit(match.Balls, strike);

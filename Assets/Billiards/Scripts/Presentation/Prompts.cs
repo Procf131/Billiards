@@ -41,6 +41,7 @@ namespace Billiards.Presentation
         private StanceProblem shownProblems;
         private int shownBallInTheWay = -1;
         private bool shownSlip;
+        private bool shownSureSlip;
         private bool shownDoubleHit;
         private int shownCloseBall;
         private BallKind shownKind;
@@ -88,7 +89,7 @@ namespace Billiards.Presentation
         {
             if (game.Stage == TurnStage.Menu) return;
 
-            bool human = !game.IsComputerTurn;
+            bool human = !game.IsWatching;
             bool aiming = game.Stage == TurnStage.Aiming && human;
             bool cardsOpen = aiming && game.Tricks.Stage == TrickStage.Choosing;
             bool charging = aiming && game.IsCharging;
@@ -129,7 +130,7 @@ namespace Billiards.Presentation
         private bool WantsCall()
         {
             bool hasCall = HudText.HasCall(game.Call);
-            bool isAsking = game.Stage == TurnStage.Aiming && game.Match.MustCallPocket && !game.IsComputerTurn;
+            bool isAsking = game.Stage == TurnStage.Aiming && game.Match.MustCallPocket && !game.IsWatching;
             bool isPending = game.Stage == TurnStage.Aiming || game.Stage == TurnStage.Simulating;
 
             callLabel.text = HudText.DescribeCall(game.Call);
@@ -142,8 +143,9 @@ namespace Billiards.Presentation
             if (!aiming) return false;
 
             Stance current = game.Stance;
-            bool mightSlip = game.MiscueRisk > 0f;
-            bool isSame = mightSlip == shownSlip
+            bool mightSlip = PlayerOptions.ShowMiscueZone && game.MiscueRisk > 0f;
+            bool willSlip = mightSlip && game.MiscueRisk >= 1f;
+            bool isSame = mightSlip == shownSlip && willSlip == shownSureSlip
                 && game.RisksDoubleHit == shownDoubleHit && game.DoubleHitBall == shownCloseBall
                 && current.Problems == shownProblems && current.BallInTheWay == shownBallInTheWay;
             if (!isSame)
@@ -153,8 +155,9 @@ namespace Billiards.Presentation
                 shownProblems = current.Problems;
                 shownBallInTheWay = current.BallInTheWay;
                 shownSlip = mightSlip;
+                shownSureSlip = willSlip;
                 stanceLabel.text = DescribeTrouble();
-                stance.EnableInClassList("prompt--danger", shownDoubleHit);
+                stance.EnableInClassList("prompt--danger", shownDoubleHit || shownSureSlip);
             }
             return shownDoubleHit || shownSlip || shownProblems != StanceProblem.None;
         }
@@ -176,7 +179,7 @@ namespace Billiards.Presentation
         private string DescribeTrouble()
         {
             if (shownDoubleHit) return StanceText.DoubleHitWarning(shownCloseBall, game.Settings.Mode);
-            if (shownSlip) return StanceText.TipMightSlip;
+            if (shownSlip) return shownSureSlip ? StanceText.TipWillSlip : StanceText.TipMightSlip;
             return StanceText.Describe(shownProblems, shownBallInTheWay, game.Settings.Mode);
         }
 

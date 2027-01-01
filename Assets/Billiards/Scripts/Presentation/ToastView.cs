@@ -18,6 +18,7 @@ namespace Billiards.Presentation
 
         private Label label;
         private IVisualElementScheduledItem hideTimer;
+        private bool hasSlipped;
 
         private void OnEnable()
         {
@@ -26,6 +27,7 @@ namespace Billiards.Presentation
             hideTimer.Pause();
             game.TurnResolved += OnTurnResolved;
             game.ShotRefused += OnShotRefused;
+            game.Miscued += OnMiscued;
             game.StateChanged += OnStateChanged;
         }
 
@@ -34,21 +36,32 @@ namespace Billiards.Presentation
             hideTimer.Pause();
             game.TurnResolved -= OnTurnResolved;
             game.ShotRefused -= OnShotRefused;
+            game.Miscued -= OnMiscued;
             game.StateChanged -= OnStateChanged;
         }
 
         private void OnTurnResolved(TurnResult result)
         {
+            bool wasMiscue = hasSlipped;
+            hasSlipped = false;
+
             // The result panel or the question at the bottom tells that story.
             if (result.Winner >= 0 || game.Match.HasChoices) return;
 
-            string message = HudText.Announcement(result, game.Match, game.Settings.ComputerPlaysPlayer2);
-            if (message.Length > 0) Show(message, result.Foul != Foul.None);
+            string message = HudText.Announcement(result, game.Match, PlayerLines.SeatsOf(game));
+            if (message.Length > 0) Show(wasMiscue ? "Miscue! " + message : message, result.Foul != Foul.None);
         }
 
         private void OnShotRefused(ShotRefusal refusal)
         {
             Show(HudText.DescribeRefusal(refusal), true);
+        }
+
+        // Otherwise the weak shot that follows looks like a mistake of the game.
+        private void OnMiscued()
+        {
+            hasSlipped = true;
+            Show("Miscue! The tip slipped off the ball");
         }
 
         private void OnStateChanged()

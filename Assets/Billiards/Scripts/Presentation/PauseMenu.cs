@@ -27,7 +27,7 @@ namespace Billiards.Presentation
             pauseButton = root.Q<Button>("pauseButton");
             resumeButton = root.Q<Button>("resumeButton");
             settingsButton = root.Q<Button>("pauseSettingsButton");
-            restartButton = root.Q<Button>("restartButton");
+            restartButton = root.Q<VisualElement>("pauseMenu").Q<Button>("restartButton");
             mainMenuButton = root.Q<Button>("pauseMenuButton");
             quitButton = root.Q<Button>("pauseQuitButton");
 
@@ -60,6 +60,7 @@ namespace Billiards.Presentation
 
         private void Refresh()
         {
+            restartButton.EnableInClassList("hidden", game.IsGuest); // only the host deals
             if (game.Paused) dialog.Open(resumeButton);
             else dialog.Close();
         }

@@ -24,7 +24,7 @@ namespace Billiards.Online
     internal static class Message
     {
         /// <summary>Raise it with every change to a message, to the rules or to the physics.</summary>
-        public const int Version = 6;
+        public const int Version = 7;
 
         private const int MaxListLength = 64;
 
@@ -178,6 +178,7 @@ namespace Billiards.Online
             writer.Write(settings.TrickPoints);
             writer.Write(settings.WildBalls);
             writer.Write(settings.MoveBalls);
+            writer.Write(settings.WalkToShots);
             writer.Write((byte)settings.Speed);
             writer.Write(settings.RaceTo);
             writer.Write(settings.BigTable);
@@ -200,6 +201,7 @@ namespace Billiards.Online
                 TrickPoints = reader.ReadBoolean(),
                 WildBalls = reader.ReadBoolean(),
                 MoveBalls = reader.ReadBoolean(),
+                WalkToShots = reader.ReadBoolean(),
                 Speed = ReadEnum<GameSpeed>(reader),
                 RaceTo = reader.ReadInt32(),
                 BigTable = reader.ReadBoolean(),

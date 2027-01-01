@@ -2,6 +2,18 @@
 
 Roughly in the order that makes sense: each step uses what the one before it built.
 
+## From playing v0.15 (recording of 1 January 2027, 23:37, 12 minutes, in English)
+- [x] 5:31, 6:06, 7:15, 9:17, 10:10 **The view teleports.** After a shot you stand where you played from and walk to the white yourself
+      (extra "After a shot: Walk there", agreed by both players). Ctrl goes down to the cue from where you stand and look.
+- [x] 8:45, 10:25 Ctrl in the middle of a shot looked into the air. Now it waits until the balls rest.
+- [x] 4:46 Going back to the table always means the view down the cue, never the one from above.
+- [x] 4:03 The V key did nothing useful while walking. It shows the table from above and brings you back to the same spot.
+- [x] 0:20 High jump shot: one finger inside the table, others over it. 0:39 Nails sit too far back.
+- [x] 1:11 The miscue sounds like two balls knocking together. It should sound like hollow wood.
+- [x] 11:07 Extras in the sandbox.
+- [ ] 2:38 While the view glides to the cue, the hand and arm look cut off: the arm should belong to a body, or fade in late.
+- [ ] 5:00 A setting for the view you start in, if going back to the cue turns out to be annoying.
+
 ## Next round: from playing v0.10 (recording of 1 January 2027, 21:11, 20 minutes, in English)
 **Hands: shape from the reel "Best Bridges For These Situations" by Cal B (Instagram DhdllZSBuci),** measured with a hand tracker (MediaPipe). The
 same tracker judges ours: it finds the joints of the open, high and rail hand about 12-14 mm from where they are. It does **not** recognise the

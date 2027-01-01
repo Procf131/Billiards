@@ -17,6 +17,21 @@ namespace Billiards.Tests.Game
             Table.Use(TableSpec.Pool);
         }
 
+        // The owner's complaint: going down to the cue put them where they had been before, not where they stood.
+        [TestCase(0f, true)]
+        [TestCase(20f, true)]
+        [TestCase(70f, false)]
+        [TestCase(180f, false)]
+        public void TheCueFollowsTheEyesAsLongAsTheyAreOnTheWhite(float turned, bool followsEyes)
+        {
+            walker.Begin(Vector2.zero, Vector2.right, Eyes);
+            walker.Turn(new Vector2(turned, 0f));
+            Vector2 aim = walker.AimAt(Vector2.zero);
+            Vector2 expected = followsEyes ? walker.Facing : -walker.Position.normalized;
+            Assert.That(Vector2.Angle(aim, expected), Is.LessThan(0.1f));
+            Assert.That(walker.IsWhereItBegan, Is.EqualTo(turned == 0f));
+        }
+
         [Test]
         public void EveryWalkBeginsBesideTheTable()
         {

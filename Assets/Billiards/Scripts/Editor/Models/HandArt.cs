@@ -215,9 +215,10 @@ namespace Billiards.EditorTools
             for (int i = isBare ? 0 : GlovedFingers; i < fingers.Length; i++)
             {
                 Vector3[] joints = pose.Fingers[i];
-                AddNail(joints[3], (joints[3] - joints[2]).normalized, BackOf(joints), RadiusOf(i) * FingerShape[FingerShape.Length - 1]);
+                int finger = i;
+                AddNail(joints[3], (joints[3] - joints[2]).normalized, BackOf(joints), RadiusOf(i) * FingerShape[FingerShape.Length - 1], point => Finger(finger, point));
             }
-            if (isBare) AddNail(pose.Thumb[3], (pose.Thumb[3] - pose.Thumb[2]).normalized, Vector3.up, FingerRadius * ThumbShape[ThumbShape.Length - 1]);
+            if (isBare) AddNail(pose.Thumb[3], (pose.Thumb[3] - pose.Thumb[2]).normalized, Vector3.up, FingerRadius * ThumbShape[ThumbShape.Length - 1], point => Chain(thumb, point, ThumbShape, FingerRadius));
         }
 
         /// <summary>A finger bends towards its palm side, so its back is where the joints stick out. That side has the nail.</summary>
@@ -228,12 +229,15 @@ namespace Billiards.EditorTools
             return bulge - line * Vector3.Dot(bulge, line) + Vector3.up * 0.001f; // a straight finger has its back on top
         }
 
-        /// <summary>A bent oval on the back of the fingertip. Its rim lies just under the skin.</summary>
-        private void AddNail(Vector3 tip, Vector3 along, Vector3 back, float radius)
+        /// <summary>A bent oval on the back of the fingertip that follows the skin right to the end. Its rim lies just under it.</summary>
+        /// <param name="skin">Distance from a point to the surface of this finger.</param>
+        private void AddNail(Vector3 tip, Vector3 along, Vector3 back, float radius, Func<Vector3, float> skin)
         {
             const int cells = 8;
             const float halfLength = 0.0052f;
             const float halfAngle = 52f;
+            const float toTheEnd = 0.0036f; // how far past the last joint, where the finger is already getting round
+            const int steps = 8;
             Vector3 right = Vector3.Cross(back, along).normalized;
             Vector3 up = Vector3.Cross(along, right);
             builder.UseSubmesh(TrimSubmesh);
@@ -245,10 +249,13 @@ namespace Billiards.EditorTools
                 Vector3 normal = right * Mathf.Sin(angle) + up * Mathf.Cos(angle);
                 float rim = Mathf.Max(Mathf.Abs(lengthwise), Mathf.Abs(sideways));
                 float height = Mathf.Lerp(0.0007f, -0.0003f, rim * rim * rim * rim);
-                // The finger gets thicker behind its tip.
-                float thickness = radius * (1f + 0.07f * (1f - lengthwise));
-                // It ends where the finger begins to round off. Further out it would stand in the air.
-                Vector3 position = tip + along * ((lengthwise - 1f) * halfLength + 0.0004f) + normal * (thickness + height);
+                // From inside the finger outwards until the skin is reached.
+                float pastJoint = (lengthwise - 1f) * halfLength + toTheEnd;
+                Vector3 inside = tip + along * Mathf.Min(0f, pastJoint);
+                normal = (normal + along * (Mathf.Max(0f, pastJoint) / radius)).normalized;
+                float outwards = radius;
+                for (int step = 0; step < steps; step++) outwards -= skin(inside + normal * outwards);
+                Vector3 position = inside + normal * (outwards + height);
                 return new MeshVertex(position, normal + along * (lengthwise * 0.15f), TrimSheet.Uv(Swatch.Nail, 0.5f, (lengthwise + 1f) * 0.5f));
             });
         }

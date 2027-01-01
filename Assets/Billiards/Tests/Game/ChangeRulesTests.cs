@@ -42,6 +42,21 @@ namespace Billiards.Tests.Game
         }
 
         [Test]
+        public void InTheSandboxTheBallsGetWildAtOnce()
+        {
+            MatchSettings settings = MatchSettings.Default;
+            settings.Mode = GameMode.Sandbox;
+            var sandbox = new MatchSession(settings, PhysicsParams.Default, 0);
+            sandbox.RackBalls(7);
+            settings.WildBalls = true;
+            sandbox.ChangeRules(settings, PhysicsParams.Default);
+
+            int wild = 0;
+            for (int id = 1; id < BallSet.Count; id++) if (sandbox.Balls.GetBall(id).Kind != BallKind.Normal) wild++;
+            Assert.That(wild, Is.EqualTo(6));
+        }
+
+        [Test]
         public void GameTableAndRaceStay()
         {
             MatchSettings wanted = session.Settings;

@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <!-- Fun on top of the normal game, for every mode: one row per extra. Shared by the main menu and the pause menu. -->
+    <ui:VisualElement name="afterShotGroup" class="option-group">
+        <ui:Label text="After a shot" class="option-group__label" />
+        <ui:VisualElement name="afterShotOptions" class="options">
+            <ui:Button text="Next shot" tooltip="Fast: the view goes straight to the white." class="option" />
+            <ui:Button text="Walk there" tooltip="Real: you stand where you played from, look around and walk to the white yourself. Not in the view from above." class="option" />
+        </ui:VisualElement>
+    </ui:VisualElement>
     <ui:VisualElement name="trickGroup" class="option-group">
         <ui:Label text="Trick points" class="option-group__label" />
         <ui:VisualElement name="trickOptions" class="options">

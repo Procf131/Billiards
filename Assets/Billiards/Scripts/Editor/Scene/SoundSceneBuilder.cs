@@ -21,7 +21,7 @@ namespace Billiards.EditorTools
         private static readonly string[] HitSets = { "Soft/", "Crisp/", "" };
 
         /// <summary>In the order of the buttons in Settings.uxml.</summary>
-        private static readonly string[] Miscues = { "Miscue/clack", "Miscue/snap", "Miscue/scrape" };
+        private static readonly string[] Miscues = { "Miscue/hollow", "Miscue/wood", "Miscue/sharp" };
 
         private static readonly (string field, string file)[] Takes =
         {

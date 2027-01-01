@@ -23,6 +23,7 @@ namespace Billiards.Presentation
         private OptionRow wildBalls;
         private OptionRow views;
         private OptionRow moveBalls;
+        private OptionRow afterShot;
         private OptionRow aimAid;
         private OptionRow cueing;
         private OptionRow speed;
@@ -38,17 +39,18 @@ namespace Billiards.Presentation
             dialog = new Dialog(panel);
             explanation = panel.Q<Label>("rulesExplanation");
             backButton = panel.Q<Button>("rulesBackButton");
-            panel.Q<Label>("rulesNote").text = "They count for both players from the next shot on. New wild balls come with the next rack. House rules can only change in Custom.";
+            panel.Q<Label>("rulesNote").text = "They count for both players from the next shot on. New wild balls come with the next rack, in the sandbox at once. House rules can only change in Custom.";
 
             calls = Row("callOptions");
             trickPoints = Row("trickOptions");
             wildBalls = Row("wildOptions");
             moveBalls = Row("moveOptions");
+            afterShot = Row("afterShotOptions");
             views = Row("viewOptions");
             aimAid = Row("aimAidOptions");
             cueing = Row("cueingOptions");
             speed = Row("speedOptions");
-            all = new[] { calls, trickPoints, wildBalls, moveBalls, views, aimAid, cueing, speed };
+            all = new[] { calls, trickPoints, wildBalls, moveBalls, afterShot, views, aimAid, cueing, speed };
             foreach (OptionRow row in all) row.Changed += Apply;
 
             backButton.clicked += Close;
@@ -81,17 +83,16 @@ namespace Billiards.Presentation
             trickPoints.Select(settings.TrickPoints ? On : 0);
             wildBalls.Select(settings.WildBalls ? On : 0);
             moveBalls.Select(settings.MoveBalls || game.IsSandbox ? On : 0);
+            afterShot.Select(settings.WalkToShots ? On : 0);
             views.Select((int)settings.Views);
             aimAid.Select((int)settings.AimAid);
             cueing.Select(settings.RealisticCue ? On : 0);
             speed.Select((int)settings.Speed);
 
-            // The sandbox has no rules to call by and no points, and it needs the top view to move balls.
+            // The sandbox has no rules to call by, and it needs the top view to move balls.
             bool ownRules = game.CanChangeHouseRules; // the other modes stand for fixed ones
             panel.Q<VisualElement>("callGroup").SetEnabled(ownRules && settings.Mode == GameMode.EightBall);
             panel.Q<VisualElement>("customGroup").SetEnabled(ownRules);
-            panel.Q<VisualElement>("trickGroup").SetEnabled(!game.IsSandbox);
-            panel.Q<VisualElement>("wildGroup").SetEnabled(!game.IsSandbox);
             panel.Q<VisualElement>("moveGroup").SetEnabled(!game.IsSandbox);
             panel.Q<VisualElement>("viewOptions").parent.SetEnabled(!game.IsSandbox);
             explanation.text = "";
@@ -105,6 +106,7 @@ namespace Billiards.Presentation
             settings.TrickPoints = trickPoints.Selected == On;
             settings.WildBalls = wildBalls.Selected == On;
             settings.MoveBalls = moveBalls.Selected == On;
+            settings.WalkToShots = afterShot.Selected == On;
             settings.Views = (ViewRule)views.Selected;
             settings.AimAid = (AimAid)aimAid.Selected;
             settings.RealisticCue = cueing.Selected == On;

@@ -37,7 +37,7 @@ House rules work with every mode: calling pockets, trick points, wild balls.
 | R, C | Raise and lower the cue. Raised and hit in the middle, the cue ball jumps |
 | B | Next bridge hand (realistic) |
 | Space | Take the white, as long as you have ball in hand. With the extra "Move balls" and in the sandbox: take the ball you look at. Space or a click puts it down |
-| Ctrl | Walk around the table: W A S D, mouse, C and R to bend down. Click to aim at what you look at |
+| Ctrl | Walk around the table: W A S D, mouse, C and R to bend down. Ctrl again goes down to the cue from where you stand, a click aims at what you look at, V shows the table from above |
 | Q E, Z, F, P | Call the pocket, call the ball too, call a safety (8-ball), call a push-out (9-ball) |
 | 1 to 5 | Buy help with trick points |
 | G, M, Esc | Aim lines, mute, pause |

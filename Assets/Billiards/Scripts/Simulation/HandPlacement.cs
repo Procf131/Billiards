@@ -46,8 +46,8 @@ namespace Billiards.Simulation
     /// <summary>
     /// Finds a place for a bridge hand behind the cue ball. All fingertips have to stand on the same surface, no part
     /// of the hand may be inside a ball or the rail, and the cue has to lie on the hand. For that the hand can move
-    /// back and forth. The high bridge also has a steeper pose and can tip up a little around its fingertips, which lets
-    /// it arch over a ball. Where the cue comes down too steeply for that, players hold their hand in the air.
+    /// back and forth. The high bridge can tip up a little around its fingertips, which lets it arch over a ball, and has a
+    /// steeper pose that stands still: tipped up, its upright fingers would lose the table. Where the cue comes down too steeply for that, players hold their hand in the air.
     /// </summary>
     public static class HandPlacement
     {
@@ -80,7 +80,7 @@ namespace Billiards.Simulation
 
             float angle = Mathf.Atan(slope) * Mathf.Rad2Deg;
             float rightHeight = (HandShape.Steep.CueHeight - heightAtBall) / Mathf.Max(slope, 0.01f);
-            if (angle < AlwaysAir) Search(HandShape.Steep, MaxTilt, Mathf.Min(Comfortable, rightHeight), Mathf.Min(Step, FinestStep / Mathf.Max(slope, 0.01f)), ClosestSteep);
+            if (angle < AlwaysAir) Search(HandShape.Steep, 0f, Mathf.Min(Comfortable, rightHeight), Mathf.Min(Step, FinestStep / Mathf.Max(slope, 0.01f)), ClosestSteep);
             return angle >= AlwaysAir || angle >= SometimesAir && !best.IsGood ? InAir(heightAtBall, slope, angle) : best;
 
             void Search(HandShape shape, float maxTilt, float start, float step, float closest)

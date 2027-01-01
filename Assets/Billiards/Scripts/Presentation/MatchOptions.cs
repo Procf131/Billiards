@@ -29,6 +29,7 @@ namespace Billiards.Presentation
         private readonly OptionRow trickPoints;
         private readonly OptionRow wildBalls;
         private readonly OptionRow moveBalls;
+        private readonly OptionRow afterShot;
         private readonly OptionRow views;
         private readonly OptionRow aimAid;
         private readonly OptionRow cueing;
@@ -49,11 +50,12 @@ namespace Billiards.Presentation
             trickPoints = Row(menu, "trickOptions", 0);
             wildBalls = Row(menu, "wildOptions", 0);
             moveBalls = Row(menu, "moveOptions", 0);
+            afterShot = Row(menu, "afterShotOptions", 0);
             views = Row(menu, "viewOptions", 0);
             aimAid = Row(menu, "aimAidOptions", (int)AimAid.Short);
             cueing = Row(menu, "cueingOptions", 0);
 
-            all = new[] { mode, style, opponent, race, speed, table, calls, trickPoints, wildBalls, moveBalls, views, aimAid, cueing };
+            all = new[] { mode, style, opponent, race, speed, table, calls, trickPoints, wildBalls, moveBalls, afterShot, views, aimAid, cueing };
             foreach (OptionRow row in all) row.Changed += OnChanged;
             ShowWhatApplies();
         }
@@ -85,6 +87,7 @@ namespace Billiards.Presentation
                 TrickPoints = trickPoints.Selected == OnOption,
                 WildBalls = wildBalls.Selected == OnOption,
                 MoveBalls = moveBalls.Selected == OnOption,
+                WalkToShots = afterShot.Selected == OnOption,
                 Speed = (GameSpeed)speed.Selected,
                 BigTable = table.Selected == BigTableOption,
                 RaceTo = RaceLengths[race.Selected]
@@ -100,8 +103,6 @@ namespace Billiards.Presentation
         {
             settings.Views = ViewRule.Both;
             settings.ComputerPlaysPlayer2 = false;
-            settings.TrickPoints = false;
-            settings.WildBalls = false;
             settings.MoveBalls = false; // there it is always possible
         }
 

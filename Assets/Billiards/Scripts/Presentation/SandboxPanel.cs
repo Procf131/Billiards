@@ -86,6 +86,9 @@ namespace Billiards.Presentation
                 ? "Drag a ball to move it. Right-click takes it away, a click on it here brings it back."
                 : $"Press {KeyMap.LabelOf(GameAction.SwitchView)} for the top view to move the balls.";
             report.text = game.Stage == TurnStage.Simulating ? "" : Describe(game.Sandbox.Meter);
+            if (game.Perks == null) return;
+            int player = game.Match.CurrentPlayer; // the scoreboard with the trick points is for two players
+            report.text = TrickText.Balance(game.Perks.PointsOf(player), game.Perks.MultiplierOf(player)) + "  " + TrickText.NextReward(game.Perks.StreakOf(player)) + "\n" + report.text;
         }
 
         private void Rack()

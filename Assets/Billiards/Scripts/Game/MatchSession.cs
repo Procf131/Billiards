@@ -67,10 +67,13 @@ namespace Billiards.Game
             return Perks != null && Perks.IsActive(Snapshot.CurrentPlayer, perk);
         }
 
+        private int rackSeed;
+
         public void RackBalls(int seed)
         {
             Table.Use(RackSetup.TableFor(Settings));
             Balls = RackSetup.CreateRack(physics, Settings, seed);
+            rackSeed = seed;
             ShotNumber = 0;
         }
 
@@ -88,6 +91,8 @@ namespace Billiards.Game
             settings.TrickPoints = wanted.TrickPoints;
             settings.WildBalls = wanted.WildBalls;
             settings.MoveBalls = wanted.MoveBalls;
+            settings.WalkToShots = wanted.WalkToShots;
+            bool becomesWild = settings.WildBalls && !Settings.WildBalls && settings.Mode == GameMode.Sandbox; // there is no next rack to wait for
             if (settings.MoveBalls) CountsForRecords = false; // and it stays like that
             settings.Speed = wanted.Speed;
             Settings = settings;
@@ -97,6 +102,7 @@ namespace Billiards.Game
             else if (Perks == null) Perks = new PerkBank(settings.RealisticCue);
             else Perks.ChangeCueing(settings.RealisticCue);
             (Rules as EightBallRules)?.ChangeCalls(settings.Calls);
+            if (becomesWild) RackSetup.MakeWild(Balls, settings.Mode, rackSeed);
             if (settings.WildBalls) return;
             for (int id = 0; id < BallSet.Count; id++) Balls.SetKind(id, BallKind.Normal);
         }

@@ -107,6 +107,9 @@ namespace Billiards.Core
         /// <summary>Before their own shot, players may put any ball somewhere else. Pure fun, so it doesn't count for the records.</summary>
         public bool MoveBalls;
 
+        /// <summary>After a shot the players stand up and walk to the next one, instead of finding themselves behind the white.</summary>
+        public bool WalkToShots;
+
         public GameSpeed Speed;
 
         /// <summary>Pool only: 9 feet instead of 7. Challenges have their own table.</summary>

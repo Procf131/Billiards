@@ -19,6 +19,7 @@ namespace Billiards.Game
         private const float FirstPitch = 16f; // ahead and a little down, as people walk
         private const float FieldOfView = 60f; // a narrow one makes the room small and the player a giant
         private const float SearchStep = 0.05f;
+        private const float LooksAtWhite = 30f; // degrees beside it
         private const float FirstStep = 0.5f; // at least this far behind the white
 
         // Inside the walls, and around the second table that stands in the pool room. World x and z.
@@ -29,6 +30,8 @@ namespace Billiards.Game
         private float standing = 0.5f;
         private float bent; // 0 = upright, 1 = all the way down
         private float yaw;
+        private Vector2 firstPosition;
+        private float firstYaw;
         private float pitch;
 
         public Vector2 Position => position;
@@ -44,6 +47,19 @@ namespace Billiards.Game
         /// <summary>Direction on the table the player looks in.</summary>
         public Vector2 Facing => Ahead;
 
+        /// <summary>The player has hardly moved or turned since Begin.</summary>
+        public bool IsWhereItBegan => Vector2.Distance(position, firstPosition) < 0.05f && Mathf.Abs(Mathf.DeltaAngle(yaw, firstYaw)) < 4f;
+
+        /// <summary>
+        /// How the cue lies when the player goes down to the white from here: along the eyes. Who looks somewhere else goes
+        /// straight to it. Either way nobody finds themselves on another side of the table.
+        /// </summary>
+        public Vector2 AimAt(Vector2 cueBall)
+        {
+            Vector2 toWhite = (cueBall - position).normalized;
+            return Vector2.Angle(toWhite, Ahead) < LooksAtWhite ? Ahead : toWhite;
+        }
+
         private Vector2 Ahead => new Vector2(Mathf.Sin(yaw * Mathf.Deg2Rad), Mathf.Cos(yaw * Mathf.Deg2Rad));
 
         /// <summary>Takes a step back from the shot, in line with it, and looks along it.</summary>
@@ -56,6 +72,8 @@ namespace Billiards.Game
             if (!CanStandAt(position)) position = new Vector2(-RoomHalfSize.x, 0f);
 
             yaw = CameraPose.YawOf(cueBall - position);
+            firstPosition = position;
+            firstYaw = yaw;
             pitch = Mathf.Min(FirstPitch, Mathf.Atan2(Height, (cueBall - position).magnitude) * Mathf.Rad2Deg);
         }
 

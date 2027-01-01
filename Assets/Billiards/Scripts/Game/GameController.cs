@@ -47,7 +47,8 @@ namespace Billiards.Game
         private Shooter shooter;
         private TableEditor tableEditor;
         private BallCarrier carrier;
-        private bool aimsWhereLooking; // the white was put down by hand, so the cue follows the eyes
+        private bool keepsAim; // nothing has happened since the player stood up from the cue
+        private bool stoodBefore; // the player was walking when they switched to the view from above
         private ShotRunner shotRunner;
         private bool paused;
         private bool isLooking;
@@ -257,19 +258,59 @@ namespace Billiards.Game
                 SwitchView(); // with the white in the hand, walking and looking from above are the two ways to place it
                 return;
             }
-            viewControl.IsWalking = !IsWalking;
-            if (IsWalking)
+            if (!IsWalking) StandUp();
+            else if (Stage != TurnStage.Simulating) GoToCue(false);
+            else WantsToCue = !WantsToCue; // where the white will come to rest, nobody knows yet
+            NotifyStateChanged();
+        }
+
+        /// <summary>During a shot: the player goes to the cue as soon as the balls rest.</summary>
+        public bool WantsToCue { get; private set; }
+
+        private void StandUp()
+        {
+            BeginWalk();
+            viewControl.IsWalking = true;
+            keepsAim = Stage == TurnStage.Aiming;
+            if (Stage != TurnStage.Simulating && !IsWatching) shooter.Stop(); // nobody holds the cue now
+        }
+
+        /// <summary>With WalkToShots the game never moves the player: they stand where they played from until they walk.</summary>
+        private void StandBesideTable()
+        {
+            if (Settings.WalkToShots && !IsWatching && !IsWalking && View == CameraView.Sights) StandUp();
+        }
+
+        /// <param name="isAimed">The player has already picked a target.</param>
+        private void GoToCue(bool isAimed)
+        {
+            bool isOwnShot = Stage == TurnStage.Aiming && !IsWatching;
+            if (isOwnShot && keepsAim && walker.IsWhereItBegan) shotInput.TakeAim(AimDirection); // only looked up for a moment
+            else if (isOwnShot && !isAimed) shooter.AimAtPoint(CueBallPosition + walker.AimAt(CueBallPosition));
+            viewControl.IsWalking = false;
+            viewControl.Choose(CameraView.Sights); // who stands at the table goes down to the cue, not up to the lamp
+            WantsToCue = stoodBefore = false;
+        }
+
+        private void LookFromAbove()
+        {
+            if (Settings.Views != ViewRule.Both)
             {
-                BeginWalk();
-                if (Stage != TurnStage.Simulating && !IsWatching) shooter.Stop(); // nobody holds the cue now
+                ToggleWalk();
+                return;
             }
-            else if (Stage == TurnStage.Aiming && !IsWatching)
-            {
-                // After putting the white down the view only glides down behind it. Otherwise the aim is as it was left.
-                if (aimsWhereLooking) shooter.AimAtPoint(CueBallPosition + walker.Facing);
-                else shotInput.TakeAim(AimDirection);
-            }
-            aimsWhereLooking = false;
+            stoodBefore = true;
+            viewControl.IsWalking = false;
+            if (Stage == TurnStage.Aiming && !IsWatching) shotInput.TakeAim(AimDirection);
+            View = CameraView.TopDown;
+            NotifyStateChanged();
+        }
+
+        private void StandAgain()
+        {
+            stoodBefore = false;
+            viewControl.IsWalking = true;
+            if (Stage == TurnStage.Aiming && !IsWatching) shooter.Stop();
             NotifyStateChanged();
         }
 
@@ -526,6 +567,8 @@ namespace Billiards.Game
             wantedRules = null;
             viewControl.Rule = start.Settings.Views;
             viewControl.IsWalking = false;
+            WantsToCue = stoodBefore = false;
+            if (start.Settings.WalkToShots) viewControl.Choose(CameraView.Sights);
             cameraRig.Pace = ShotClock.CameraPace(start.Settings.Speed);
             carrier.LetGo();
             tableEditor.LetGo();
@@ -554,8 +597,10 @@ namespace Billiards.Game
 
         private void BeginTurn()
         {
+            bool isOnTheWay = WantsToCue;
             shooter.BeginTurn(session);
             EnterStage(session.FirstStage);
+            if (Stage == TurnStage.Aiming && !isOnTheWay) StandBesideTable();
         }
 
         // Hides everything first; the update of each stage shows what it needs.
@@ -563,6 +608,7 @@ namespace Billiards.Game
         {
             bool wasAiming = Stage == TurnStage.Aiming;
             Stage = stage;
+            keepsAim = false;
             shooter.Stop();
             cueBallPlacement.Hide();
 
@@ -578,6 +624,8 @@ namespace Billiards.Game
                 shooter.BeginAiming();
                 if (session.Has(Perk.TrickPlay)) SearchTricks();
             }
+            if (WantsToCue && IsWalking && stage == TurnStage.Aiming && !IsWatching) GoToCue(false);
+            if (stage != TurnStage.Simulating && !IsWatching) WantsToCue = false;
             NotifyStateChanged();
         }
 
@@ -635,7 +683,7 @@ namespace Billiards.Game
         /// <summary>Returns true when the player has just picked up a ball.</summary>
         private bool Walk(float deltaTime)
         {
-            walker.Turn(shotInput.HeadTurn);
+            if (ShouldLockCursor()) walker.Turn(shotInput.HeadTurn); // otherwise the mouse is on its way to a button
             walker.Move(KeyBindings.SpinNudge, deltaTime);
             walker.Bend(KeyBindings.Axis(GameAction.LowerCue, GameAction.RaiseCue) + shotInput.WheelStep * BendPerWheelStep, deltaTime);
 
@@ -652,8 +700,8 @@ namespace Billiards.Game
             bool isOwnShot = Stage == TurnStage.Aiming && !IsWatching;
             if (!isOwnShot || !shotInput.IsStartingShot(PointerBlocked) || !walker.TryGetTarget(out Vector2 target)) return false;
             shooter.AimAtPoint(target);
-            aimsWhereLooking = false;
-            ToggleWalk();
+            GoToCue(true);
+            NotifyStateChanged();
             return false;
         }
 
@@ -704,7 +752,6 @@ namespace Billiards.Game
 
         private void PutCueBallDown()
         {
-            aimsWhereLooking = IsWalking && !IsWatching; // they stay where they are and can pick it up again
             Decide(new Decision { Kind = DecisionKind.PlaceCueBall, Position = CueBallPosition });
         }
 
@@ -835,6 +882,8 @@ namespace Billiards.Game
             if (tipSlipped) Miscued?.Invoke();
             CueStruck?.Invoke(power01);
             Spin = Vector2.zero;
+            stoodBefore = false;
+            StandBesideTable(); // and watch from there
         }
 
         private void EndShot()
@@ -904,7 +953,9 @@ namespace Billiards.Game
             if (KeyBindings.WasPressed(GameAction.Walk)) ToggleWalk();
             if (KeyBindings.WasPressed(GameAction.SwitchView))
             {
-                if (IsWalking && Stage != TurnStage.PlacingCueBall) ToggleWalk();
+                bool mayStand = Stage != TurnStage.PlacingCueBall;
+                if (IsWalking && mayStand) LookFromAbove();
+                else if (stoodBefore && mayStand && View == CameraView.TopDown) StandAgain();
                 else SwitchView();
             }
             if (KeyBindings.WasPressed(GameAction.AimLines)) AimLinesVisible = !AimLinesVisible;
@@ -913,7 +964,7 @@ namespace Billiards.Game
         private bool ShouldLockCursor()
         {
             if (paused) return false;
-            if (IsWalking) return !PointerBlocked;
+            if (IsWalking) return !PointerBlocked && Stage != TurnStage.Choosing && Stage != TurnStage.RackOver && Stage != TurnStage.MatchOver;
             if (ShownView != CameraView.Sights) return false;
             if (Stage == TurnStage.Choosing) return isLooking; // otherwise the mouse is needed for the buttons
             return (Stage == TurnStage.Aiming || Stage == TurnStage.PlacingCueBall) && !PointerBlocked && !IsWatching;

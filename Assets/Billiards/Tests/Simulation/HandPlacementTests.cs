@@ -62,6 +62,17 @@ namespace Billiards.Tests.Simulation
             }
         }
 
+        // The owner's complaint: for a high jump shot a finger was inside the table and others hung over it.
+        [Test]
+        public void TheSteepHandStandsOnAllFourFingertips()
+        {
+            for (float angle = 25f; angle <= 80f; angle += 1f)
+            {
+                HandPlace place = Find(angle, Bridge.HighOpen);
+                if (place.IsSteep) Assert.That(place.Tilt, Is.Zero, $"{angle:F0} degrees");
+            }
+        }
+
         [Test]
         public void ForACueThatComesAlmostStraightDownTheHandIsHeldInTheAir()
         {

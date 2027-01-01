@@ -115,11 +115,12 @@ namespace Billiards.Presentation
                 Intro = "Leave the cue and look at the table from every side, as you would in a real pool room.",
                 Entries = new[]
                 {
-                    Text("Walk", "One key to leave the cue, the same key to come back. Your aim stays as it was.", GameAction.Walk),
+                    Text("Walk", "One key to leave the cue, the same key to go down to it again, from where you stand and look. While the balls roll it waits until they rest.", GameAction.Walk),
                     Text("Move", "Mouse to look, these keys to walk. The settings have your height.", GameAction.Follow, GameAction.SpinLeft, GameAction.Draw, GameAction.SpinRight),
                     Text("Bend down", "You lean forward over the table, to look along the cloth. Or turn the mouse wheel.", GameAction.LowerCue, GameAction.RaiseCue),
                     Text("White in your hand", "After a foul, before the break and always in the sandbox. Walk, look at a spot and click to put it down. You stay standing and can take it again with the first key until you shoot. The second key shows the table from above instead.", GameAction.MoveCueBall, GameAction.SwitchView),
-                    Text("Aim from there", "Look at the spot you want to hit and click: the cue points at it, and you are back behind the white.")
+                    Text("Aim from there", "Look at the spot you want to hit and click: the cue points at it, and you are back behind the white."),
+                    Text("After a shot", "An extra decides: the view goes straight to the next shot, or you stand where you played from and walk there.")
                 }
             },
             new GuideTopic

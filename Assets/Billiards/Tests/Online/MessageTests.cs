@@ -46,7 +46,7 @@ namespace Billiards.Tests.Online
             var settings = new MatchSettings
             {
                 Mode = GameMode.Snooker, Calls = CallRule.EightOnly, Views = ViewRule.SightsOnly, AimAid = AimAid.Cushions, RealisticCue = true,
-                TrickPoints = true, WildBalls = true, MoveBalls = true, Speed = GameSpeed.Blitz, RaceTo = 3, BigTable = true, IsCustom = true, ComputerPlaysPlayer2 = true
+                TrickPoints = true, WildBalls = true, MoveBalls = true, WalkToShots = true, Speed = GameSpeed.Blitz, RaceTo = 3, BigTable = true, IsCustom = true, ComputerPlaysPlayer2 = true
             };
             Decision arrived = Send(new Decision { Kind = DecisionKind.StartMatch, Settings = settings, FirstBreaker = 1, Seed = 1234567 });
             settings.ComputerPlaysPlayer2 = false;

@@ -168,8 +168,8 @@ namespace Billiards.Presentation
             callGroup.SetEnabled(settingsSoFar.Mode == GameMode.EightBall);
             customGroup.EnableInClassList("hidden", options.Style != PlayStyle.Custom);
             houseRulesSummary.text = MenuText.HouseRules(settingsSoFar);
-            extrasButton.SetEnabled(!options.IsAlone);
-            extrasSummary.text = options.IsAlone ? "" : MenuText.Extras(settingsSoFar);
+            extrasButton.SetEnabled(!isChallenge);
+            extrasSummary.text = isChallenge ? "" : MenuText.Extras(settingsSoFar);
             game.ShowInMenu(settingsSoFar);
         }
 

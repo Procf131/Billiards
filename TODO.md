@@ -2,6 +2,31 @@
 
 Roughly in the order that makes sense: each step uses what the one before it built.
 
+## Next round: from playing v0.10 (recording of 1 January 2027, 21:11, 20 minutes, in English)
+**Hands: copy the reel "Best Bridges For These Situations" by Cal B (Instagram DhdllZSBuci).** It shows all four from the player's eyes.
+- [ ] 1:13, 3:19, 7:00 Fingers point **forward along the cue**, nearly straight, one or two finger widths apart. Ours fan out to the left by up to
+      54 degrees and curl, so it looks like a spider. (`dirs` and `reach` in `Tools/hand_poses.py`)
+- [ ] 15:26 Closed: the index finger lies **tight around the cue** and touches the thumb. Ours leaves a big ring of air.
+- [ ] 0:40, 9:28 Fingernails are on top and visible. Ours are turned to the side.
+- [ ] The back of the hand is long, flat and broad, with the wrist in the picture. High is the same hand with the knuckles raised.
+- [ ] 13:05, 13:35 Steep cue: the thumb is a stub and the cue doesn't lie on it. Above about 45 degrees the hand needs another hold.
+- [ ] 11:07 The open hand should not cost so much power.
+
+**Sound**
+- [ ] 10:41, 13:58, 14:26 A ball that **lands** still sounds like a drum: 75-90% bass, like the cushions before. (`ball_land`, still generated)
+- [ ] 9:02 More hit sounds to choose from. Liked: cue on ball, ball on ball (17:57). Cushions are fine (18:27).
+
+**Walking**
+- [ ] 4:44, 5:08 Feels like a giant: the view starts tilted 30 degrees down. Start looking straight ahead, and make the height adjustable.
+- [ ] 6:03 The player can walk into the table. Stop at its edge; leaning over it only while bending down.
+- [ ] 5:25 Bending is an elevator. Lean forward towards the table instead.
+- [ ] 6:09 In first person no top view at all.
+- [ ] 7:43, 16:03, 17:22 Ball in hand in first person: no jump to the top view. The white is in your hand, you walk, look at a spot and put it down.
+- [ ] 5:44, 14:55 See the other player walk and shoot, and watch through their eyes. Needs a character, so this is the next big step.
+
+**When there is a version to keep**
+- [ ] A guide for rebuilding the game alone: in which order, what each part teaches, and how code, models and online play are made.
+
 ## 00. From playing alone (recording of 1 January 2027, 18:48, 22 minutes, in English)
 Everything here is built. What still needs a human: **do the hands look right, and which hit sound is best?** Both can't be tested by a
 program. If the hands still look wrong, the next step is a ready-made hand model with bones, not another round of numbers.

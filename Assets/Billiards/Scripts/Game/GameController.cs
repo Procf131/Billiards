@@ -42,6 +42,7 @@ namespace Billiards.Game
         private MatchSession session = new MatchSession(MatchSettings.Default, PhysicsParams.Default, 0);
         private MatchSettings menuMatch = MatchSettings.Default; // what the picture behind the menu shows
         private int menuSeed;
+        private bool hasStarted;
 
         private Shooter shooter;
         private TableEditor tableEditor;
@@ -278,6 +279,7 @@ namespace Billiards.Game
 
         private void Start()
         {
+            hasStarted = true;
             ReturnToMenu();
         }
 
@@ -333,7 +335,8 @@ namespace Billiards.Game
         {
             bool looksTheSame = settings.Mode == menuMatch.Mode && settings.BigTable == menuMatch.BigTable && settings.WildBalls == menuMatch.WildBalls;
             menuMatch = settings;
-            if (session != null && Stage == TurnStage.Menu && !looksTheSame) SetUpMenuTable(settings);
+            // Before Start nothing is there to show it with. Start then shows what was picked last.
+            if (hasStarted && Stage == TurnStage.Menu && !looksTheSame) SetUpMenuTable(settings);
         }
 
         private void SetUpMenuTable(MatchSettings settings)

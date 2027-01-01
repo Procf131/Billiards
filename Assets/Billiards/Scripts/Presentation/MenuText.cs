@@ -29,6 +29,37 @@ namespace Billiards.Presentation
             return NameOf(settings.AimAid);
         }
 
+        /// <summary>What a mode switches on, straight from the settings it makes. Shown instead of a description.</summary>
+        public static string SettingsOf(PlayStyle style)
+        {
+            if (style == PlayStyle.Custom) return "You set everything yourself, under House rules below.";
+
+            MatchSettings settings = MatchSettings.Default;
+            settings.Apply(style);
+            return $"Views: {NameOf(settings.Views)}\nAim lines: {LengthOf(settings.AimAid)}\nShooting: {(settings.RealisticCue ? "realistic" : "relaxed")}";
+        }
+
+        private static string NameOf(ViewRule views)
+        {
+            switch (views)
+            {
+                case ViewRule.TopDownOnly: return "only from above";
+                case ViewRule.SightsOnly: return "only behind the cue";
+                default: return "behind the cue and from above";
+            }
+        }
+
+        private static string LengthOf(AimAid aid)
+        {
+            switch (aid)
+            {
+                case AimAid.Off: return "off";
+                case AimAid.Short: return "short";
+                case AimAid.Long: return "long";
+                default: return "only marks on the cushions";
+            }
+        }
+
         public static string GameName(GameMode mode)
         {
             switch (mode)

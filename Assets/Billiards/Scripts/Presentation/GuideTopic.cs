@@ -102,9 +102,9 @@ namespace Billiards.Presentation
                 Intro = "Where the tip hits the white decides what it does after the contact. Click the ball in the corner, or use the keys.",
                 Entries = new[]
                 {
-                    Text("Follow", "Hit above the middle: the white rolls on after the other ball.", GameAction.Follow),
-                    Text("Draw", "Hit below the middle: the white comes back. Needs some power.", GameAction.Draw),
-                    Text("Side", "Changes the angle at which the white leaves a cushion.", GameAction.SpinLeft, GameAction.SpinRight),
+                    Text("Topspin (follow)", "Hit above the middle: the white rolls on after the other ball.", GameAction.Follow),
+                    Text("Backspin (draw)", "Hit below the middle: the white comes back. Needs some power.", GameAction.Draw),
+                    Text("Sidespin", "Changes the angle at which the white leaves a cushion.", GameAction.SpinLeft, GameAction.SpinRight),
                     Text("Jump shot", "To get over a ball: raise the cue to about 40 degrees, hit the middle, pull all the way.", GameAction.RaiseCue, GameAction.LowerCue),
                     Text("Curve shot", "To get around a ball: raise the cue about 30 degrees and add side spin. The white bends to that side.", GameAction.RaiseCue, GameAction.LowerCue)
                 }
@@ -124,14 +124,14 @@ namespace Billiards.Presentation
             new GuideTopic
             {
                 Id = "Bridges", Title = "Bridge hands", IsNeeded = match => match.RealisticCue,
-                Intro = "The bridge is your front hand, which guides the cue. The game puts down the one that suits your spin. You can take another one: each is good at something else.",
+                Intro = "The bridge is your front hand, which guides the cue. 100% is the best hand for it. The game picks the one that suits your spin.",
                 Entries = new[]
                 {
-                    Hand(Bridge.Open, "Open", "The cue lies low between thumb and finger. The best one for draw and side spin."),
-                    Hand(Bridge.HighOpen, "High", "On your fingertips. The best one for follow, and the only one that reaches over a ball in the way. It shakes a little."),
-                    Hand(Bridge.Closed, "Closed", "The finger holds the cue. The only one for full power, but with less spin."),
-                    Hand(Bridge.Rail, "Rail", "Flat on the wood, for a white that is close to the cushion."),
-                    Hand(Bridge.Rest, "Rest", "A stick with a holder, for a white you can't reach. Soft shots only."),
+                    Hand(Bridge.Open, "Open"),
+                    Hand(Bridge.HighOpen, "High"),
+                    Hand(Bridge.Closed, "Closed"),
+                    Hand(Bridge.Rail, "Rail"),
+                    Hand(Bridge.Rest, "Rest"),
                     Text("Change it", "For this shot. Hands that don't fit here are greyed out.", GameAction.NextBridge),
                     Text("Red zone", "Hit the white there and the tip slips: the shot goes weak and wide. Every hand has its own zone."),
                     Text("Shaking", "A hand that lies flat is still. On the fingertips, at full stretch or with a steep cue it moves: wait for the right moment to let go.")
@@ -156,9 +156,9 @@ namespace Billiards.Presentation
             return new GuideEntry { Name = name, Text = text, Keys = keys };
         }
 
-        private static GuideEntry Hand(Bridge bridge, string name, string text)
+        private static GuideEntry Hand(Bridge bridge, string name)
         {
-            return new GuideEntry { Name = name, Text = $"{text}\n{BridgeTraits.Describe(bridge)}", Bridge = bridge };
+            return new GuideEntry { Name = name, Text = BridgeTraits.Describe(bridge), Bridge = bridge };
         }
 
         private static GuideEntry Help(Perk perk)

@@ -18,10 +18,10 @@ namespace Billiards.Presentation
                 case GameAction.Walk: return "Walk around the table";
                 case GameAction.FineAim: return "Fine aim (hold)";
                 case GameAction.AimLines: return "Aim lines on or off";
-                case GameAction.Follow: return "Spin: follow";
-                case GameAction.Draw: return "Spin: draw";
-                case GameAction.SpinLeft: return "Spin: left";
-                case GameAction.SpinRight: return "Spin: right";
+                case GameAction.Follow: return "Topspin (follow)";
+                case GameAction.Draw: return "Backspin (draw)";
+                case GameAction.SpinLeft: return "Sidespin left";
+                case GameAction.SpinRight: return "Sidespin right";
                 case GameAction.NoSpin: return "No spin";
                 case GameAction.NextBridge: return "Next bridge hand";
                 case GameAction.RaiseCue: return "Raise the cue";

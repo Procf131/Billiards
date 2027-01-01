@@ -41,6 +41,8 @@ namespace Billiards.Presentation
             race = Row(menu, "raceOptions", 0);
             speed = Row(menu, "speedOptions", 0);
             table = Row(menu, "tableOptions", BigTableOption);
+            int index = 0;
+            foreach (Button button in menu.Q<VisualElement>("styleOptions").Query<Button>().ToList()) button.tooltip = MenuText.SettingsOf((PlayStyle)index++);
             tableGroup = menu.Q<VisualElement>("tableGroup");
             calls = Row(menu, "callOptions", (int)CallRule.EveryShot);
             trickPoints = Row(menu, "trickOptions", 0);

@@ -108,8 +108,8 @@ namespace Billiards.Presentation
         private static string SpinOf(Vector2 tip)
         {
             var parts = new List<string>();
-            if (Mathf.Abs(tip.y) > SpinWorthNaming) parts.Add($"{Mathf.Abs(tip.y) * 100f:F0}% {(tip.y > 0f ? "follow" : "draw")}");
-            if (Mathf.Abs(tip.x) > SpinWorthNaming) parts.Add($"{Mathf.Abs(tip.x) * 100f:F0}% {(tip.x > 0f ? "right" : "left")}");
+            if (Mathf.Abs(tip.y) > SpinWorthNaming) parts.Add($"{Mathf.Abs(tip.y) * 100f:F0}% {(tip.y > 0f ? "topspin" : "backspin")}");
+            if (Mathf.Abs(tip.x) > SpinWorthNaming) parts.Add($"{Mathf.Abs(tip.x) * 100f:F0}% {(tip.x > 0f ? "right spin" : "left spin")}");
             return parts.Count == 0 ? "no spin" : string.Join(", ", parts);
         }
     }

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:Template name="HouseRules" src="HouseRules.uxml" />
-    <!-- The tooltip of an option is its explanation: MainMenu.cs shows it while the option has the focus or
+    <!-- The tooltip of an option is its explanation. The modes get theirs from their settings, see MenuText.SettingsOf.
+         MainMenu.cs shows it while the option has the focus or
          the mouse. The buttons of a row are in the order of the matching enum, see MatchOptions.cs. -->
     <ui:VisualElement name="mainMenu" class="dialog dialog--side">
         <ui:VisualElement name="menuCard" class="side-card">
@@ -22,11 +23,11 @@
                 <ui:VisualElement class="option-group">
                     <ui:Label text="Mode" class="option-group__label" />
                     <ui:VisualElement name="styleOptions" class="options options--wrapped">
-                        <ui:Button text="Classic" tooltip="Look down the cue or from above, whenever you like. Short lines show the first contact. The cue goes exactly where you aim, so only the angle counts." class="option" />
-                        <ui:Button text="Top-down" tooltip="The whole table from above, like most pool games. Short lines show the first contact. Best for quick games." class="option" />
-                        <ui:Button text="Guided" tooltip="Both views, and long lines show the whole path of the white and of the ball you hit. Good for learning how balls run." class="option" />
-                        <ui:Button text="Realistic" tooltip="You stand at the table: only the view down the cue, no lines. Your front hand limits spin and power, a hit too far off centre slips, and a steep cue makes your hand shake." class="option" />
-                        <ui:Button text="Custom" tooltip="Your own mix of views, lines and cueing. Set it under House rules below." class="option" />
+                        <ui:Button text="Classic" class="option" />
+                        <ui:Button text="Top-down" class="option" />
+                        <ui:Button text="Guided" class="option" />
+                        <ui:Button text="Realistic" class="option" />
+                        <ui:Button text="Custom" class="option" />
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="opponentRow" class="option-pair">

@@ -11,15 +11,18 @@ Open `Assets/Billiards/Scenes/Billiards.unity` and press Play. To make a build: 
 `Builds/v0.11`, and the main menu shows the number at the bottom right.
 
 Every version is a tag in Git (`v0.1`, `v0.2` and so on), and the builds are under Releases on GitHub. To try something on top of an
-old version: `git switch -c my-idea v0.7`. Versions before v0.10 were put into Git afterwards, from copies made at that time.
+old version: `git switch -c my-idea v0.7`. Versions before v0.10 were put into Git afterwards, from copies made at that time. v0.2 is from the middle of a change and does
+not compile.
 
-| Mode | What it means |
-|---|---|
-| Classic | Both views, short aim lines, every shot goes exactly where you aim |
-| Top-down | Everything from above |
-| Guided | Long lines show the complete paths |
-| Realistic | Down the cue, no lines. Bridge hand, real spin, and a miscue if you hit too far off centre |
-| Custom | Set views, lines and cueing yourself |
+| Mode | Views | Aim lines | Shooting |
+|---|---|---|---|
+| Classic | both | short | relaxed |
+| Top-down | from above | short | relaxed |
+| Guided | both | long | relaxed |
+| Realistic | behind the cue | off | realistic |
+| Custom | you choose | you choose | you choose |
+
+Relaxed: every shot goes exactly where you aim. Realistic: bridge hands, a hand that can shake, and a tip that can slip.
 
 House rules work with every mode: calling pockets, trick points, wild balls.
 

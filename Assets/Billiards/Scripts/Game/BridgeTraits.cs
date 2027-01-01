@@ -14,8 +14,8 @@ namespace Billiards.Game
 
         public static string Describe(in Stance stance)
         {
-            return $"Power {Percent(stance.MaxPower, Best.MaxPower)}   Draw {Percent(stance.MaxDraw, Best.MaxDraw)}   "
-                + $"Follow {Percent(stance.MaxFollow, Best.MaxFollow)}   Side {Percent(stance.MaxSide, Best.MaxSide)}   "
+            return $"Power {Percent(stance.MaxPower, Best.MaxPower)}   Backspin {Percent(stance.MaxDraw, Best.MaxDraw)}   "
+                + $"Topspin {Percent(stance.MaxFollow, Best.MaxFollow)}   Sidespin {Percent(stance.MaxSide, Best.MaxSide)}   "
                 + $"Steady {Percent(stance.Steadiness, Best.Steadiness)}";
         }
 

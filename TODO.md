@@ -2,6 +2,42 @@
 
 Roughly in the order that makes sense: each step uses what the one before it built.
 
+## First next time: from playing v0.17 (written, 2 January 2027)
+**Quick ones**
+- [ ] **Miscue sounds made by the owner**: two sounds in one file, `Miscues.wav`. Cut them apart and offer them as the choices instead of the current three.
+- [ ] Main menu, "House rules" and "Extras": room between the text and the edge of the row (padding left and right), because the hover colour shows
+      how the words stick to both ends.
+- [ ] Custom: "You set everything yourself, under House rules below." must go away while the House rules page is open (`MenuText.cs`).
+- [ ] The prompts at the top (Take the white, Pull back to shoot...) are pushed to the right by the sandbox panel. Always centre them on the screen.
+- [ ] Bought help (Long lines, Trick play...) lies over Power / Backspin / Topspin... at the bottom left. Give each a place of its own.
+- [ ] A foul and a potted ball in one message: same font, same line (the foul is bold, the rest is not).
+
+**Less clutter**
+- [ ] Sandbox panel: smaller and more to the side. The kinds of wild balls in a drop-down instead of a row.
+- [ ] A key that hides most of the interface.
+- [ ] Key hints: show walking, bending and the like only until the player has used them a few times. Keep the useful ones. Holding the left button
+      speeds up the rolling balls, but that hint is gone after six shots, and then nobody finds it: decide which hints stay.
+
+**Sandbox**
+- [ ] Click a ball **on the table** to turn it into a wild ball, not only its picture in the panel.
+
+**Turns and time**
+- [ ] With "Walk there", after the computer's turn the game sometimes puts the player behind the white, aimed at a ball. Not reproduced every time, try:
+      (a) watching the computer from the cue view instead of standing, because `StandBesideTable` then begins behind the white and faces the next
+      legal ball; (b) Ctrl pressed during the computer's shot, which is remembered (`WantsToCue`). Wanted: stay where you are, aim when you want to.
+- [ ] Time limits as an option for serious matches: seconds per shot, or a clock per player, so that nobody can win by not playing. Off by default.
+- [ ] Walking: a click ("Aim where you look") and Ctrl ("To the cue") do nearly the same. Keep both only if the difference is clear: the click aims at
+      the exact spot, Ctrl goes down along the view.
+
+**Opponents**
+- [ ] Difficulty for the computer, to be discussed: Beginner misses simple shots, Advanced is a regular player who rarely makes hard ones, Pro clears
+      the table when it is easy, Trick shooter makes crazy shots but is not good at everything else.
+- [ ] A real model for the other player (arm and cue are already there).
+
+**To explain better**
+- [ ] Safety when only the eight is called: it is for potting a ball of your own on purpose and still passing the turn. Otherwise it changes nothing, so
+      maybe hide the key until it matters.
+
 ## Next: from playing v0.16 (written, 2 January 2027)
 **Basic display settings** (a tab "Display" in the settings)
 - [ ] Window mode: full screen, borderless, window. Which monitor. Resolution.
